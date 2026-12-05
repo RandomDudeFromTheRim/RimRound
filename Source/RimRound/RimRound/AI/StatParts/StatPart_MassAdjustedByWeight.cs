@@ -22,8 +22,11 @@ namespace RimRound.AI
             {
                 if (pawn.RaceProps.Humanlike)
                 {
-                    float? weight = pawn.Weight();
-                    val = weight != null ? (float)weight : val;
+                    float weight = pawn.Weight();
+
+                    // Weight() returns zero when no RimRound weight hediff is present.
+                    if (weight > 0f && !float.IsInfinity(weight))
+                        val = weight;
                 }
             }
         }
