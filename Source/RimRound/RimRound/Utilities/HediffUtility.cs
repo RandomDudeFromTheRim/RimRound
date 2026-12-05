@@ -65,6 +65,16 @@ namespace RimRound.Utilities
             }
         }
 
+        internal static float WeightRateMultiplier(Pawn pawn, float severityFactor)
+        {
+            var weight = pawn.WeightHediff();
+            if (weight == null)
+                return 1f;
+
+            float denominator = 1f + severityFactor * weight.Severity;
+            return denominator > 0f && !float.IsInfinity(denominator) ? 1f / denominator : 1f;
+        }
+
         /// <summary>
         /// Queues kilograms of weight gain that apply a few ticks from now. Permanent
         /// by default; with durationTicks > 0 the same weight is taken back off after
