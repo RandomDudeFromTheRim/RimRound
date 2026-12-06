@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_GluttoniumDeconArch</defName>
+    <label>gluttonium decon arch</label>
+    <description>A walk-through misting and air-scrubbing arch designed for gluttonium airlocks and reactor exits. Rapidly strips residual gluttonium exposure off passing colonists, mechanoids, and androids — preventing irradiated immune workers from accidentally fattening everyone they walk past — while dispersing nearby fattening gas.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/RR_GluttoniumDiffuser/RR_GluttoniumDiffuser</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(160, 235, 255)</color>
+      <drawSize>(1.15, 1.15)</drawSize>
+    </graphicData>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Mass>18</Mass>
+      <Flammability>0.2</Flammability>
+      <Beauty>0</Beauty>
+    </statBases>
+    <costList>
+      <Steel>45</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+    <designationCategory>Misc</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_Glutonium</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>120</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="RimRound.Comps.CompProperties_GluttoniumDeconArch">
+        <radius>1.5</radius>
+        <exposureScrubPerPulse>0.35</exposureScrubPerPulse>
+        <gasPressureScrubPerPulse>0.25</gasPressureScrubPerPulse>
+        <pulseIntervalTicks>30</pulseIntervalTicks>
+        <clearGasRadius>2</clearGasRadius>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

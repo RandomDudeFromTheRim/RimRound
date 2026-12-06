@@ -128,6 +128,18 @@ namespace RimRound.Comps
             return this.AnyGasAt(CellIndicesUtility.CellToIndex(cell, this.map.Size.x));
         }
 
+        public void ClearGasAt(IntVec3 cell)
+        {
+            if (!cell.InBounds(this.map))
+                return;
+            int idx = CellIndicesUtility.CellToIndex(cell, this.map.Size.x);
+            if (this.gasDensity[idx] != 0)
+            {
+                this.gasDensity[idx] = 0;
+                this.map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Gas);
+            }
+        }
+
 
         private bool AnyGasAt(int idx)
         {

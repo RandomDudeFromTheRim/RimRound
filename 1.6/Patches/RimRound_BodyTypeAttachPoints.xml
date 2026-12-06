@@ -1,0 +1,2958 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Scaled PlatformRestraint attachPoints for all RimRound custom BodyTypeDefs -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_002_Emaciated"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_002_Emaciated"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_003_Starved"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_003_Starved"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_004_Scrawny"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_004_Scrawny"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_005_Thick"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_005_Thick"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_005_Thick_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_005_Thick_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_005_Thick_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_005_Thick_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_005a_Thick"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_005a_Thick"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_006_Chonky"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_006_Chonky"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.222, 0, 0.061)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.222, 0, 0.061)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.222, 0, -0.481)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.222, 0, -0.481)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_006_Chonky_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_006_Chonky_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.222, 0, 0.061)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.222, 0, 0.061)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.222, 0, -0.481)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.222, 0, -0.481)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_006_Chonky_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_006_Chonky_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.222, 0, 0.061)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.222, 0, 0.061)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.222, 0, -0.481)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.222, 0, -0.481)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_006a_Chonky"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_006a_Chonky"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.222, 0, 0.061)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.222, 0, 0.061)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.222, 0, -0.481)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.222, 0, -0.481)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_010_Chubby"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_010_Chubby"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.232, 0, 0.065)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.232, 0, 0.065)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.232, 0, -0.486)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.232, 0, -0.486)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_010_Chubby_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_010_Chubby_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.232, 0, 0.065)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.232, 0, 0.065)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.232, 0, -0.486)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.232, 0, -0.486)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_010_Chubby_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_010_Chubby_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.232, 0, 0.065)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.232, 0, 0.065)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.232, 0, -0.486)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.232, 0, -0.486)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_010a_Chubby"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_010a_Chubby"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.232, 0, 0.065)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.232, 0, 0.065)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.232, 0, -0.486)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.232, 0, -0.486)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_010a_Chubby_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_010a_Chubby_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.232, 0, 0.065)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.232, 0, 0.065)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.232, 0, -0.486)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.232, 0, -0.486)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_020_Corpulent"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_020_Corpulent"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.255, 0, 0.074)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.255, 0, 0.074)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.255, 0, -0.499)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.255, 0, -0.499)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_020_Corpulent_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_020_Corpulent_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.255, 0, 0.074)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.255, 0, 0.074)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.255, 0, -0.499)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.255, 0, -0.499)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_020_Corpulent_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_020_Corpulent_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.255, 0, 0.074)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.255, 0, 0.074)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.255, 0, -0.499)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.255, 0, -0.499)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_020a_Corpulent"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_020a_Corpulent"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.255, 0, 0.074)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.255, 0, 0.074)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.255, 0, -0.499)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.255, 0, -0.499)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_020a_Corpulent_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_020a_Corpulent_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.255, 0, 0.074)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.255, 0, 0.074)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.255, 0, -0.499)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.255, 0, -0.499)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_030_Fat"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_030_Fat"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.279, 0, 0.084)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.279, 0, 0.084)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.279, 0, -0.511)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.279, 0, -0.511)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_030_Fat_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_030_Fat_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.279, 0, 0.084)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.279, 0, 0.084)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.279, 0, -0.511)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.279, 0, -0.511)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_030_Fat_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_030_Fat_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.279, 0, 0.084)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.279, 0, 0.084)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.279, 0, -0.511)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.279, 0, -0.511)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_030a_Fat"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_030a_Fat"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.279, 0, 0.084)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.279, 0, 0.084)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.279, 0, -0.511)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.279, 0, -0.511)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_030a_Fat_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_030a_Fat_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.279, 0, 0.084)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.279, 0, 0.084)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.279, 0, -0.511)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.279, 0, -0.511)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_040_Obese"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_040_Obese"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.302, 0, 0.094)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.302, 0, 0.094)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.302, 0, -0.523)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.302, 0, -0.523)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_040_Obese_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_040_Obese_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.302, 0, 0.094)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.302, 0, 0.094)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.302, 0, -0.523)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.302, 0, -0.523)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_040_Obese_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_040_Obese_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.302, 0, 0.094)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.302, 0, 0.094)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.302, 0, -0.523)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.302, 0, -0.523)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_040a_Obese"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_040a_Obese"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.302, 0, 0.094)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.302, 0, 0.094)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.302, 0, -0.523)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.302, 0, -0.523)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_040a_Obese_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_040a_Obese_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.302, 0, 0.094)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.302, 0, 0.094)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.302, 0, -0.523)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.302, 0, -0.523)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_050_MorbidlyObese"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_050_MorbidlyObese"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.326, 0, 0.103)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.326, 0, 0.103)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.326, 0, -0.536)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.326, 0, -0.536)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_050_MorbidlyObese_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_050_MorbidlyObese_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.326, 0, 0.103)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.326, 0, 0.103)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.326, 0, -0.536)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.326, 0, -0.536)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_050_MorbidlyObese_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_050_MorbidlyObese_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.326, 0, 0.103)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.326, 0, 0.103)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.326, 0, -0.536)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.326, 0, -0.536)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_050a_MorbidlyObese"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_050a_MorbidlyObese"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.326, 0, 0.103)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.326, 0, 0.103)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.326, 0, -0.536)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.326, 0, -0.536)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_050a_MorbidlyObese_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_050a_MorbidlyObese_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.326, 0, 0.103)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.326, 0, 0.103)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.326, 0, -0.536)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.326, 0, -0.536)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_060_Lardy"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_060_Lardy"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.349, 0, 0.113)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.349, 0, 0.113)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.349, 0, -0.548)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.349, 0, -0.548)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_060_Lardy_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_060_Lardy_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.349, 0, 0.113)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.349, 0, 0.113)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.349, 0, -0.548)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.349, 0, -0.548)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_060_Lardy_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_060_Lardy_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.349, 0, 0.113)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.349, 0, 0.113)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.349, 0, -0.548)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.349, 0, -0.548)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_060a_Lardy"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_060a_Lardy"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.349, 0, 0.113)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.349, 0, 0.113)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.349, 0, -0.548)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.349, 0, -0.548)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_060a_Lardy_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_060a_Lardy_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.349, 0, 0.113)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.349, 0, 0.113)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.349, 0, -0.548)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.349, 0, -0.548)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_070_Enormous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_070_Enormous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.372, 0, 0.123)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.372, 0, 0.123)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.372, 0, -0.561)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.372, 0, -0.561)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_070_Enormous_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_070_Enormous_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.372, 0, 0.123)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.372, 0, 0.123)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.372, 0, -0.561)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.372, 0, -0.561)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_070_Enormous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_070_Enormous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.372, 0, 0.123)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.372, 0, 0.123)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.372, 0, -0.561)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.372, 0, -0.561)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_070a_Enormous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_070a_Enormous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.372, 0, 0.123)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.372, 0, 0.123)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.372, 0, -0.561)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.372, 0, -0.561)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_070a_Enormous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_070a_Enormous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.372, 0, 0.123)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.372, 0, 0.123)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.372, 0, -0.561)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.372, 0, -0.561)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_080_Gigantic"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_080_Gigantic"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.396, 0, 0.132)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.396, 0, 0.132)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.396, 0, -0.573)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.396, 0, -0.573)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_080_Gigantic_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_080_Gigantic_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.396, 0, 0.132)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.396, 0, 0.132)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.396, 0, -0.573)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.396, 0, -0.573)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_080_Gigantic_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_080_Gigantic_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.396, 0, 0.132)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.396, 0, 0.132)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.396, 0, -0.573)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.396, 0, -0.573)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_080a_Gigantic"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_080a_Gigantic"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.396, 0, 0.132)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.396, 0, 0.132)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.396, 0, -0.573)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.396, 0, -0.573)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_080a_Gigantic_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_080a_Gigantic_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.396, 0, 0.132)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.396, 0, 0.132)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.396, 0, -0.573)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.396, 0, -0.573)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_090_Titanic"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_090_Titanic"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.419, 0, 0.142)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.419, 0, 0.142)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.419, 0, -0.586)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.419, 0, -0.586)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_090_Titanic_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_090_Titanic_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.419, 0, 0.142)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.419, 0, 0.142)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.419, 0, -0.586)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.419, 0, -0.586)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_090_Titanic_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_090_Titanic_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.419, 0, 0.142)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.419, 0, 0.142)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.419, 0, -0.586)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.419, 0, -0.586)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_090a_Titanic"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_090a_Titanic"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.419, 0, 0.142)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.419, 0, 0.142)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.419, 0, -0.586)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.419, 0, -0.586)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_090a_Titanic_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_090a_Titanic_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.419, 0, 0.142)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.419, 0, 0.142)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.419, 0, -0.586)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.419, 0, -0.586)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_100_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_100_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.443, 0, 0.152)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.443, 0, 0.152)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.443, 0, -0.598)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.443, 0, -0.598)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_100_Gelatinous_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_100_Gelatinous_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.443, 0, 0.152)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.443, 0, 0.152)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.443, 0, -0.598)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.443, 0, -0.598)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_100_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_100_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.443, 0, 0.152)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.443, 0, 0.152)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.443, 0, -0.598)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.443, 0, -0.598)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_100a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_100a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.443, 0, 0.152)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.443, 0, 0.152)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.443, 0, -0.598)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.443, 0, -0.598)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_100a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_100a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.443, 0, 0.152)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.443, 0, 0.152)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.443, 0, -0.598)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.443, 0, -0.598)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_150_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_150_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.56, 0, 0.2)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.56, 0, 0.2)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.56, 0, -0.66)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.56, 0, -0.66)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_150_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_150_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.56, 0, 0.2)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.56, 0, 0.2)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.56, 0, -0.66)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.56, 0, -0.66)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_150a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_150a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.56, 0, 0.2)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.56, 0, 0.2)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.56, 0, -0.66)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.56, 0, -0.66)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_150a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_150a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.56, 0, 0.2)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.56, 0, 0.2)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.56, 0, -0.66)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.56, 0, -0.66)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_200_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_200_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.572, 0, 0.205)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.572, 0, 0.205)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.572, 0, -0.666)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.572, 0, -0.666)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_200_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_200_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.572, 0, 0.205)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.572, 0, 0.205)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.572, 0, -0.666)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.572, 0, -0.666)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_200a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_200a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.572, 0, 0.205)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.572, 0, 0.205)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.572, 0, -0.666)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.572, 0, -0.666)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_200a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_200a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.572, 0, 0.205)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.572, 0, 0.205)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.572, 0, -0.666)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.572, 0, -0.666)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_250_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_250_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.584, 0, 0.21)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.584, 0, 0.21)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.584, 0, -0.673)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.584, 0, -0.673)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_250_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_250_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.584, 0, 0.21)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.584, 0, 0.21)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.584, 0, -0.673)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.584, 0, -0.673)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_250a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_250a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.584, 0, 0.21)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.584, 0, 0.21)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.584, 0, -0.673)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.584, 0, -0.673)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_250a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_250a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.584, 0, 0.21)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.584, 0, 0.21)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.584, 0, -0.673)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.584, 0, -0.673)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_300_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_300_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.596, 0, 0.215)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.596, 0, 0.215)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.596, 0, -0.679)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.596, 0, -0.679)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_300_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_300_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.596, 0, 0.215)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.596, 0, 0.215)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.596, 0, -0.679)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.596, 0, -0.679)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_300a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_300a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.596, 0, 0.215)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.596, 0, 0.215)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.596, 0, -0.679)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.596, 0, -0.679)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_300a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_300a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.596, 0, 0.215)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.596, 0, 0.215)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.596, 0, -0.679)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.596, 0, -0.679)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_350_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_350_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.608, 0, 0.22)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.608, 0, 0.22)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.608, 0, -0.685)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.608, 0, -0.685)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_350_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_350_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.608, 0, 0.22)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.608, 0, 0.22)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.608, 0, -0.685)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.608, 0, -0.685)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_350a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_350a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.608, 0, 0.22)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.608, 0, 0.22)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.608, 0, -0.685)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.608, 0, -0.685)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_350a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_350a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.608, 0, 0.22)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.608, 0, 0.22)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.608, 0, -0.685)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.608, 0, -0.685)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_400_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_400_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.62, 0, 0.225)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.62, 0, 0.225)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.62, 0, -0.692)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.62, 0, -0.692)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_400_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_400_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.62, 0, 0.225)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.62, 0, 0.225)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.62, 0, -0.692)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.62, 0, -0.692)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_400a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_400a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.62, 0, 0.225)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.62, 0, 0.225)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.62, 0, -0.692)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.62, 0, -0.692)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_400a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_400a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.62, 0, 0.225)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.62, 0, 0.225)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.62, 0, -0.692)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.62, 0, -0.692)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_450_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_450_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.632, 0, 0.23)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.632, 0, 0.23)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.632, 0, -0.698)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.632, 0, -0.698)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_450_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_450_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.632, 0, 0.23)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.632, 0, 0.23)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.632, 0, -0.698)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.632, 0, -0.698)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_450a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_450a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.632, 0, 0.23)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.632, 0, 0.23)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.632, 0, -0.698)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.632, 0, -0.698)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_450a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_450a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.632, 0, 0.23)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.632, 0, 0.23)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.632, 0, -0.698)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.632, 0, -0.698)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_500_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_500_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.644, 0, 0.235)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.644, 0, 0.235)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.644, 0, -0.704)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.644, 0, -0.704)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_500_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_500_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.644, 0, 0.235)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.644, 0, 0.235)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.644, 0, -0.704)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.644, 0, -0.704)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_500a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_500a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.644, 0, 0.235)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.644, 0, 0.235)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.644, 0, -0.704)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.644, 0, -0.704)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_500a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_500a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.644, 0, 0.235)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.644, 0, 0.235)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.644, 0, -0.704)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.644, 0, -0.704)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_900_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_900_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.74, 0, 0.274)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.74, 0, 0.274)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.74, 0, -0.755)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.74, 0, -0.755)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_900_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_900_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.74, 0, 0.274)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.74, 0, 0.274)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.74, 0, -0.755)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.74, 0, -0.755)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_900a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_900a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.74, 0, 0.274)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.74, 0, 0.274)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.74, 0, -0.755)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.74, 0, -0.755)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_900a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_900a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.74, 0, 0.274)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.74, 0, 0.274)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.74, 0, -0.755)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.74, 0, -0.755)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_910_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_910_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.742, 0, 0.275)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.742, 0, 0.275)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.742, 0, -0.757)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.742, 0, -0.757)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_910_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_910_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.742, 0, 0.275)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.742, 0, 0.275)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.742, 0, -0.757)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.742, 0, -0.757)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_910a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_910a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.742, 0, 0.275)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.742, 0, 0.275)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.742, 0, -0.757)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.742, 0, -0.757)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_910a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_910a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.742, 0, 0.275)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.742, 0, 0.275)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.742, 0, -0.757)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.742, 0, -0.757)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_920_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_920_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.745, 0, 0.276)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.745, 0, 0.276)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.745, 0, -0.758)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.745, 0, -0.758)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_920_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_920_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.745, 0, 0.276)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.745, 0, 0.276)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.745, 0, -0.758)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.745, 0, -0.758)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_920a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_920a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.745, 0, 0.276)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.745, 0, 0.276)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.745, 0, -0.758)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.745, 0, -0.758)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_920a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_920a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.745, 0, 0.276)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.745, 0, 0.276)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.745, 0, -0.758)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.745, 0, -0.758)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_930_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_930_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.747, 0, 0.277)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.747, 0, 0.277)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.747, 0, -0.759)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.747, 0, -0.759)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_930_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_930_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.747, 0, 0.277)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.747, 0, 0.277)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.747, 0, -0.759)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.747, 0, -0.759)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_930a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_930a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.747, 0, 0.277)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.747, 0, 0.277)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.747, 0, -0.759)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.747, 0, -0.759)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_930a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_930a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.747, 0, 0.277)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.747, 0, 0.277)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.747, 0, -0.759)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.747, 0, -0.759)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_940_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_940_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.75, 0, 0.278)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.75, 0, 0.278)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.75, 0, -0.76)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.75, 0, -0.76)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_940_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_940_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.75, 0, 0.278)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.75, 0, 0.278)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.75, 0, -0.76)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.75, 0, -0.76)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_940a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_940a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.75, 0, 0.278)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.75, 0, 0.278)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.75, 0, -0.76)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.75, 0, -0.76)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_940a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_940a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.75, 0, 0.278)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.75, 0, 0.278)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.75, 0, -0.76)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.75, 0, -0.76)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_950_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_950_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.752, 0, 0.279)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.752, 0, 0.279)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.752, 0, -0.762)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.752, 0, -0.762)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_950_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_950_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.752, 0, 0.279)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.752, 0, 0.279)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.752, 0, -0.762)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.752, 0, -0.762)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_950a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_950a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.752, 0, 0.279)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.752, 0, 0.279)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.752, 0, -0.762)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.752, 0, -0.762)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_950a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_950a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.752, 0, 0.279)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.752, 0, 0.279)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.752, 0, -0.762)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.752, 0, -0.762)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_960_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_960_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.754, 0, 0.28)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.754, 0, 0.28)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.754, 0, -0.763)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.754, 0, -0.763)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_960_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_960_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.754, 0, 0.28)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.754, 0, 0.28)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.754, 0, -0.763)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.754, 0, -0.763)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_960a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_960a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.754, 0, 0.28)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.754, 0, 0.28)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.754, 0, -0.763)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.754, 0, -0.763)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_960a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_960a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.754, 0, 0.28)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.754, 0, 0.28)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.754, 0, -0.763)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.754, 0, -0.763)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_970_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_970_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.757, 0, 0.281)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.757, 0, 0.281)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.757, 0, -0.764)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.757, 0, -0.764)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_970_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_970_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.757, 0, 0.281)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.757, 0, 0.281)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.757, 0, -0.764)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.757, 0, -0.764)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_970a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_970a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.757, 0, 0.281)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.757, 0, 0.281)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.757, 0, -0.764)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.757, 0, -0.764)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_970a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_970a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.757, 0, 0.281)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.757, 0, 0.281)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.757, 0, -0.764)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.757, 0, -0.764)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_980_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_980_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.759, 0, 0.282)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.759, 0, 0.282)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.759, 0, -0.765)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.759, 0, -0.765)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_980_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_980_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.759, 0, 0.282)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.759, 0, 0.282)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.759, 0, -0.765)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.759, 0, -0.765)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_980a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_980a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.759, 0, 0.282)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.759, 0, 0.282)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.759, 0, -0.765)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.759, 0, -0.765)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_980a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_980a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.759, 0, 0.282)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.759, 0, 0.282)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.759, 0, -0.765)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.759, 0, -0.765)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_990_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_990_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.762, 0, 0.283)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.762, 0, 0.283)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.762, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.762, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_990_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_990_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.762, 0, 0.283)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.762, 0, 0.283)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.762, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.762, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_990a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_990a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.762, 0, 0.283)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.762, 0, 0.283)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.762, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.762, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_990a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_990a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.762, 0, 0.283)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.762, 0, 0.283)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.762, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.762, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_995_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_995_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.763, 0, 0.284)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.763, 0, 0.284)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.763, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.763, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_995_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_995_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.763, 0, 0.284)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.763, 0, 0.284)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.763, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.763, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_995a_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_995a_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.763, 0, 0.284)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.763, 0, 0.284)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.763, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.763, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="F_995a_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="F_995a_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.763, 0, 0.284)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.763, 0, 0.284)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.763, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.763, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_005_Thick"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_005_Thick"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_005_Thick_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_005_Thick_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_005_Thick_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_005_Thick_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.22, 0, 0.06)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.22, 0, 0.06)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.22, 0, -0.48)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.22, 0, -0.48)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_006_Chonky"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_006_Chonky"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.222, 0, 0.061)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.222, 0, 0.061)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.222, 0, -0.481)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.222, 0, -0.481)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_006_Chonky_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_006_Chonky_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.222, 0, 0.061)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.222, 0, 0.061)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.222, 0, -0.481)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.222, 0, -0.481)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_006_Chonky_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_006_Chonky_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.222, 0, 0.061)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.222, 0, 0.061)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.222, 0, -0.481)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.222, 0, -0.481)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_010_Chubby"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_010_Chubby"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.232, 0, 0.065)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.232, 0, 0.065)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.232, 0, -0.486)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.232, 0, -0.486)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_010_Chubby_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_010_Chubby_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.232, 0, 0.065)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.232, 0, 0.065)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.232, 0, -0.486)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.232, 0, -0.486)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_010_Chubby_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_010_Chubby_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.232, 0, 0.065)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.232, 0, 0.065)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.232, 0, -0.486)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.232, 0, -0.486)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_020_Corpulent"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_020_Corpulent"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.255, 0, 0.074)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.255, 0, 0.074)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.255, 0, -0.499)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.255, 0, -0.499)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_020_Corpulent_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_020_Corpulent_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.255, 0, 0.074)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.255, 0, 0.074)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.255, 0, -0.499)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.255, 0, -0.499)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_020_Corpulent_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_020_Corpulent_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.255, 0, 0.074)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.255, 0, 0.074)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.255, 0, -0.499)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.255, 0, -0.499)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_030_Fat"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_030_Fat"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.279, 0, 0.084)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.279, 0, 0.084)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.279, 0, -0.511)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.279, 0, -0.511)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_030_Fat_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_030_Fat_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.279, 0, 0.084)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.279, 0, 0.084)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.279, 0, -0.511)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.279, 0, -0.511)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_030_Fat_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_030_Fat_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.279, 0, 0.084)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.279, 0, 0.084)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.279, 0, -0.511)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.279, 0, -0.511)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_040_Obese"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_040_Obese"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.302, 0, 0.094)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.302, 0, 0.094)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.302, 0, -0.523)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.302, 0, -0.523)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_040_Obese_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_040_Obese_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.302, 0, 0.094)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.302, 0, 0.094)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.302, 0, -0.523)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.302, 0, -0.523)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_040_Obese_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_040_Obese_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.302, 0, 0.094)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.302, 0, 0.094)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.302, 0, -0.523)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.302, 0, -0.523)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_050_MorbidlyObese"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_050_MorbidlyObese"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.326, 0, 0.103)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.326, 0, 0.103)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.326, 0, -0.536)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.326, 0, -0.536)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_050_MorbidlyObese_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_050_MorbidlyObese_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.326, 0, 0.103)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.326, 0, 0.103)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.326, 0, -0.536)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.326, 0, -0.536)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_050_MorbidlyObese_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_050_MorbidlyObese_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.326, 0, 0.103)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.326, 0, 0.103)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.326, 0, -0.536)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.326, 0, -0.536)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_060_Lardy"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_060_Lardy"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.349, 0, 0.113)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.349, 0, 0.113)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.349, 0, -0.548)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.349, 0, -0.548)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_060_Lardy_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_060_Lardy_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.349, 0, 0.113)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.349, 0, 0.113)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.349, 0, -0.548)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.349, 0, -0.548)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_060_Lardy_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_060_Lardy_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.349, 0, 0.113)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.349, 0, 0.113)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.349, 0, -0.548)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.349, 0, -0.548)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_070_Enormous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_070_Enormous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.372, 0, 0.123)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.372, 0, 0.123)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.372, 0, -0.561)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.372, 0, -0.561)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_070_Enormous_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_070_Enormous_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.372, 0, 0.123)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.372, 0, 0.123)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.372, 0, -0.561)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.372, 0, -0.561)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_070_Enormous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_070_Enormous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.372, 0, 0.123)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.372, 0, 0.123)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.372, 0, -0.561)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.372, 0, -0.561)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_080_Gigantic"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_080_Gigantic"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.396, 0, 0.132)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.396, 0, 0.132)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.396, 0, -0.573)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.396, 0, -0.573)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_080_Gigantic_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_080_Gigantic_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.396, 0, 0.132)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.396, 0, 0.132)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.396, 0, -0.573)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.396, 0, -0.573)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_080_Gigantic_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_080_Gigantic_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.396, 0, 0.132)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.396, 0, 0.132)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.396, 0, -0.573)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.396, 0, -0.573)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_090_Titanic"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_090_Titanic"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.419, 0, 0.142)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.419, 0, 0.142)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.419, 0, -0.586)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.419, 0, -0.586)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_090_Titanic_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_090_Titanic_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.419, 0, 0.142)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.419, 0, 0.142)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.419, 0, -0.586)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.419, 0, -0.586)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_090_Titanic_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_090_Titanic_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.419, 0, 0.142)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.419, 0, 0.142)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.419, 0, -0.586)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.419, 0, -0.586)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_100_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_100_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.443, 0, 0.152)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.443, 0, 0.152)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.443, 0, -0.598)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.443, 0, -0.598)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_100_Gelatinous_070"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_100_Gelatinous_070"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.443, 0, 0.152)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.443, 0, 0.152)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.443, 0, -0.598)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.443, 0, -0.598)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_100_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_100_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.443, 0, 0.152)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.443, 0, 0.152)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.443, 0, -0.598)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.443, 0, -0.598)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_150_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_150_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.56, 0, 0.2)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.56, 0, 0.2)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.56, 0, -0.66)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.56, 0, -0.66)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_150_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_150_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.56, 0, 0.2)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.56, 0, 0.2)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.56, 0, -0.66)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.56, 0, -0.66)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_200_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_200_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.572, 0, 0.205)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.572, 0, 0.205)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.572, 0, -0.666)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.572, 0, -0.666)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_200_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_200_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.572, 0, 0.205)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.572, 0, 0.205)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.572, 0, -0.666)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.572, 0, -0.666)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_250_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_250_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.584, 0, 0.21)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.584, 0, 0.21)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.584, 0, -0.673)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.584, 0, -0.673)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_250_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_250_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.584, 0, 0.21)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.584, 0, 0.21)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.584, 0, -0.673)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.584, 0, -0.673)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_300_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_300_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.596, 0, 0.215)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.596, 0, 0.215)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.596, 0, -0.679)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.596, 0, -0.679)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_300_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_300_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.596, 0, 0.215)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.596, 0, 0.215)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.596, 0, -0.679)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.596, 0, -0.679)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_350_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_350_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.608, 0, 0.22)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.608, 0, 0.22)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.608, 0, -0.685)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.608, 0, -0.685)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_350_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_350_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.608, 0, 0.22)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.608, 0, 0.22)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.608, 0, -0.685)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.608, 0, -0.685)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_400_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_400_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.62, 0, 0.225)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.62, 0, 0.225)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.62, 0, -0.692)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.62, 0, -0.692)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_400_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_400_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.62, 0, 0.225)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.62, 0, 0.225)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.62, 0, -0.692)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.62, 0, -0.692)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_450_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_450_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.632, 0, 0.23)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.632, 0, 0.23)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.632, 0, -0.698)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.632, 0, -0.698)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_450_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_450_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.632, 0, 0.23)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.632, 0, 0.23)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.632, 0, -0.698)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.632, 0, -0.698)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_500_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_500_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.644, 0, 0.235)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.644, 0, 0.235)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.644, 0, -0.704)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.644, 0, -0.704)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_500_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_500_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.644, 0, 0.235)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.644, 0, 0.235)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.644, 0, -0.704)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.644, 0, -0.704)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_900_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_900_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.74, 0, 0.274)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.74, 0, 0.274)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.74, 0, -0.755)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.74, 0, -0.755)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_900_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_900_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.74, 0, 0.274)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.74, 0, 0.274)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.74, 0, -0.755)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.74, 0, -0.755)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_910_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_910_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.742, 0, 0.275)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.742, 0, 0.275)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.742, 0, -0.757)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.742, 0, -0.757)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_910_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_910_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.742, 0, 0.275)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.742, 0, 0.275)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.742, 0, -0.757)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.742, 0, -0.757)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_920_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_920_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.745, 0, 0.276)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.745, 0, 0.276)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.745, 0, -0.758)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.745, 0, -0.758)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_920_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_920_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.745, 0, 0.276)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.745, 0, 0.276)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.745, 0, -0.758)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.745, 0, -0.758)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_930_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_930_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.747, 0, 0.277)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.747, 0, 0.277)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.747, 0, -0.759)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.747, 0, -0.759)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_930_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_930_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.747, 0, 0.277)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.747, 0, 0.277)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.747, 0, -0.759)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.747, 0, -0.759)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_940_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_940_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.75, 0, 0.278)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.75, 0, 0.278)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.75, 0, -0.76)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.75, 0, -0.76)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_940_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_940_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.75, 0, 0.278)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.75, 0, 0.278)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.75, 0, -0.76)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.75, 0, -0.76)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_950_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_950_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.752, 0, 0.279)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.752, 0, 0.279)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.752, 0, -0.762)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.752, 0, -0.762)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_950_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_950_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.752, 0, 0.279)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.752, 0, 0.279)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.752, 0, -0.762)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.752, 0, -0.762)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_960_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_960_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.754, 0, 0.28)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.754, 0, 0.28)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.754, 0, -0.763)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.754, 0, -0.763)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_960_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_960_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.754, 0, 0.28)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.754, 0, 0.28)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.754, 0, -0.763)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.754, 0, -0.763)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_970_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_970_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.757, 0, 0.281)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.757, 0, 0.281)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.757, 0, -0.764)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.757, 0, -0.764)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_970_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_970_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.757, 0, 0.281)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.757, 0, 0.281)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.757, 0, -0.764)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.757, 0, -0.764)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_980_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_980_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.759, 0, 0.282)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.759, 0, 0.282)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.759, 0, -0.765)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.759, 0, -0.765)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_980_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_980_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.759, 0, 0.282)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.759, 0, 0.282)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.759, 0, -0.765)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.759, 0, -0.765)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_990_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_990_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.762, 0, 0.283)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.762, 0, 0.283)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.762, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.762, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_990_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_990_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.762, 0, 0.283)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.762, 0, 0.283)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.762, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.762, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_995_Gelatinous"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_995_Gelatinous"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.763, 0, 0.284)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.763, 0, 0.284)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.763, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.763, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/BodyTypeDef[defName="M_995_Gelatinous_090"]/attachPoints</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/BodyTypeDef[defName="M_995_Gelatinous_090"]</xpath>
+      <value>
+        <attachPoints>
+          <li><offset>(-0.763, 0, 0.284)</offset><type>PlatformRestraint0</type></li>
+          <li><offset>(0.763, 0, 0.284)</offset><type>PlatformRestraint1</type></li>
+          <li><offset>(0.763, 0, -0.767)</offset><type>PlatformRestraint2</type></li>
+          <li><offset>(-0.763, 0, -0.767)</offset><type>PlatformRestraint3</type></li>
+        </attachPoints>
+      </value>
+    </nomatch>
+  </Operation>
+</Patch>

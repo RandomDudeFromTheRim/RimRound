@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <ResearchProjectDef>
+    <defName>RR_Research_GluttoniumReactor</defName>
+    <label>gluttonium flux reactors</label>
+    <tab>RimRoundTech</tab>
+    <description>Construct a specialized low-output isotope core that burns gluttonium (or Rimatomics gluttonium fuel assemblies) to project a wall-shielded localized fattening radiation field. Immune androids and mechanoids can tend it safely — though they will track invisible residual flux out of the room unless scrubbed by a Decon Arch.</description>
+    <baseCost>2400</baseCost>
+    <techLevel>Spacer</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+    <prerequisites>
+      <li>RR_Research_Glutonium</li>
+    </prerequisites>
+    <researchViewX>6</researchViewX>
+    <researchViewY>2</researchViewY>
+  </ResearchProjectDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_GluttoniumFluxReactor</defName>
+    <label>gluttonium flux reactor</label>
+    <description>A deranged isotope reactor deliberately tuned for minimal power generation (600W) and maximum localized gluttonium radiation. Thick walls attenuate the field, making it ideal for killboxes, fattening wards, or android-staffed containment rooms.\n\nWhen placed near a running Dubs Rimatomics reactor core, it siphons stray neutron flux to boost output at half fuel burn. Remember to place a Gluttonium Decon Arch at the door so immune androids do not turn into walking fattening beacons.</description>
+    <thingClass>RimRound.Buildings.Building_GluttoniumFluxReactor</thingClass>
+    <size>(3,3)</size>
+    <graphicData>
+      <texPath>Things/Building/Production/FoodStorageVatMassive</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(3.2,3.2)</drawSize>
+      <color>(125, 245, 115)</color>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>60</pathCost>
+    <fillPercent>0.75</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsPower</li>
+    </thingCategories>
+    <designationCategory>Power</designationCategory>
+    <statBases>
+      <MaxHitPoints>450</MaxHitPoints>
+      <WorkToBuild>5000</WorkToBuild>
+      <Mass>75</Mass>
+      <Flammability>0.1</Flammability>
+      <Beauty>-8</Beauty>
+    </statBases>
+    <costList>
+      <Steel>180</Steel>
+      <Plasteel>40</Plasteel>
+      <RR_Gluttonium>35</RR_Gluttonium>
+      <ComponentIndustrial>6</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_GluttoniumReactor</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerPlant</compClass>
+        <basePowerConsumption>-600</basePowerConsumption>
+        <transmitsPower>true</transmitsPower>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Breakdownable" />
+      <li Class="CompProperties_Glower">
+        <glowRadius>6</glowRadius>
+        <glowColor>(85, 235, 65, 0)</glowColor>
+      </li>
+      <li Class="CompProperties_Refuelable">
+        <fuelConsumptionRate>0</fuelConsumptionRate>
+        <fuelCapacity>100</fuelCapacity>
+        <fuelFilter>
+          <thingDefs>
+            <li>RR_Gluttonium</li>
+            <li MayRequire="Dubwise.Rimatomics">RR_GluttoniumFuelRod</li>
+          </thingDefs>
+        </fuelFilter>
+        <fuelLabel>Gluttonium fuel</fuelLabel>
+        <initialFuelPercent>0</initialFuelPercent>
+        <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+        <factorByDifficulty>false</factorByDifficulty>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Rimatomics-gated Gluttonium Fuel Rod Assembly -->
+  <ThingDef ParentName="ResourceBase" MayRequire="Dubwise.Rimatomics">
+    <defName>RR_GluttoniumFuelRod</defName>
+    <label>gluttonium fuel rod</label>
+    <description>A machined Rimatomics-standard cladding rod packed with enriched gluttonium pellets. Provides dense, long-lasting fuel for a Gluttonium Flux Reactor.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Gluttonium</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+      <color>(120, 255, 110)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>145</MarketValue>
+      <Mass>4.5</Mass>
+      <WorkToMake>2400</WorkToMake>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+    <stackLimit>25</stackLimit>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <recipeUsers>
+        <li>TableMachining</li>
+        <li>RR_GluttoniumFabricator</li>
+      </recipeUsers>
+      <researchPrerequisite>RR_Research_GluttoniumReactor</researchPrerequisite>
+    </recipeMaker>
+    <costList>
+      <RR_Gluttonium>5</RR_Gluttonium>
+      <Steel>15</Steel>
+      <Uranium>5</Uranium>
+    </costList>
+  </ThingDef>
+
+</Defs>

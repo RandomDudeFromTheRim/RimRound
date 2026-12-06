@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Research -->
+  <ResearchProjectDef>
+    <defName>RR_Research_IndustrialFatteningRig</defName>
+    <label>industrial fattening rigs</label>
+    <tab>RimRoundTech</tab>
+    <description>Construct heavy-duty expanding restraint platforms linked to high-capacity slurry pumps, drug/stabilizer injectors, automated milk extractors, and Anomaly Gorge Constrictor bio-rigs.</description>
+    <baseCost>1800</baseCost>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <prerequisites>
+      <li>RR_Research_NutritionallyDenseFoods</li>
+    </prerequisites>
+    <researchViewX>5</researchViewX>
+    <researchViewY>4</researchViewY>
+  </ResearchProjectDef>
+
+  <!-- Platform Stabilizer Hediff -->
+  <HediffDef>
+    <defName>RR_PlatformStabilized</defName>
+    <label>platform stabilizer infusion</label>
+    <description>Intravenous mood-soothing and gastric-relaxant cocktail supplied by a linked Stabilizer Injector. Reduces discomfort and stomach rupture strain while restrained on a Fattening Platform.</description>
+    <isBad>false</isBad>
+    <initialSeverity>0.25</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-4.0</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>soothing drip</label>
+        <painFactor>0.6</painFactor>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <label>gastric relaxant</label>
+        <painFactor>0.45</painFactor>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <label>luciferium stretch-shield</label>
+        <painFactor>0.25</painFactor>
+        <totalBleedFactor>0.5</totalBleedFactor>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Jobs & Size-Scaled Recreation -->
+  <JobDef>
+    <defName>RR_ClimbFatteningPlatform</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_ClimbFatteningPlatform</driverClass>
+    <reportString>climbing onto TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>RR_CarryToFatteningPlatform</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_CarryToFatteningPlatform</driverClass>
+    <reportString>securing TargetA on TargetB.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>RR_VisitFatteningPlatform</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_VisitFatteningPlatform</driverClass>
+    <reportString>admiring and pampering occupant of TargetA.</reportString>
+    <joyDuration>2400</joyDuration>
+    <joyGainRate>1.25</joyGainRate>
+    <joyKind>Social</joyKind>
+  </JobDef>
+
+  <JoyGiverDef>
+    <defName>RR_VisitFatteningPlatformJoy</defName>
+    <giverClass>RimRound.FatteningRig.JoyGiver_VisitFatteningPlatform</giverClass>
+    <baseChance>1.4</baseChance>
+    <jobDef>RR_VisitFatteningPlatform</jobDef>
+    <joyKind>Social</joyKind>
+    <canDoWhileInBed>false</canDoWhileInBed>
+  </JoyGiverDef>
+
+  <!-- Main 3x3 Expanding Restraint & Fattening Platform -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_FatteningPlatform</defName>
+    <label>industrial fattening platform</label>
+    <description>A heavy-duty reinforced 3x3 restraint platform whose cushioned hydraulic support pad physically expands to bear pawns of Enormous, Titanic, and Gelatinous proportions.\n\nLink nearby Industrial Slurry Pumps, Stabilizer Injectors, Milk Extractors, or an Anomaly Gorge Constrictor Bio-Rig to build an automated fattening &amp; dairy suite. Right-click to climb on voluntarily or secure a prisoner/downed pawn.</description>
+    <thingClass>RimRound.FatteningRig.Building_FatteningPlatform</thingClass>
+    <size>(3,3)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-2)</interactionCellOffset>
+    <graphicData>
+      <texPath>Things/Building/Furniture/NotRegalBed/NotRegalBed</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3.1,3.1)</drawSize>
+      <color>(180,190,205)</color>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>42</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <tickerType>Normal</tickerType>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <designationCategory>Misc</designationCategory>
+    <statBases>
+      <MaxHitPoints>500</MaxHitPoints>
+      <WorkToBuild>4200</WorkToBuild>
+      <Mass>60</Mass>
+      <Flammability>0.25</Flammability>
+      <Beauty>0</Beauty>
+    </statBases>
+    <costList>
+      <Steel>140</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>120</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_AffectedByFacilities">
+        <linkableFacilities>
+          <li>RR_IndustrialSlurryPump</li>
+          <li>RR_StabilizerInjector</li>
+          <li>RR_MilkExtractor</li>
+          <li MayRequire="Ludeon.RimWorld.Anomaly">RR_ConstrictorFeedingRig</li>
+        </linkableFacilities>
+      </li>
+      <li Class="CompProperties_AttachPoints">
+        <points>
+          <li><offset>(-0.85, 0, 0.85)</offset><type>CableConnection0</type></li>
+          <li><offset>(0.85, 0, 0.85)</offset><type>CableConnection1</type></li>
+          <li><offset>(-0.85, 0, -0.85)</offset><type>CableConnection2</type></li>
+          <li><offset>(0.85, 0, -0.85)</offset><type>CableConnection3</type></li>
+        </points>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Module 1: High-Capacity Slurry Pump (500 nutrition + FoodNet v2 compatible) -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_IndustrialSlurryPump</defName>
+    <label>industrial slurry pump</label>
+    <description>An oversized 2x2 pressurized nutrient vat and hose manifold holding up to 500 nutrition of concentrated slurry (or drawing directly from a connected RimRound Food Network). Links to nearby Industrial Fattening Platforms via flexible high-flow hoses.</description>
+    <thingClass>RimRound.FatteningRig.Building_IndustrialSlurryPump</thingClass>
+    <size>(2,2)</size>
+    <graphicData>
+      <texPath>Things/Building/Production/FoodStorageVatLarge</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.2,2.2)</drawSize>
+      <color>(235, 200, 155)</color>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <designationCategory>Misc</designationCategory>
+    <statBases>
+      <MaxHitPoints>320</MaxHitPoints>
+      <WorkToBuild>3500</WorkToBuild>
+      <Mass>45</Mass>
+      <Flammability>0.3</Flammability>
+    </statBases>
+    <costList>
+      <Steel>120</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>240</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Facility">
+        <maxDistance>5.5</maxDistance>
+        <maxSimultaneous>2</maxSimultaneous>
+      </li>
+      <li Class="CompProperties_Refuelable">
+        <fuelConsumptionRate>0</fuelConsumptionRate>
+        <fuelCapacity>500</fuelCapacity>
+        <fuelFilter>
+          <categories>
+            <li>FoodRaw</li>
+            <li>FoodMeals</li>
+          </categories>
+        </fuelFilter>
+        <fuelLabel>Slurry nutrition</fuelLabel>
+        <initialFuelPercent>0</initialFuelPercent>
+        <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+        <factorByDifficulty>false</factorByDifficulty>
+      </li>
+      <li Class="CompProperties_AttachPoints">
+        <points>
+          <li><offset>(0, 0, 0.6)</offset><type>CableConnection0</type></li>
+        </points>
+      </li>
+      <li Class="CompProperties_CableConnection">
+        <color>(0.85, 0.64, 0.35, 1)</color>
+        <drawMote>false</drawMote>
+      </li>
+      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties" />
+    </comps>
+  </ThingDef>
+
+  <!-- Module 2: Stabilizer & Drug Injector -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_StabilizerInjector</defName>
+    <label>platform stabilizer injector</label>
+    <description>A precision IV drug manifold that links to nearby Industrial Fattening Platforms. Stock it with yayo, flake, ambrosia, or luciferium to soothe mood and pain, slash stomach rupture strain, or push a pawn's burst ceiling up by two full tiers.</description>
+    <thingClass>RimRound.FatteningRig.Building_StabilizerInjector</thingClass>
+    <size>(1,2)</size>
+    <graphicData>
+      <texPath>Things/Building/Production/NutrientRefinery</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.3,2.1)</drawSize>
+      <color>(135, 225, 240)</color>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.55</fillPercent>
+    <tickerType>Normal</tickerType>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <designationCategory>Misc</designationCategory>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>2800</WorkToBuild>
+      <Mass>25</Mass>
+      <Flammability>0.4</Flammability>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>150</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Facility">
+        <maxDistance>5.5</maxDistance>
+        <maxSimultaneous>1</maxSimultaneous>
+      </li>
+      <li Class="CompProperties_Refuelable">
+        <fuelConsumptionRate>0</fuelConsumptionRate>
+        <fuelCapacity>30</fuelCapacity>
+        <fuelFilter>
+          <thingDefs>
+            <li>Luciferium</li>
+            <li>Yayo</li>
+            <li>Flake</li>
+            <li>Ambrosia</li>
+            <li>RR_Gluttonium</li>
+          </thingDefs>
+        </fuelFilter>
+        <fuelLabel>Stabilizer doses</fuelLabel>
+        <initialFuelPercent>0</initialFuelPercent>
+        <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+      </li>
+      <li Class="CompProperties_AttachPoints">
+        <points>
+          <li><offset>(0, 0, 0.5)</offset><type>CableConnection0</type></li>
+        </points>
+      </li>
+      <li Class="CompProperties_CableConnection">
+        <color>(0.35, 0.85, 0.95, 1)</color>
+        <drawMote>false</drawMote>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Module 3: Automated Milk Extractor -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_MilkExtractor</defName>
+    <label>automated dairy extractor</label>
+    <description>A sanitary vacuum-milking unit that links to nearby Industrial Fattening Platforms. Continuously harvests milk from lactating occupants (supporting Biotech and Lactation Expansion), scaling yield with weight and automatically refining gluttonium-exposed output into fattening weird milk.</description>
+    <thingClass>RimRound.FatteningRig.Building_MilkExtractor</thingClass>
+    <size>(1,2)</size>
+    <graphicData>
+      <texPath>Things/Building/Production/FoodDispenser</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.3,2.0)</drawSize>
+      <color>(245, 245, 255)</color>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.55</fillPercent>
+    <tickerType>Normal</tickerType>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <designationCategory>Misc</designationCategory>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>2600</WorkToBuild>
+      <Mass>25</Mass>
+      <Flammability>0.4</Flammability>
+    </statBases>
+    <costList>
+      <Steel>80</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>140</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Facility">
+        <maxDistance>5.5</maxDistance>
+        <maxSimultaneous>1</maxSimultaneous>
+      </li>
+      <li Class="CompProperties_AttachPoints">
+        <points>
+          <li><offset>(0, 0, 0.5)</offset><type>CableConnection0</type></li>
+        </points>
+      </li>
+      <li Class="CompProperties_CableConnection">
+        <color>(0.96, 0.94, 0.88, 1)</color>
+        <drawMote>false</drawMote>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Module 4 (Anomaly): Gorge Constrictor Bio-Feeding Rig -->
+  <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_ConstrictorFeedingRig</defName>
+    <label>constrictor bio-feeding rig</label>
+    <description>An Anomaly bio-siphon modeled on the bioferrite harvester. When placed near both a Holding Platform containing a captured Gorge Constrictor and an Industrial Fattening Platform, it siphons raw biological slurry straight from the constrictor into the restrained subject — requiring zero food and zero power, while imparting mild gluttonium exposure.</description>
+    <thingClass>RimRound.FatteningRig.Building_ConstrictorFeedingRig</thingClass>
+    <size>(1,2)</size>
+    <graphicData>
+      <texPath>Things/Building/BioferriteHarvester/BioferriteHarvester</texPath>
+      <graphicClass>Graphic_Multi_BuildingWorking</graphicClass>
+      <drawSize>(2,3)</drawSize>
+      <color>(220, 120, 175)</color>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.55</fillPercent>
+    <tickerType>Normal</tickerType>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <designationCategory>Anomaly</designationCategory>
+    <statBases>
+      <MaxHitPoints>240</MaxHitPoints>
+      <WorkToBuild>3600</WorkToBuild>
+      <Mass>30</Mass>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <costList>
+      <Steel>70</Steel>
+      <Bioferrite>40</Bioferrite>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+      <li>BioferriteHarvesting</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Facility">
+        <maxDistance>5.5</maxDistance>
+        <maxSimultaneous>1</maxSimultaneous>
+      </li>
+      <li Class="CompProperties_AttachPoints">
+        <points>
+          <li><offset>(0, 0, 0.6)</offset><type>CableConnection0</type></li>
+        </points>
+      </li>
+      <li Class="CompProperties_CableConnection">
+        <color>(0.85, 0.25, 0.55, 1)</color>
+        <drawMote>true</drawMote>
+        <moteDef>Mote_BioFerriteHarvested</moteDef>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>

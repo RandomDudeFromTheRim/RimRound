@@ -6,7 +6,7 @@
     <description>Gluttonium particles accumulating in the body, causing unnatural weight gain.</description>
     <hediffClass>RimRound.Hediffs.Hediff_GluttoniumExposure</hediffClass>
     <isBad>true</isBad>
-    <maxSeverity>1.0</maxSeverity>
+    <maxSeverity>5.0</maxSeverity>
     <stages>
       <li><minSeverity>0</minSeverity><label>trace</label><partEfficiencyOffset>0</partEfficiencyOffset></li>
       <li><minSeverity>0.25</minSeverity><label>mild</label><partEfficiencyOffset>-0.05</partEfficiencyOffset></li>

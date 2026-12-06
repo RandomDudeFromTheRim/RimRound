@@ -56,6 +56,32 @@ namespace RimRound.Patch
 
                 Utilities.HediffUtility.AddHediffSeverity(hediff, __instance, gasDensityPercent * 0.2f * (1f - toxicResistance));
 
+                // Gas with teeth: fattening / enbiggener vapour also builds slow-venting internal gas pressure.
+                if (gasHediffCombo.Key == RRGasType.fatteningGas ||
+                    gasHediffCombo.Key == RRGasType.enbiggenerGas ||
+                    gasHediffCombo.Key == RRGasType.temporaryFatteningGas)
+                {
+                    HediffDef pressureDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_GasPressure");
+                    if (pressureDef != null && Hediffs.Hediff_GluttoniumExposure.SupportsGluttoniumWeightGain(__instance))
+                    {
+                        float pressureGain = gasDensityPercent * 0.085f * (1f - toxicResistance);
+                        if (pressureGain > 0.001f)
+                        {
+                            Hediff pressure = Utilities.HediffUtility.GetHediffOfDefFrom(pressureDef, __instance);
+                            if (pressure == null)
+                            {
+                                pressure = HediffMaker.MakeHediff(pressureDef, __instance);
+                                pressure.Severity = pressureGain;
+                                __instance.health.AddHediff(pressure);
+                            }
+                            else
+                            {
+                                pressure.Severity = Mathf.Min(pressureDef.maxSeverity, pressure.Severity + pressureGain);
+                            }
+                        }
+                    }
+                }
+
 
             }
         }

@@ -486,6 +486,13 @@
     <Compile Include="RimRound\Hediffs\Hediff_MeldGrowth.cs" />
     <Compile Include="RimRound\Hediffs\Hediff_MeldOvergrowth.cs" />
     <Compile Include="RimRound\Patch\RimWorldPatches\MeldOvergrowth_DamagePatch.cs" />
+    <Compile Include="FeedingTube\Building_VNPEPasteInlet.cs" />
+    <Compile Include="RimRound\Buildings\Building_GluttoniumReactor.cs" />
+    <Compile Include="RimRound\Comps\Buildings\Comp_GluttoniumDeconArch.cs" />
+    <Compile Include="RimRound\FatteningRig\Building_FatteningPlatform.cs" />
+    <Compile Include="RimRound\FatteningRig\FatteningRigJobs.cs" />
+    <Compile Include="RimRound\FatteningRig\FatteningRigModules.cs" />
+    <Compile Include="RimRound\Hediffs\Hediff_RRGasPressure.cs" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

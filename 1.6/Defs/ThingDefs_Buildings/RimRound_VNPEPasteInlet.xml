@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThingDef ParentName="BuildingBase" MayRequire="VanillaExpanded.VNutrientE">
+    <defName>RR_VNPEPasteInlet</defName>
+    <label>VNPE paste bridge inlet</label>
+    <description>Connects a Vanilla Nutrient Paste Expanded pipe network directly to RimRound's liquid Food Network (and Food Network v2). Continuously transfers nutrient paste into connected RimRound vats, autofeeders, and Industrial Slurry Pumps.</description>
+    <thingClass>RimRound.FeedingTube.Building_VNPEPasteInlet</thingClass>
+    <size>(1,1)</size>
+    <graphicData>
+      <texPath>Things/Building/Production/FoodRefiner</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.15,1.15)</drawSize>
+      <color>(165, 225, 175)</color>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>45</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsProduction</li>
+    </thingCategories>
+    <designationCategory>Production</designationCategory>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Mass>18</Mass>
+      <Flammability>0.3</Flammability>
+    </statBases>
+    <costList>
+      <Steel>55</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>80</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>VNPE_NutrientPasteNet</pipeNet>
+      </li>
+      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties" />
+    </comps>
+  </ThingDef>
+</Defs>

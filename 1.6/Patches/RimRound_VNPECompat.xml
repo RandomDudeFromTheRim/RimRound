@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!-- Ensure MealNutrientPaste carries RimRound NutritionDensity (prerequisites for VNPE Paste Inlet & consistent paste density) -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/ThingDef[defName="MealNutrientPaste"]/comps</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/ThingDef[defName="MealNutrientPaste"]/comps</xpath>
+      <value>
+        <li Class="RimRound.Comps.CompProperties_FoodItems_NutritionDensity">
+          <compClass>RimRound.Comps.ThingComp_FoodItems_NutritionDensity</compClass>
+          <fullnessToNutritionRatio>0.9</fullnessToNutritionRatio>
+        </li>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/ThingDef[defName="MealNutrientPaste"]</xpath>
+      <value>
+        <comps>
+          <li Class="RimRound.Comps.CompProperties_FoodItems_NutritionDensity">
+            <compClass>RimRound.Comps.ThingComp_FoodItems_NutritionDensity</compClass>
+            <fullnessToNutritionRatio>0.9</fullnessToNutritionRatio>
+          </li>
+        </comps>
+      </value>
+    </nomatch>
+  </Operation>
+</Patch>

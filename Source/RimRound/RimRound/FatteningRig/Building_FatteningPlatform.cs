@@ -1,0 +1,472 @@
+using RimRound.Comps;
+using RimRound.Hediffs;
+using RimRound.Utilities;
+using RimWorld;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+using Verse.Sound;
+
+namespace RimRound.FatteningRig
+{
+    public enum FatteningPlatformMode : byte
+    {
+        Paused,
+        Safe,       // targets 90% HardLimit
+        Stretch,    // targets 115% HardLimit (builds stretch with stabilizer safety)
+        Overload    // targets 140% HardLimit (extreme growth, real burst risk without stabilizers!)
+    }
+
+    /// <summary>
+    /// Industrial 3x3 restraint &amp; fattening platform modeled on Anomaly's Building_HoldingPlatform
+    /// (works standalone without Anomaly too). Visually scales its cushioned support pad up as the
+    /// held pawn grows to Titanic/Gelatinous sizes and links to modular pumps, drug stabilizers,
+    /// milk extractors, and Anomaly Gorge Constrictor bio-rigs via CompAffectedByFacilities.
+    /// </summary>
+    [StaticConstructorOnStartup]
+    public class Building_FatteningPlatform : Building, IThingHolderWithDrawnPawn, IThingHolder
+    {
+        public ThingOwner<Thing> innerContainer;
+        public FatteningPlatformMode mode = FatteningPlatformMode.Safe;
+
+        private CompAffectedByFacilities facilitiesComp;
+        private CompPowerTrader powerComp;
+        private int heldStartTick = -1;
+        private float cachedPadScale = 1f;
+
+        private static readonly Material StrapMat = MaterialPool.MatFrom("Things/Building/Production/FeedingTubePipeMat", ShaderDatabase.Cutout, new Color(0.28f, 0.30f, 0.34f));
+        private static readonly Material BarBgMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.10f, 0.10f, 0.12f, 0.85f));
+        private static readonly Material BarFillSafeMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.32f, 0.78f, 0.44f, 0.9f));
+        private static readonly Material BarFillStrainMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.92f, 0.42f, 0.20f, 0.95f));
+
+        public Building_FatteningPlatform()
+        {
+            innerContainer = new ThingOwner<Thing>(this, LookMode.Deep, removeContentsIfDestroyed: false);
+        }
+
+        public Pawn HeldPawn => innerContainer?.InnerListForReading.FirstOrDefault(t => t is Pawn) as Pawn;
+        public bool Occupied => HeldPawn != null;
+
+        public CompAffectedByFacilities FacilitiesComp => facilitiesComp ?? (facilitiesComp = GetComp<CompAffectedByFacilities>());
+        public CompPowerTrader PowerComp => powerComp ?? (powerComp = GetComp<CompPowerTrader>());
+        public bool Powered => PowerComp == null || PowerComp.PowerOn;
+
+        // IThingHolderWithDrawnPawn
+        public float HeldPawnDrawPos_Y => DrawPos.y + 0.04f;
+        public float HeldPawnBodyAngle => 0f;
+        public PawnPosture HeldPawnPosture => PawnPosture.LayingOnGroundFaceUp;
+
+        public ThingOwner GetDirectlyHeldThings() => innerContainer;
+        public void GetChildHolders(List<IThingHolder> outChildren) =>
+            ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
+
+        public float TargetHardLimitFraction
+        {
+            get
+            {
+                switch (mode)
+                {
+                    case FatteningPlatformMode.Safe: return 0.90f;
+                    case FatteningPlatformMode.Stretch: return 1.15f;
+                    case FatteningPlatformMode.Overload: return 1.40f;
+                    default: return 0f;
+                }
+            }
+        }
+
+        public float CurrentPadScale
+        {
+            get
+            {
+                Pawn p = HeldPawn;
+                if (p == null)
+                    return 1f;
+                float sev = p.WeightHediff()?.Severity ?? 0f;
+                // Smoothly expands the support pad from 3x3 (1.0x) up to ~4.7x4.7 (1.58x) at Gelatinous tiers.
+                return Mathf.Lerp(1.0f, 1.58f, Mathf.Clamp01(sev / 3.0f));
+            }
+        }
+
+        public bool TryAcceptPawn(Pawn pawn)
+        {
+            if (pawn == null || Occupied || pawn.Dead || !pawn.RaceProps.Humanlike)
+                return false;
+
+            if (pawn.Spawned)
+                pawn.DeSpawn(DestroyMode.Vanish);
+
+            if (!innerContainer.TryAdd(pawn))
+                return false;
+
+            heldStartTick = Find.TickManager?.TicksGame ?? 0;
+            cachedPadScale = CurrentPadScale;
+            NotifyLinkedModulesChanged();
+            SoundDefOf.Tick_High.PlayOneShotOnCamera(null);
+            return true;
+        }
+
+        public void EjectContents()
+        {
+            if (innerContainer == null || innerContainer.Count == 0)
+                return;
+
+            Pawn released = HeldPawn;
+            Map map = MapHeld;
+            IntVec3 dropCell = PositionHeld;
+
+            if (map != null)
+            {
+                innerContainer.TryDropAll(dropCell, map, ThingPlaceMode.Near);
+            }
+            else
+            {
+                innerContainer.Clear();
+            }
+
+            if (released != null && !released.Dead)
+            {
+                Hediff stab = released.health?.hediffSet?.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamedSilentFail("RR_PlatformStabilized"));
+                if (stab != null)
+                    released.health.RemoveHediff(stab);
+
+                if (released.TryGetComp<PawnBodyType_ThingComp>() is PawnBodyType_ThingComp pbt)
+                    BodyTypeUtility.UpdatePawnSprite(released, pbt.PersonallyExempt, pbt.CategoricallyExempt, true, true);
+                released.Drawer?.renderer?.SetAllGraphicsDirty();
+            }
+
+            heldStartTick = -1;
+            cachedPadScale = 1f;
+            NotifyLinkedModulesChanged();
+        }
+
+        private void NotifyLinkedModulesChanged()
+        {
+            if (FacilitiesComp == null)
+                return;
+            List<Thing> linked = FacilitiesComp.LinkedFacilitiesListForReading;
+            for (int i = 0; i < linked.Count; i++)
+            {
+                if (linked[i] is IFatteningRigModule mod)
+                    mod.NotifyPlatformOccupancyChanged();
+            }
+        }
+
+        public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+        {
+            EjectContents();
+            base.DeSpawn(mode);
+        }
+
+        public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
+        {
+            EjectContents();
+            base.Destroy(mode);
+        }
+
+        protected override void Tick()
+        {
+            base.Tick();
+            if (!Occupied)
+                return;
+
+            Pawn held = HeldPawn;
+            if (held == null || held.Dead || held.Destroyed)
+            {
+                EjectContents();
+                return;
+            }
+
+            // Keep held pawn alive, digesting, lactating, and gaining weight inside the holder.
+            innerContainer.DoTick();
+
+            if (this.IsHashIntervalTick(60))
+            {
+                cachedPadScale = Mathf.Lerp(cachedPadScale, CurrentPadScale, 0.25f);
+                // Keep rest topped slightly since they are strapped onto a cushioned hydraulic pad.
+                if (held.needs?.rest != null && held.needs.rest.CurLevel < 0.7f)
+                    held.needs.rest.CurLevel = Mathf.Min(0.7f, held.needs.rest.CurLevel + 0.008f);
+            }
+        }
+
+        /// <summary>
+        /// Called by linked slurry pumps or Anomaly constrictor rigs to pump nutrition into the held pawn.
+        /// Respects mode target limits and linked stabilizer damping.
+        /// </summary>
+        public float PumpNutrition(float nutrition, float fullnessToNutritionRatio, bool fromConstrictorBioRig = false)
+        {
+            Pawn held = HeldPawn;
+            if (held == null || held.Dead || mode == FatteningPlatformMode.Paused || nutrition <= 0f)
+                return 0f;
+
+            var fnd = held.TryGetComp<FullnessAndDietStats_ThingComp>();
+            if (fnd == null || fnd.Disabled)
+                return 0f;
+
+            float ratio = Mathf.Max(0.1f, fullnessToNutritionRatio);
+            float stabilization = GetActiveStabilizationFactor();
+            float effectiveHardLimit = fnd.HardLimit * (1f + stabilization * 0.55f);
+            float targetFullness = effectiveHardLimit * TargetHardLimitFraction;
+
+            float room = Mathf.Max(0f, targetFullness - fnd.CurrentFullness);
+            if (room <= 0.001f)
+                return 0f;
+
+            float fullnessAdded = Mathf.Min(room, nutrition * ratio * fnd.FullnessGainedMultiplier);
+            float actualNutrition = fullnessAdded / Mathf.Max(0.01f, ratio * fnd.FullnessGainedMultiplier);
+            if (actualNutrition <= 0.0001f)
+                return 0f;
+
+            fnd.UpdateRatio(actualNutrition * fnd.FullnessGainedMultiplier, ratio);
+            fnd.CurrentFullness += fullnessAdded;
+
+            // Keep food need full so the pawn converts everything into weight.
+            if (held.needs?.food != null)
+                held.needs.food.CurLevel = held.needs.food.MaxLevel;
+
+            // Past hard limit: build stretch strain (heavily dampened by stabilizers) and risk rupture/burst in Overload!
+            if (fnd.CurrentFullness > fnd.HardLimit)
+            {
+                float overRatio = (fnd.CurrentFullness - fnd.HardLimit) / Mathf.Max(0.1f, fnd.HardLimit);
+                float strainDampening = Mathf.Clamp(1f - stabilization * 0.65f, 0.15f, 1f);
+                float strain = Hediff_RROverfilled.StrainStomach(held, overRatio * strainDampening, 60);
+
+                if (mode == FatteningPlatformMode.Overload && GlobalSettings.burstingEnabled && !BurstPoint.CannotBurst(held))
+                {
+                    // Check burst risk only when genuinely past BurstPoint and unstabilized enough.
+                    int bonusTiers = HasLuciferiumStabilizer() ? 2 : (stabilization > 0.25f ? 1 : 0);
+                    if (BurstPoint.IsPast(held, bonusTiers) && strain >= 0.85f)
+                    {
+                        float kilosEquiv = actualNutrition * (fromConstrictorBioRig ? 18f : 10f);
+                        if (Rand.Chance(Hediff_RROverfilled.BurstChancePerPump(strain, kilosEquiv) * strainDampening))
+                        {
+                            EjectContents();
+                            Hediff_RROverfilled.Release(held);
+                            MeldBurstUtility.BeginBurst(held,
+                                $"{held.LabelShort} was pumped past structural limits on the fattening platform and burst!");
+                        }
+                    }
+                }
+            }
+
+            return actualNutrition;
+        }
+
+        public float GetActiveStabilizationFactor()
+        {
+            if (FacilitiesComp == null)
+                return 0f;
+            float best = 0f;
+            List<Thing> linked = FacilitiesComp.LinkedFacilitiesListForReading;
+            for (int i = 0; i < linked.Count; i++)
+            {
+                if (linked[i] is Building_StabilizerInjector stab && stab.IsWorking())
+                    best = Mathf.Max(best, stab.StabilizationPower);
+            }
+            return best;
+        }
+
+        public bool HasLuciferiumStabilizer()
+        {
+            if (FacilitiesComp == null)
+                return false;
+            List<Thing> linked = FacilitiesComp.LinkedFacilitiesListForReading;
+            for (int i = 0; i < linked.Count; i++)
+            {
+                if (linked[i] is Building_StabilizerInjector stab && stab.IsWorking() && stab.Mode == StabilizerInjectorMode.LuciferiumStretch)
+                    return true;
+            }
+            return false;
+        }
+
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+            // Draw the dynamically scaling base pad mesh.
+            Vector2 scaledSize = def.graphicData.drawSize * cachedPadScale;
+            Matrix4x4 matrix = Matrix4x4.TRS(drawLoc, Rotation.AsQuat, new Vector3(scaledSize.x, 1f, scaledSize.y));
+            Graphics.DrawMesh(MeshPool.plane10, matrix, Graphic.MatAt(Rotation, this), 0);
+
+            Pawn held = HeldPawn;
+            if (held == null)
+                return;
+
+            // Draw the restrained pawn centered on the expanding pad.
+            Vector3 pawnPos = drawLoc + new Vector3(0f, 0.04f, 0.12f);
+            held.Drawer.renderer.RenderPawnAt(pawnPos, Rot4.South, neverAimWeapon: true);
+
+            // Draw 4 diagonal restraint straps from pad corners toward the pawn.
+            float half = 1.15f * cachedPadScale;
+            float yStrap = drawLoc.y + 0.09f;
+            Vector3 center = new Vector3(pawnPos.x, yStrap, pawnPos.z);
+            GenDraw.DrawLineBetween(new Vector3(drawLoc.x - half, yStrap, drawLoc.z - half), center + new Vector3(-0.22f, 0f, -0.18f), StrapMat, 0.12f);
+            GenDraw.DrawLineBetween(new Vector3(drawLoc.x + half, yStrap, drawLoc.z - half), center + new Vector3(0.22f, 0f, -0.18f), StrapMat, 0.12f);
+            GenDraw.DrawLineBetween(new Vector3(drawLoc.x - half, yStrap, drawLoc.z + half), center + new Vector3(-0.22f, 0f, 0.18f), StrapMat, 0.12f);
+            GenDraw.DrawLineBetween(new Vector3(drawLoc.x + half, yStrap, drawLoc.z + half), center + new Vector3(0.22f, 0f, 0.18f), StrapMat, 0.12f);
+
+            // Compact live fullness/strain gauge along the front edge of the pad.
+            var fnd = held.TryGetComp<FullnessAndDietStats_ThingComp>();
+            if (fnd != null && fnd.HardLimit > 0.001f)
+            {
+                float fill = Mathf.Clamp01(fnd.CurrentFullness / (fnd.HardLimit * 1.4f));
+                bool strained = fnd.CurrentFullness > fnd.HardLimit;
+                GenDraw.FillableBarRequest bar = new GenDraw.FillableBarRequest
+                {
+                    center = drawLoc + new Vector3(0f, 0.12f, -1.25f * cachedPadScale),
+                    size = new Vector2(1.9f, 0.18f),
+                    fillPercent = fill,
+                    filledMat = strained ? BarFillStrainMat : BarFillSafeMat,
+                    unfilledMat = BarBgMat,
+                    margin = 0.04f,
+                    rotation = Rot4.North
+                };
+                GenDraw.DrawFillableBar(bar);
+            }
+        }
+
+        public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
+        {
+            foreach (FloatMenuOption opt in base.GetFloatMenuOptions(selPawn))
+                yield return opt;
+
+            if (selPawn == null || !selPawn.RaceProps.Humanlike || selPawn.Dead || selPawn.Downed)
+                yield break;
+
+            if (!Occupied)
+            {
+                if (!selPawn.CanReserveAndReach(this, PathEndMode.InteractionCell, Danger.Deadly))
+                {
+                    yield return new FloatMenuOption("Climb onto fattening platform (cannot reach)", null);
+                }
+                else
+                {
+                    yield return new FloatMenuOption($"Climb onto {LabelShort}", () =>
+                    {
+                        JobDef jd = DefDatabase<JobDef>.GetNamedSilentFail("RR_ClimbFatteningPlatform");
+                        if (jd != null)
+                            selPawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(jd, this), JobTag.Misc);
+                    });
+                }
+
+                // Offer to carry any downed pawn or prisoner on the map onto the platform.
+                JobDef carryDef = DefDatabase<JobDef>.GetNamedSilentFail("RR_CarryToFatteningPlatform");
+                if (carryDef != null && Map != null && selPawn.CanReach(this, PathEndMode.Touch, Danger.Deadly))
+                {
+                    List<Pawn> candidates = Map.mapPawns.AllHumanlikeSpawned
+                        .Where(p => p != selPawn && !p.Dead && (p.Downed || p.IsPrisonerOfColony || p.IsSlaveOfColony)
+                            && selPawn.CanReserveAndReach(p, PathEndMode.ClosestTouch, Danger.Deadly))
+                        .Take(8)
+                        .ToList();
+
+                    for (int i = 0; i < candidates.Count; i++)
+                    {
+                        Pawn victim = candidates[i];
+                        yield return new FloatMenuOption($"Secure {victim.LabelShort} on {LabelShort}", () =>
+                        {
+                            Job j = JobMaker.MakeJob(carryDef, victim, this);
+                            j.count = 1;
+                            selPawn.jobs.TryTakeOrderedJob(j, JobTag.Misc);
+                        });
+                    }
+                }
+            }
+            else
+            {
+                yield return new FloatMenuOption($"Release {HeldPawn.LabelShort} from {LabelShort}", () =>
+                {
+                    EjectContents();
+                });
+            }
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo g in base.GetGizmos())
+                yield return g;
+
+            yield return new Command_Action
+            {
+                defaultLabel = $"Mode: {mode}",
+                defaultDesc = "Cycle platform feeding intensity:\n• Safe: fills to 90% hard limit.\n• Stretch: pushes to 115% hard limit to expand capacity.\n• Overload: pushes to 140% hard limit (burst risk without stabilizers!).\n• Paused: halts all linked pumps.",
+                icon = Utilities.Resources.FILL_STOMACH_ICON,
+                action = () =>
+                {
+                    mode = (FatteningPlatformMode)(((int)mode + 1) % 4);
+                    SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(null);
+                }
+            };
+
+            if (Occupied)
+            {
+                Pawn held = HeldPawn;
+                yield return new Command_Action
+                {
+                    defaultLabel = $"Release {held.LabelShort}",
+                    defaultDesc = $"Unstrap and release {held.LabelShort} from the fattening platform.",
+                    icon = Utilities.Resources.EMPTY_STOMACH_ICON,
+                    action = EjectContents
+                };
+
+                yield return new Command_Action
+                {
+                    defaultLabel = $"Inspect {held.LabelShort}",
+                    defaultDesc = $"Open {held.LabelShort}'s info card.",
+                    icon = TexCommand.DesirePower,
+                    action = () => Find.WindowStack.Add(new Dialog_InfoCard(held))
+                };
+            }
+        }
+
+        public override string GetInspectString()
+        {
+            StringBuilder sb = new StringBuilder(base.GetInspectString());
+            if (sb.Length > 0) sb.AppendLine();
+
+            sb.Append($"Feeding mode: {mode} (Pad scale: {cachedPadScale:F2}x)");
+            if (Occupied)
+            {
+                Pawn held = HeldPawn;
+                Hediff weight = held.WeightHediff();
+                float kg = weight != null ? Utilities.HediffUtility.SeverityToKilosWithBaseWeight(weight.Severity) : 0f;
+                string weightText = GlobalSettings.usePoundsWherePossible ? $"{kg * 2.20462f:F1} lb" : $"{kg:F1} kg";
+                sb.AppendLine();
+                sb.Append($"Occupant: {held.LabelShortCap} ({weightText})");
+
+                var fnd = held.TryGetComp<FullnessAndDietStats_ThingComp>();
+                if (fnd != null)
+                    sb.Append($" | Fullness: {fnd.CurrentFullness:F2}/{fnd.HardLimit:F2}L");
+
+                float stab = GetActiveStabilizationFactor();
+                if (stab > 0f)
+                {
+                    sb.AppendLine();
+                    sb.Append($"Stabilizer active: -{stab * 65f:F0}% strain" + (HasLuciferiumStabilizer() ? " (+2 stretch tiers)" : ""));
+                }
+            }
+            else
+            {
+                sb.AppendLine();
+                sb.Append("Empty. Right-click to climb on or secure a prisoner/downed pawn.");
+            }
+            return sb.ToString();
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Deep.Look(ref innerContainer, "innerContainer", this);
+            Scribe_Values.Look(ref mode, "platformMode", FatteningPlatformMode.Safe);
+            Scribe_Values.Look(ref heldStartTick, "heldStartTick", -1);
+            Scribe_Values.Look(ref cachedPadScale, "cachedPadScale", 1f);
+            if (Scribe.mode == LoadSaveMode.LoadingVars && innerContainer == null)
+                innerContainer = new ThingOwner<Thing>(this, LookMode.Deep, removeContentsIfDestroyed: false);
+        }
+    }
+
+    public interface IFatteningRigModule
+    {
+        void NotifyPlatformOccupancyChanged();
+    }
+}
