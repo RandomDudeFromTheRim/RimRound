@@ -6,9 +6,8 @@
     <description>A walk-through misting and air-scrubbing arch designed for gluttonium airlocks and reactor exits. Rapidly strips residual gluttonium exposure off passing colonists, mechanoids, and androids — preventing irradiated immune workers from accidentally fattening everyone they walk past — while dispersing nearby fattening gas.</description>
     <thingClass>Building</thingClass>
     <graphicData>
-      <texPath>Things/Building/RR_GluttoniumDiffuser/RR_GluttoniumDiffuser</texPath>
+      <texPath>Things/Building/RR_GluttoniumDeconArch/RR_GluttoniumDeconArch</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <color>(160, 235, 255)</color>
       <drawSize>(1.15, 1.15)</drawSize>
     </graphicData>
     <altitudeLayer>BuildingOnTop</altitudeLayer>

@@ -26,10 +26,9 @@
     <thingClass>RimRound.Buildings.Building_GluttoniumFluxReactor</thingClass>
     <size>(3,3)</size>
     <graphicData>
-      <texPath>Things/Building/Production/FoodStorageVatMassive</texPath>
+      <texPath>Things/Building/RR_GluttoniumReactor/RR_GluttoniumFluxReactor</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(3.2,3.2)</drawSize>
-      <color>(125, 245, 115)</color>
+      <drawSize>(3.15,3.15)</drawSize>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
     <passability>PassThroughOnly</passability>
@@ -68,7 +67,7 @@
       <li Class="CompProperties_Breakdownable" />
       <li Class="CompProperties_Glower">
         <glowRadius>6</glowRadius>
-        <glowColor>(85, 235, 65, 0)</glowColor>
+        <glowColor>(75, 240, 195, 0)</glowColor>
       </li>
       <li Class="CompProperties_Refuelable">
         <fuelConsumptionRate>0</fuelConsumptionRate>
@@ -94,9 +93,8 @@
     <label>gluttonium fuel rod</label>
     <description>A machined Rimatomics-standard cladding rod packed with enriched gluttonium pellets. Provides dense, long-lasting fuel for a Gluttonium Flux Reactor.</description>
     <graphicData>
-      <texPath>Things/Item/Resource/Gluttonium</texPath>
-      <graphicClass>Graphic_StackCount</graphicClass>
-      <color>(120, 255, 110)</color>
+      <texPath>Things/Item/Resource/RR_GluttoniumFuelRod</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
     </graphicData>
     <statBases>
       <MarketValue>145</MarketValue>

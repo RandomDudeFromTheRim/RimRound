@@ -93,10 +93,9 @@
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0,0,-2)</interactionCellOffset>
     <graphicData>
-      <texPath>Things/Building/Furniture/NotRegalBed/NotRegalBed</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
+      <texPath>Things/Building/FatteningRig/RR_FatteningPlatform</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(3.1,3.1)</drawSize>
-      <color>(180,190,205)</color>
     </graphicData>
     <drawerType>RealtimeOnly</drawerType>
     <altitudeLayer>Building</altitudeLayer>
@@ -159,10 +158,9 @@
     <thingClass>RimRound.FatteningRig.Building_IndustrialSlurryPump</thingClass>
     <size>(2,2)</size>
     <graphicData>
-      <texPath>Things/Building/Production/FoodStorageVatLarge</texPath>
+      <texPath>Things/Building/FatteningRig/RR_IndustrialSlurryPump</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2.2,2.2)</drawSize>
-      <color>(235, 200, 155)</color>
     </graphicData>
     <drawerType>RealtimeOnly</drawerType>
     <altitudeLayer>Building</altitudeLayer>
@@ -238,10 +236,9 @@
     <thingClass>RimRound.FatteningRig.Building_StabilizerInjector</thingClass>
     <size>(1,2)</size>
     <graphicData>
-      <texPath>Things/Building/Production/NutrientRefinery</texPath>
+      <texPath>Things/Building/FatteningRig/RR_StabilizerInjector</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1.3,2.1)</drawSize>
-      <color>(135, 225, 240)</color>
+      <drawSize>(1.15,2.15)</drawSize>
     </graphicData>
     <drawerType>RealtimeOnly</drawerType>
     <altitudeLayer>Building</altitudeLayer>
@@ -317,10 +314,9 @@
     <thingClass>RimRound.FatteningRig.Building_MilkExtractor</thingClass>
     <size>(1,2)</size>
     <graphicData>
-      <texPath>Things/Building/Production/FoodDispenser</texPath>
+      <texPath>Things/Building/FatteningRig/RR_MilkExtractor</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1.3,2.0)</drawSize>
-      <color>(245, 245, 255)</color>
+      <drawSize>(1.15,2.15)</drawSize>
     </graphicData>
     <drawerType>RealtimeOnly</drawerType>
     <altitudeLayer>Building</altitudeLayer>
@@ -379,10 +375,9 @@
     <thingClass>RimRound.FatteningRig.Building_ConstrictorFeedingRig</thingClass>
     <size>(1,2)</size>
     <graphicData>
-      <texPath>Things/Building/BioferriteHarvester/BioferriteHarvester</texPath>
-      <graphicClass>Graphic_Multi_BuildingWorking</graphicClass>
-      <drawSize>(2,3)</drawSize>
-      <color>(220, 120, 175)</color>
+      <texPath>Things/Building/FatteningRig/RR_ConstrictorFeedingRig</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.25,2.25)</drawSize>
     </graphicData>
     <drawerType>RealtimeOnly</drawerType>
     <altitudeLayer>Building</altitudeLayer>

@@ -7,10 +7,9 @@
     <thingClass>RimRound.FeedingTube.Building_VNPEPasteInlet</thingClass>
     <size>(1,1)</size>
     <graphicData>
-      <texPath>Things/Building/Production/FoodRefiner</texPath>
+      <texPath>Things/Building/Production/RR_VNPEPasteInlet</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1.15,1.15)</drawSize>
-      <color>(165, 225, 175)</color>
+      <drawSize>(1.1,1.1)</drawSize>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
     <passability>PassThroughOnly</passability>
