@@ -72,7 +72,12 @@ namespace RimRound.FeedOther
                     pawn.RaceProps.body, PawnCapacityDefOf.Manipulation))
                 return false;
 
-            if (!pawn.Awake() || !pawn.health.capacities.CanBeAwake)
+            if (!pawn.health.capacities.CanBeAwake)
+                return false;
+
+            // Normal sleep in a bed must not zero Moving, otherwise RimWorld
+            // immediately marks the sleeping pawn Downed and strips their chair.
+            if (!pawn.Awake() && (!pawn.InBed() || pawn.Downed))
                 return false;
 
             // Use the normal manipulation calculation. Passing no impactor list
@@ -103,7 +108,9 @@ namespace RimRound.FeedOther
 
         internal static void TryRestoreChair(Pawn pawn)
         {
-            if (pawn == null || pawn.Dead || pawn.Downed ||
+            if (pawn == null || pawn.Dead || !pawn.Spawned ||
+                !pawn.Awake() || !pawn.health.capacities.CanBeAwake ||
+                HealthAIUtility.ShouldSeekMedicalRest(pawn) ||
                 pawn.apparel == null || pawn.inventory?.innerContainer == null ||
                 WornChair(pawn) != null)
                 return;
@@ -147,6 +154,8 @@ namespace RimRound.FeedOther
             if (chair.Wearer == pawn)
             {
                 recovery.storedBecauseDowned = false;
+                pawn.health?.capacities?.Notify_CapacityLevelsDirty();
+                pawn.health?.CheckForStateChange(null, null);
                 pawn.Drawer?.renderer?.SetAllGraphicsDirty();
             }
             else

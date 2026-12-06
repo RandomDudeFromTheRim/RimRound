@@ -9,6 +9,10 @@ namespace RimRound.FeedOther
     {
         private const float FooterHeight = 44f;
         private static readonly Vector2[] ScrollPositions = new Vector2[7];
+        private static readonly float[] LastMeasuredHeights = new float[7]
+        {
+            720f, 560f, 680f, 720f, 590f, 720f, 980f
+        };
         private static readonly List<TabRecord> Tabs = new List<TabRecord>();
         private static FeedOtherSettingsPage currentPage = FeedOtherSettingsPage.Feeding;
         private static bool showAdvancedPersuasion;
@@ -19,92 +23,149 @@ namespace RimRound.FeedOther
             bool changed = settings.Validate();
             EnsureTabs();
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(
-                new Rect(inRect.x + 8f, inRect.y + 2f, inRect.width - 16f, 36f),
-                "RR_FeedOtherSettingsTitle".Translate());
+            GameFont prevFont = Text.Font;
+            TextAnchor prevAnchor = Text.Anchor;
+            Color prevColor = GUI.color;
+            bool prevEnabled = GUI.enabled;
+            try
+            {
+                Text.Font = GameFont.Medium;
+                Widgets.Label(
+                    new Rect(inRect.x + 8f, inRect.y + 2f, inRect.width - 16f, 36f),
+                    "RR_FeedOtherSettingsTitle".Translate());
 
-            Rect tabRect = new Rect(
-                inRect.x + 6f,
-                inRect.y + 50f,
-                inRect.width - 12f,
-                inRect.height - 50f);
-            TabDrawer.DrawTabs<TabRecord>(tabRect, Tabs);
+                Rect tabRect = new Rect(
+                    inRect.x + 6f,
+                    inRect.y + 50f,
+                    inRect.width - 12f,
+                    inRect.height - 50f);
+                TabDrawer.DrawTabs<TabRecord>(tabRect, Tabs);
 
-            Rect panelRect = new Rect(
-                inRect.x + 2f,
-                inRect.y + 78f,
-                inRect.width - 4f,
-                inRect.height - 78f - FooterHeight);
-            Widgets.DrawMenuSection(panelRect);
+                Rect panelRect = new Rect(
+                    inRect.x + 2f,
+                    inRect.y + 78f,
+                    inRect.width - 4f,
+                    inRect.height - 78f - FooterHeight);
+                Widgets.DrawMenuSection(panelRect);
 
-            Rect scrollRect = panelRect.ContractedBy(10f);
-            float contentHeight = ContentHeight(currentPage);
+                Rect scrollRect = panelRect.ContractedBy(10f);
+                int pageIndex = (int)currentPage;
+                changed |= DrawPageScrollable(scrollRect, currentPage, ref ScrollPositions[pageIndex], settings);
+
+                Rect resetPageRect = new Rect(
+                    inRect.x + 12f,
+                    inRect.yMax - 38f,
+                    170f,
+                    32f);
+                if (Widgets.ButtonText(resetPageRect, "RR_FeedOtherSettingsResetPage".Translate()))
+                {
+                    settings.ResetPage(currentPage);
+                    changed = true;
+                }
+
+                Rect resetAllRect = new Rect(
+                    resetPageRect.xMax + 10f,
+                    resetPageRect.y,
+                    150f,
+                    32f);
+                if (Widgets.ButtonText(resetAllRect, "RR_FeedOtherSettingsResetAll".Translate()))
+                {
+                    settings.ResetAll();
+                    changed = true;
+                }
+
+                settings.Validate();
+                return changed;
+            }
+            finally
+            {
+                Text.Font = prevFont;
+                Text.Anchor = prevAnchor;
+                GUI.color = prevColor;
+                GUI.enabled = prevEnabled;
+            }
+        }
+
+        public static bool DrawExternalPage(Rect inRect, FeedOtherSettingsPage page, ref Vector2 scrollPosition)
+        {
+            FeedOtherSettings settings = FeedOtherMod.Settings;
+            bool changed = settings.Validate();
+
+            GameFont prevFont = Text.Font;
+            TextAnchor prevAnchor = Text.Anchor;
+            Color prevColor = GUI.color;
+            bool prevEnabled = GUI.enabled;
+            try
+            {
+                Text.Font = GameFont.Small;
+                Text.Anchor = TextAnchor.UpperLeft;
+                changed |= DrawPageScrollable(inRect, page, ref scrollPosition, settings);
+                if (changed)
+                {
+                    settings.Validate();
+                    FeedOtherMod.NotifySettingsEdited();
+                }
+                FeedOtherMod.FlushPendingSaveIfReady();
+                return changed;
+            }
+            finally
+            {
+                Text.Font = prevFont;
+                Text.Anchor = prevAnchor;
+                GUI.color = prevColor;
+                GUI.enabled = prevEnabled;
+            }
+        }
+
+        private static bool DrawPageScrollable(
+            Rect scrollRect,
+            FeedOtherSettingsPage page,
+            ref Vector2 scrollPosition,
+            FeedOtherSettings settings)
+        {
+            int pageIndex = (int)page;
+            float contentHeight = Mathf.Max(scrollRect.height, LastMeasuredHeights[pageIndex]);
             Rect viewRect = new Rect(0f, 0f, scrollRect.width - 18f, contentHeight);
-            int pageIndex = (int)currentPage;
             Widgets.BeginScrollView(
                 scrollRect,
-                ref ScrollPositions[pageIndex],
+                ref scrollPosition,
                 viewRect,
                 true);
 
             SettingsDrawer drawer = new SettingsDrawer(viewRect.width);
-            switch (currentPage)
+            try
             {
-                case FeedOtherSettingsPage.Feeding:
-                    DrawFeeding(drawer, settings);
-                    break;
-                case FeedOtherSettingsPage.Cooldowns:
-                    DrawCooldowns(drawer, settings);
-                    break;
-                case FeedOtherSettingsPage.Social:
-                    DrawSocial(drawer, settings);
-                    break;
-                case FeedOtherSettingsPage.PawnBehaviour:
-                    DrawPawnBehaviour(drawer, settings);
-                    break;
-                case FeedOtherSettingsPage.Prisoners:
-                    DrawPrisoners(drawer, settings);
-                    break;
-                case FeedOtherSettingsPage.WorldGeneration:
-                    DrawWorldGeneration(drawer, settings);
-                    break;
-                case FeedOtherSettingsPage.FoodNetwork:
-                    DrawFoodNetwork(drawer, settings);
-                    break;
+                switch (page)
+                {
+                    case FeedOtherSettingsPage.Feeding:
+                        DrawFeeding(drawer, settings);
+                        break;
+                    case FeedOtherSettingsPage.Cooldowns:
+                        DrawCooldowns(drawer, settings);
+                        break;
+                    case FeedOtherSettingsPage.Social:
+                        DrawSocial(drawer, settings);
+                        break;
+                    case FeedOtherSettingsPage.PawnBehaviour:
+                        DrawPawnBehaviour(drawer, settings);
+                        break;
+                    case FeedOtherSettingsPage.Prisoners:
+                        DrawPrisoners(drawer, settings);
+                        break;
+                    case FeedOtherSettingsPage.WorldGeneration:
+                        DrawWorldGeneration(drawer, settings);
+                        break;
+                    case FeedOtherSettingsPage.FoodNetwork:
+                        DrawFoodNetwork(drawer, settings);
+                        break;
+                }
+                LastMeasuredHeights[pageIndex] = drawer.MeasuredHeight;
+                return drawer.Changed;
             }
-
-            changed |= drawer.Changed;
-            Widgets.EndScrollView();
-
-            Rect resetPageRect = new Rect(
-                inRect.x + 12f,
-                inRect.yMax - 38f,
-                170f,
-                32f);
-            if (Widgets.ButtonText(resetPageRect, "RR_FeedOtherSettingsResetPage".Translate()))
+            finally
             {
-                settings.ResetPage(currentPage);
-                changed = true;
+                Widgets.EndScrollView();
             }
-
-            Rect resetAllRect = new Rect(
-                resetPageRect.xMax + 10f,
-                resetPageRect.y,
-                150f,
-                32f);
-            if (Widgets.ButtonText(resetAllRect, "RR_FeedOtherSettingsResetAll".Translate()))
-            {
-                settings.ResetAll();
-                changed = true;
-            }
-
-            settings.Validate();
-            Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.UpperLeft;
-            GUI.color = Color.white;
-            GUI.enabled = true;
-            return changed;
         }
 
         private static void EnsureTabs()
@@ -440,6 +501,26 @@ namespace RimRound.FeedOther
             private float y;
 
             public bool Changed { get; private set; }
+            public float MeasuredHeight { get { return y + 12f; } }
+
+            private static string LocalizeStatus(string status)
+            {
+                switch (status)
+                {
+                    case "Live":
+                        return "RR_FeedOtherStatusLive".Translate();
+                    case "New pawns only":
+                        return "RR_FeedOtherStatusNewPawns".Translate();
+                    case "New maps only":
+                        return "RR_FeedOtherStatusNewMaps".Translate();
+                    case "Biotech required":
+                        return "RR_FeedOtherStatusBiotechRequired".Translate();
+                    case "Odyssey required":
+                        return "RR_FeedOtherStatusOdysseyRequired".Translate();
+                    default:
+                        return status;
+                }
+            }
 
             public SettingsDrawer(float width)
             {
@@ -473,7 +554,7 @@ namespace RimRound.FeedOther
                 string label = labelKey.Translate();
                 if (!string.IsNullOrEmpty(status))
                 {
-                    label += "  [" + status + "]";
+                    label += "  [" + LocalizeStatus(status) + "]";
                 }
 
                 bool oldValue = value;
@@ -505,7 +586,7 @@ namespace RimRound.FeedOther
                 string label = labelKey.Translate();
                 if (!string.IsNullOrEmpty(status))
                 {
-                    label += "  [" + status + "]";
+                    label += "  [" + LocalizeStatus(status) + "]";
                 }
 
                 Color oldColor = GUI.color;

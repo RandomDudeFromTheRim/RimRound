@@ -14,7 +14,8 @@ namespace RimRound.Hediffs
 
     public class Hediff_Weight : Hediff
     {
-        static HashSet<int> loggedPbtNullPawns = new HashSet<int>();
+        internal static HashSet<int> loggedPbtNullPawns = new HashSet<int>();
+        internal static void ClearLoggedNullPawns() => loggedPbtNullPawns.Clear();
 
         public override void PostAdd(DamageInfo? dinfo)
         {
@@ -55,8 +56,8 @@ namespace RimRound.Hediffs
 
                 if (pbtComp is null)
                 {
-                    if (loggedPbtNullPawns.Add(pawn.thingIDNumber))
-                        Log.Warning("PBT comp was null on pawn " + pawn + " in weight hediff");
+                    if (this.pawn != null && loggedPbtNullPawns.Add(this.pawn.thingIDNumber))
+                        Log.Warning("PBT comp was null on pawn " + this.pawn + " in weight hediff");
                     return baselabel;
                 }
 

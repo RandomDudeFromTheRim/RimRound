@@ -42,17 +42,14 @@ namespace RimRound.UI
 			*/
 			
             //Causes rect2 to highlight when hovering over the gizmo and the tooltip to pop up
-			/*
-            Text.Font = GameFont.Small;
-            if (Mouse.IsOver(rect2) && !this.draggingBar)
-            {
-                Widgets.DrawHighlight(rect2);
-                //change this eventually!
-                TooltipHandler.TipRegion(rect2, () => this.GetTip(), 9493937);
-            }
-			*/
-
             this.DrawMeter(rect, yPos, comp);
+
+            if (Mouse.IsOver(rect) && (maxSlider == null || !maxSlider.draggingBar) && (thresholdSlider == null || !thresholdSlider.draggingBar))
+            {
+                Rect barTipRect = new Rect(rect.x, yPosition, rect.width, BarHeight);
+                if (Mouse.IsOver(barTipRect))
+                    TooltipHandler.TipRegion(barTipRect, new TipSignal(() => this.GetTip(), 9493937));
+            }
         }
 
 
@@ -313,13 +310,14 @@ namespace RimRound.UI
 		//Change this! Use only on Gizmo on GUI
 		private string GetTip()
 		{
-			string text = "Billy";//"DesiredConnectionStrengthDesc".Translate(this.connection.parent.Named("TREE"), this.connection.ConnectedPawn.Named("CONNECTEDPAWN"), this.connection.ConnectionStrengthLossPerDay.ToStringPercent().Named("FALL")).Resolve();
-			string text2 = "Help me";//this.connection.AffectingBuildingsDescription("CurrentlyAffectedBy");
-			if (!text2.NullOrEmpty())
-			{
-				text = text + "\n\n" + text2;
-			}
-			return text;
+			if (fullnessAndDietStats == null)
+				return "";
+
+			return "RR_FullnessBarTip".Translate(
+				fullnessAndDietStats.CurrentFullness.ToString("F2").Named("CUR"),
+				fullnessAndDietStats.SoftLimit.ToString("F2").Named("SOFT"),
+				fullnessAndDietStats.HardLimit.ToString("F2").Named("HARD"),
+				(CurrentFullnessAsPercentOfSoftLimit * 100f).ToString("F0").Named("PCT"));
 		}
 		//Used in Gizmo on GUI only
 		public float GetWidth(float maxWidth)
@@ -330,6 +328,7 @@ namespace RimRound.UI
 
 		public void ResetDietSettings() 
 		{
+			peaceForeverHeld = false;
 			SetRanges(lowerDefaultValue, upperDefaultValue);
 		}
 
@@ -350,10 +349,10 @@ namespace RimRound.UI
 					thresholdSlider.BarPercentage = first;
 				}
 
-				//If the max isn't null but the threshold is
+				//If the max isn't null but the threshold is (Hybrid mode uses second/upper threshold)
 				else if (thresholdSlider == null)
 				{
-					maxSlider.BarPercentage = first;
+					maxSlider.BarPercentage = second;
 				}
 				else
 				{
@@ -455,7 +454,8 @@ namespace RimRound.UI
 		{
 			get
 			{
-				return fullnessAndDietStats.SoftLimit / DisplayLimit;
+				float dl = DisplayLimit;
+				return dl > 0.0001f ? fullnessAndDietStats.SoftLimit / dl : 0f;
 			}
 		}
 
@@ -463,7 +463,8 @@ namespace RimRound.UI
 		{
 			get
 			{
-				return fullnessAndDietStats.HardLimit / DisplayLimit;
+				float dl = DisplayLimit;
+				return dl > 0.0001f ? fullnessAndDietStats.HardLimit / dl : 0f;
 			}
 		}
 
@@ -471,7 +472,8 @@ namespace RimRound.UI
 		{
 			get
 			{
-				return fullnessAndDietStats.CurrentFullness / DisplayLimit;
+				float dl = DisplayLimit;
+				return dl > 0.0001f ? fullnessAndDietStats.CurrentFullness / dl : 0f;
 			}
 			private set
 			{
@@ -484,7 +486,7 @@ namespace RimRound.UI
 		{
 			get
 			{
-				return fullnessAndDietStats.CurrentFullness / fullnessAndDietStats.HardLimit;
+				return fullnessAndDietStats.HardLimit > 0.0001f ? fullnessAndDietStats.CurrentFullness / fullnessAndDietStats.HardLimit : 0f;
 			}
 			private set
 			{

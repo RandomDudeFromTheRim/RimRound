@@ -45,15 +45,20 @@ namespace RimRound.AI
         static bool HasMemoryOf(Pawn holder, Pawn other, ThoughtDef[] defs)
         {
             MemoryThoughtHandler memories = holder?.needs?.mood?.thoughts?.memories;
-            if (memories == null || defs == null)
+            if (memories == null || other == null || defs == null || defs.Length == 0)
                 return false;
 
-            foreach (ThoughtDef def in defs)
+            var list = memories.Memories;
+            for (int i = 0; i < list.Count; i++)
             {
-                if (def == null)
+                Thought_Memory memory = list[i];
+                if (memory.otherPawn != other)
                     continue;
-                if (memories.GetFirstMemoryOfDef(def) is Thought_Memory memory && memory.otherPawn == other)
-                    return true;
+                for (int d = 0; d < defs.Length; d++)
+                {
+                    if (defs[d] != null && memory.def == defs[d])
+                        return true;
+                }
             }
             return false;
         }

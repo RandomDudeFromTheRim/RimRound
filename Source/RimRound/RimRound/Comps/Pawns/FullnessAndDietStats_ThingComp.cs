@@ -72,8 +72,57 @@ namespace RimRound.Comps
 
             ExposeStatBonuses();
             ExposePerkLevels();
+            ExposeWeightRequests();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
                 InitValuesOnLoad();
+        }
+
+        private void ExposeWeightRequests()
+        {
+            List<ScribedWeightRequest> gainList = null;
+            List<ScribedWeightRequest> lossList = null;
+
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                if (activeWeightGainRequests != null && activeWeightGainRequests.Count > 0)
+                {
+                    gainList = new List<ScribedWeightRequest>(activeWeightGainRequests.Count);
+                    foreach (var req in activeWeightGainRequests)
+                        gainList.Add(new ScribedWeightRequest(req));
+                }
+                if (activeWeightLossRequests != null && activeWeightLossRequests.Count > 0)
+                {
+                    lossList = new List<ScribedWeightRequest>(activeWeightLossRequests.Count);
+                    foreach (var req in activeWeightLossRequests)
+                        lossList.Add(new ScribedWeightRequest(req));
+                }
+            }
+
+            Scribe_Collections.Look(ref gainList, "activeWeightGainRequests", LookMode.Deep);
+            Scribe_Collections.Look(ref lossList, "activeWeightLossRequests", LookMode.Deep);
+
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                activeWeightGainRequests = new Queue<WeightGainRequest>();
+                if (gainList != null)
+                {
+                    for (int i = 0; i < gainList.Count; i++)
+                    {
+                        if (gainList[i] != null)
+                            activeWeightGainRequests.Enqueue(gainList[i].ToStruct());
+                    }
+                }
+
+                activeWeightLossRequests = new Queue<WeightGainRequest>();
+                if (lossList != null)
+                {
+                    for (int i = 0; i < lossList.Count; i++)
+                    {
+                        if (lossList[i] != null)
+                            activeWeightLossRequests.Enqueue(lossList[i].ToStruct());
+                    }
+                }
+            }
         }
 
         bool _loadedDietBars = false;
@@ -196,7 +245,7 @@ namespace RimRound.Comps
             }
 
             if (parent.IsHashIntervalTick(60))
-                CumulativeSeverityKilosGained -= immunitySeverityDecay;
+                CumulativeSeverityKilosGained = Mathf.Max(0f, CumulativeSeverityKilosGained - immunitySeverityDecay);
 
 
             if (parent.Spawned) 
@@ -269,7 +318,8 @@ namespace RimRound.Comps
                 if (breathSound == null || breathSound.Ended)
                 {
                     var soundDef = SoundUtility.GetBreathingSoundByWeightOpinionAndGender(parent.AsPawn());
-                    breathSound = soundDef.TrySpawnSustainer(SoundInfo.InMap(parent.AsPawn()));
+                    if (soundDef != null)
+                        breathSound = soundDef.TrySpawnSustainer(SoundInfo.InMap(parent.AsPawn()));
                 }
             }
             else
@@ -558,7 +608,7 @@ namespace RimRound.Comps
             if (strain < 1f && !Rand.Chance(Hediffs.Hediff_RROverfilled.RuptureChancePerCheck(strain, ticks)))
                 return;
 
-            if (Rand.Chance(0.5f))
+            if (pawn.Spawned && Rand.Chance(0.5f))
                 pawn.jobs.StartJob(
                     JobMaker.MakeJob(RimWorld.JobDefOf.Vomit),
                     JobCondition.InterruptForced,
@@ -597,8 +647,12 @@ namespace RimRound.Comps
 
         public void RuptureStomach()
         {
-            BodyPartRecord pawnStomach = ((Pawn)parent).RaceProps.body.GetPartsWithDef(DefDatabase<BodyPartDef>.GetNamed("Stomach", true)).First();
-            float currentStomachHealth = ((Pawn)parent).health.hediffSet.GetPartHealth(pawnStomach);
+            Pawn pawn = parent as Pawn;
+            BodyPartDef stomachDef = DefDatabase<BodyPartDef>.GetNamed("Stomach", false);
+            BodyPartRecord pawnStomach = (pawn != null && stomachDef != null) ? pawn.RaceProps.body.GetPartsWithDef(stomachDef).FirstOrDefault() : null;
+            if (pawnStomach == null)
+                return;
+            float currentStomachHealth = pawn.health.hediffSet.GetPartHealth(pawnStomach);
             float afterRuptureStomachHealth = 2;
 
             if (currentStomachHealth <= afterRuptureStomachHealth)
@@ -642,10 +696,22 @@ namespace RimRound.Comps
 
         public void UpdateRatio(float incomingNutrition, float incomingRatio = defaultFullnessToNutritionRatio)
         {
+            if (incomingNutrition <= 0f)
+                return;
+
+            float safeRatio = CurrentFullnessToNutritionRatio > 0.0001f ? CurrentFullnessToNutritionRatio : defaultFullnessToNutritionRatio;
+            float safeIncomingRatio = incomingRatio > 0.0001f ? incomingRatio : defaultFullnessToNutritionRatio;
+            float denominator = (CurrentFullness / safeRatio) + incomingNutrition;
+            if (denominator <= 0.0001f)
+            {
+                CurrentFullnessToNutritionRatio = safeIncomingRatio;
+                return;
+            }
+
             //Weighted average of current values and incoming values  
             CurrentFullnessToNutritionRatio =
-                (CurrentFullness + incomingRatio * incomingNutrition) /
-                ((CurrentFullness / CurrentFullnessToNutritionRatio) + incomingNutrition);
+                (CurrentFullness + safeIncomingRatio * incomingNutrition) /
+                denominator;
         }
 
 
@@ -685,13 +751,21 @@ namespace RimRound.Comps
             set => defaultBodyType = value;
         }
 
+        public int GetPerkLevel(string perkKey)
+        {
+            if (string.IsNullOrEmpty(perkKey) || perkLevels?.PerkToLevels == null)
+                return 0;
+
+            return perkLevels.PerkToLevels.TryGetValue(perkKey, out int level) ? level : 0;
+        }
+
         //How much (in liters) the stomach grows when over the softlimit per tick.
         public float StomachElasticity
         {
             get
             {
                 float baseStomachElasticity = 0.00001f;
-                float endlessIndulgenceMultBonus = perkLevels.PerkToLevels?["RR_Endless_Indulgence_Title"] ?? 0;
+                float endlessIndulgenceMultBonus = GetPerkLevel("RR_Endless_Indulgence_Title");
                 float elasticityValue = baseStomachElasticity *
                         (GlobalSettings.stomachElasticityMultiplier.threshold *
                         (1 + endlessIndulgenceMultBonus) *
@@ -709,9 +783,9 @@ namespace RimRound.Comps
                 if (this.parent.AsPawn()?.needs?.food == null)
                     return 0f;
 
-                float digestionBeyondQuestionMult = (perkLevels.PerkToLevels?["RR_Digestion_Beyond_Question_Title"] ?? 0) * 0.2f;
-                float gigaGurglingMult = (perkLevels.PerkToLevels?["RR_GigaGurgling_Title"] ?? 0) * 0.5f;
-                float titaniumStomachMultBonus = (perkLevels.PerkToLevels?["RR_TitaniumStomach_Title"] ?? 0) * 1f;
+                float digestionBeyondQuestionMult = GetPerkLevel("RR_Digestion_Beyond_Question_Title") * 0.2f;
+                float gigaGurglingMult = GetPerkLevel("RR_GigaGurgling_Title") * 0.5f;
+                float titaniumStomachMultBonus = GetPerkLevel("RR_TitaniumStomach_Title") * 1f;
 
                 float baseDigestionRate = 3.0f;
 
@@ -731,20 +805,20 @@ namespace RimRound.Comps
         {
             get
             {
-                int apexAbsorbtionLevel = perkLevels.PerkToLevels?["RR_Apex_Absorption_Title"] ?? 0;
-                int wg4000Level = perkLevels.PerkToLevels?["RR_WeightGain4000_Title"] ?? 0;
-                int makesAllTheRulesLevel = perkLevels.PerkToLevels?["RR_MakesAllTheRules_Title"] ?? 0;
-                int heavyRevianLevel = perkLevels.PerkToLevels?["RR_HeavyRevian_Title"] ?? 0;
-                int thatLevel = perkLevels.PerkToLevels?["RR_That_Title"] ?? 0;
-                int inescapableInfinityLevel = perkLevels.PerkToLevels?["RR_InescapableInfinity_Title"] ?? 0;
-                int peakEvolutionLevel = perkLevels.PerkToLevels?["RR_PeakEvolution_Title"] ?? 0;
+                int apexAbsorbtionLevel = GetPerkLevel("RR_Apex_Absorption_Title");
+                int wg4000Level = GetPerkLevel("RR_WeightGain4000_Title");
+                int makesAllTheRulesLevel = GetPerkLevel("RR_MakesAllTheRules_Title");
+                int heavyRevianLevel = GetPerkLevel("RR_HeavyRevian_Title");
+                int thatLevel = GetPerkLevel("RR_That_Title");
+                int inescapableInfinityLevel = GetPerkLevel("RR_InescapableInfinity_Title");
+                int peakEvolutionLevel = GetPerkLevel("RR_PeakEvolution_Title");
 
                 if (makesAllTheRulesLevel > 0)
                 {
-                    Map currentMap = this.parent.Map;
-                    if (currentMap != null)
+                    int tile = this.parent.Map?.Tile ?? this.parent.Tile;
+                    if (tile >= 0)
                     {
-                        Vector2 vector = Find.WorldGrid.LongLatOf(currentMap.Tile);
+                        Vector2 vector = Find.WorldGrid.LongLatOf(tile);
 
                         if (!(GenDate.HourFloat(Find.TickManager.TicksAbs, vector.x) is float time &&
                             (time >= 18.0 ||
@@ -752,6 +826,10 @@ namespace RimRound.Comps
                         {
                             makesAllTheRulesLevel = 0;
                         }
+                    }
+                    else
+                    {
+                        makesAllTheRulesLevel = 0;
                     }
                 }
 
@@ -777,7 +855,7 @@ namespace RimRound.Comps
         {
             get
             {
-                int dietPlanLevel = perkLevels.PerkToLevels?["RR_Diet_Plan_Title"] ?? 0;
+                int dietPlanLevel = GetPerkLevel("RR_Diet_Plan_Title");
                 return Mathf.Clamp((1 + statBonuses.weightLossMultiplier) *
                         GlobalSettings.weightLossMultiplier.threshold *
                         (this.parent.AsPawn().gender == Gender.Female ?
@@ -822,8 +900,8 @@ namespace RimRound.Comps
         {
             get
             {
-                float blackHolePerkBonus = 50f * (perkLevels.PerkToLevels?["RR_BlackHole_Title"] ?? 0);
-                float oneMoreBitePerkBonus = 1f * (perkLevels.PerkToLevels?["RR_OneMoreBite_Title"] ?? 0);
+                float blackHolePerkBonus = 50f * GetPerkLevel("RR_BlackHole_Title");
+                float oneMoreBitePerkBonus = 1f * GetPerkLevel("RR_OneMoreBite_Title");
                 float debugIncrease = debugSoftLimitDelta;
 
                 return
@@ -838,7 +916,7 @@ namespace RimRound.Comps
         {
             get
             {
-                return fullnessbar.peaceForeverHeld;
+                return fullnessbar?.peaceForeverHeld ?? false;
             }
         }
 
@@ -848,7 +926,7 @@ namespace RimRound.Comps
         {
             get
             {
-                float limitBreakMultBonus = (perkLevels.PerkToLevels?["RR_LimitBreak_Title"] ?? 0) * 0.1f;
+                float limitBreakMultBonus = GetPerkLevel("RR_LimitBreak_Title") * 0.1f;
 
                 return SoftLimit *
                     (1f +
@@ -1016,9 +1094,10 @@ namespace RimRound.Comps
             set
             {
                 consumedNutrition = value;
-                if (consumedNutrition >= GlobalSettings.nutritionPerPerkLevel.threshold * perkLevels.currentLevel)
+                float threshold = GlobalSettings.nutritionPerPerkLevel.threshold;
+                if (threshold > 0.0001f && consumedNutrition >= threshold * perkLevels.currentLevel)
                 {
-                    int currentLevel = Mathf.FloorToInt(consumedNutrition / GlobalSettings.nutritionPerPerkLevel.threshold) + 1;
+                    int currentLevel = Mathf.FloorToInt(consumedNutrition / threshold) + 1;
                     int levelsGained = currentLevel - perkLevels.currentLevel;
 
                     if (levelsGained < 0)
@@ -1094,6 +1173,37 @@ namespace RimRound.Comps
         public int duration;
         public bool triggerMessages;
         public bool useMultipliers;
+    }
+
+    public class ScribedWeightRequest : IExposable
+    {
+        public float amountToGain;
+        public int tickToApplyOn;
+        public int duration;
+        public bool triggerMessages;
+        public bool useMultipliers;
+
+        public ScribedWeightRequest() { }
+
+        public ScribedWeightRequest(WeightGainRequest req)
+        {
+            amountToGain = req.amountToGain;
+            tickToApplyOn = req.tickToApplyOn;
+            duration = req.duration;
+            triggerMessages = req.triggerMessages;
+            useMultipliers = req.useMultipliers;
+        }
+
+        public WeightGainRequest ToStruct() => new WeightGainRequest(amountToGain, tickToApplyOn, duration, triggerMessages, useMultipliers);
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref amountToGain, "amountToGain", 0f);
+            Scribe_Values.Look(ref tickToApplyOn, "tickToApplyOn", 0);
+            Scribe_Values.Look(ref duration, "duration", 0);
+            Scribe_Values.Look(ref triggerMessages, "triggerMessages", false);
+            Scribe_Values.Look(ref useMultipliers, "useMultipliers", true);
+        }
     }
 
 

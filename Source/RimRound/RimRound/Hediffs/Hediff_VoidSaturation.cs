@@ -72,7 +72,7 @@ namespace RimRound.Hediffs
 
         void SpawnVoidEcho()
         {
-            if (!pawn.Spawned || pawn.Map == null)
+            if (!ModsConfig.AnomalyActive || Faction.OfEntities == null || Find.PawnDuplicator == null || !pawn.Spawned || pawn.Map == null)
                 return;
             Map map = pawn.Map;
 

@@ -25,6 +25,9 @@ namespace RimRound.FeedingTube.Comps
         }
 
 
+        static Texture2D cachedPurgeIcon;
+        static Texture2D PurgeIcon => cachedPurgeIcon ?? (cachedPurgeIcon = Widgets.GetIconFor(RimWorld.ThingDefOf.Filth_Water));
+
         float _fullnessToNutritionRatio = 1;
         public float FullnessToNutritionRatio
         {
@@ -34,8 +37,11 @@ namespace RimRound.FeedingTube.Comps
             }
             set
             {
-                if (value <= 0)
+                if (value <= 0f)
+                {
                     Log.Warning("Set ftnRatio to illegal value");
+                    return;
+                }
 
                 _fullnessToNutritionRatio = value;
             }
@@ -47,7 +53,7 @@ namespace RimRound.FeedingTube.Comps
         public override void ReceiveCompSignal(string signal)
         {
             base.ReceiveCompSignal(signal);
-            if (signal == "breakdown") 
+            if (string.Equals(signal, "Breakdown", StringComparison.OrdinalIgnoreCase)) 
             {
                 this.Stored = 0;
             }
@@ -61,7 +67,8 @@ namespace RimRound.FeedingTube.Comps
 
             sb.Append("RR_FT_RemainingFoodStored".Translate() + ": ");
             sb.Append(Stored.ToString("F1") + "L" + " / " + Capacity.ToString("F1") + "L\n");
-            sb.AppendLine("RR_NutritionDensity".Translate() + $": {(FoodNet.NutritionToFullnessRatio):F1}" );
+            float ntf = FoodNet != null ? FoodNet.NutritionToFullnessRatio : (_fullnessToNutritionRatio > 0f ? 1f / _fullnessToNutritionRatio : 0f);
+            sb.AppendLine("RR_NutritionDensity".Translate() + $": {ntf:F1}" );
             return sb.ToString().Trim();
         }
 
@@ -74,14 +81,16 @@ namespace RimRound.FeedingTube.Comps
 
             yield return new Command_Action
             {
-                defaultLabel = "Purge Contents",
+                defaultLabel = "RR_FT_PurgeLabel".Translate(),
                 action = delegate ()
                 {
-                    this.Stored = 0;
-                    
+                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                        "RR_FT_ConfirmPurge".Translate(),
+                        () => this.Stored = 0,
+                        destructive: true));
                 },
-                defaultDesc = "If the mixture becomes too tainted, you can purge the contents of this container to start over.",
-                icon = Widgets.GetIconFor(RimWorld.ThingDefOf.Filth_Water),
+                defaultDesc = "RR_FT_PurgeDesc".Translate(),
+                icon = PurgeIcon,
                 Order = 401
             };
 
@@ -152,6 +161,9 @@ namespace RimRound.FeedingTube.Comps
             if (volumeToAdd >= Remaining) 
             {
                 float amtRemaining = Remaining;
+                if (amtRemaining <= 0f)
+                    return 0f;
+                UpdateRatio(amtRemaining, ftnRatio);
                 Stored = Capacity;
                 return amtRemaining;
             }

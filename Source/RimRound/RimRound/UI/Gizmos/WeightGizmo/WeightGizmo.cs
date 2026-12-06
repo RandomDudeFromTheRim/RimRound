@@ -32,10 +32,10 @@ namespace RimRound.UI
 			Text.Anchor = TextAnchor.UpperLeft;
 			Rect titleRect = new Rect(rect2);
 			titleRect.height = Text.LineHeight;
-			Widgets.Label(rect2, "Dietary Management");
+			Widgets.Label(titleRect, "RR_DietaryManagement".Translate());
 
 
-			if (WGThingComp.DietMode != DietMode.Disabled && GlobalSettings.largeDietGizmo) 
+			if (WGThingComp.DietMode != DietMode.Disabled && GlobalSettings.largeDietGizmo && WGThingComp.fullnessbar != null) 
 			{
 				Text.Font = GameFont.Tiny;
 				Text.Anchor = TextAnchor.UpperLeft;
@@ -47,16 +47,18 @@ namespace RimRound.UI
 						width = titleRect.width,
 						height = titleRect.height
 					},
-					$"Fullness: {(WGThingComp.fullnessbar.CurrentFullnessAsPercentOfSoftLimit * 100).ToString("F0")}% ({WGThingComp.CurrentFullness.ToString("F1")}/{WGThingComp.SoftLimit.ToString("F1")}L)");
+					$"Fullness: {(WGThingComp.fullnessbar.CurrentFullnessAsPercentOfSoftLimit * 100):F0}% ({WGThingComp.CurrentFullness:F1}/{WGThingComp.SoftLimit:F1}L)");
 			}
 
 
 			float gapBetweenBars = 2f;
-			WGThingComp.fullnessbar.DrawOnGUI(rect2, rect2.yMax - WeightGizmo_FullnessBar.BarHeight - gapBetweenBars, WGThingComp);
+			if (WGThingComp.fullnessbar != null)
+				WGThingComp.fullnessbar.DrawOnGUI(rect2, rect2.yMax - WeightGizmo_FullnessBar.BarHeight - gapBetweenBars, WGThingComp);
 
-			WGThingComp.nutritionbar.DrawOnGUI(rect2, WGThingComp.fullnessbar.yPosition - WeightGizmo_NutritionBar.BarHeight - gapBetweenBars);
+			if (WGThingComp.nutritionbar != null && WGThingComp.fullnessbar != null)
+				WGThingComp.nutritionbar.DrawOnGUI(rect2, WGThingComp.fullnessbar.yPosition - WeightGizmo_NutritionBar.BarHeight - gapBetweenBars);
 
-			float modeButtonSize = GlobalSettings.largeDietGizmo ? 30f : 20 + Values.debugPos3;
+			float modeButtonSize = GlobalSettings.largeDietGizmo ? 30f : 22f;
 
 			Rect modeButtonContainer = new Rect
 			{
@@ -83,10 +85,15 @@ namespace RimRound.UI
 				height = resetButtonWidth
 			};
 
+			if (Mouse.IsOver(resetButtonRect))
+			{
+				TooltipHandler.TipRegion(resetButtonRect, "RR_ResetDietSlidersTip".Translate());
+			}
+
 			if (Widgets.ButtonImageFitted(resetButtonRect, resetButtonIcon))
 			{
-				WGThingComp.fullnessbar.ResetDietSettings();
-				WGThingComp.nutritionbar.ResetDietSettings();
+				WGThingComp.fullnessbar?.ResetDietSettings();
+				WGThingComp.nutritionbar?.ResetDietSettings();
 			}
 
 			return new GizmoResult(GizmoState.Clear);

@@ -30,7 +30,7 @@
 	<DietMode_Fullness>Fullness Mode</DietMode_Fullness>
 	<DietMode_Disabled>Disabled</DietMode_Disabled>
 	
-	<DietMode_Tip>Test</DietMode_Tip>
+	<DietMode_Tip>Choose how this pawn decides when to eat:\n• Nutrition Mode: eats based on normal hunger.\n• Hybrid Mode: eats when hungry, up to the fullness target.\n• Fullness Mode: eats whenever stomach fullness drops below the lower fullness bar.\n• Disabled: RimRound diet automation is off.</DietMode_Tip>
 	<DietMode_CurrentMode>Current Mode</DietMode_CurrentMode>
 	
 	
@@ -212,8 +212,8 @@
 	<RR_ToolTip_NumericPreferences_GlobalWLModifier>All non-surgical weight loss is multiplied by this value. A '2' here would mean double the rate of ambient weight loss.</RR_ToolTip_NumericPreferences_GlobalWLModifier>
 	<RR_ToolTip_NumericPreferences_FemaleWGModifier>Works the same as the global modifier, but only affects female pawns.</RR_ToolTip_NumericPreferences_FemaleWGModifier>
 	<RR_ToolTip_NumericPreferences_FemaleWLModifier>Works the same as the global modifier, but only affects female pawns.</RR_ToolTip_NumericPreferences_FemaleWLModifier>
-	<RR_ToolTip_NumericPreferences_MaleWGModifier>Works the same as the global modifier, but only affects female pawns.</RR_ToolTip_NumericPreferences_MaleWGModifier>
-	<RR_ToolTip_NumericPreferences_MaleWLModifier>Works the same as the global modifier, but only affects female pawns.</RR_ToolTip_NumericPreferences_MaleWLModifier>
+	<RR_ToolTip_NumericPreferences_MaleWGModifier>Works the same as the global modifier, but only affects male pawns.</RR_ToolTip_NumericPreferences_MaleWGModifier>
+	<RR_ToolTip_NumericPreferences_MaleWLModifier>Works the same as the global modifier, but only affects male pawns.</RR_ToolTip_NumericPreferences_MaleWLModifier>
 	<RR_ToolTip_NumericPreferences_FullnessMultiplier>Fullness gained after ingestion is multiplied by this value. A '2' here would effectively double the amount of food a pawn eats per meal. If this is too high, pawns can starve or explode their stomachs, so be careful.</RR_ToolTip_NumericPreferences_FullnessMultiplier>
 	<RR_ToolTip_NumericPreferences_DigestionRateMultiplier>The rate at which pawns digest food is multiplied by this value. If you would like them to stay full for longer, you can lower this value.</RR_ToolTip_NumericPreferences_DigestionRateMultiplier>
 	<RR_ToolTip_NumericPreferences_StomachElasticityMultiplier>The rate at which a pawn's stomach expands when above the soft limit is multiplied by this value.</RR_ToolTip_NumericPreferences_StomachElasticityMultiplier>
@@ -298,7 +298,7 @@
 	<GainingResistanceDesc>How much a pawn will resist the warden's effort to keep them fed. Lower values mean less reluctance to gain. When close to zero a prisoner is more likely to eat in excess when instructed to do so.</GainingResistanceDesc>
 	<TextMote_GainingResistanceChange>Reluctance\n{0} to {1}</TextMote_GainingResistanceChange>
 	
-	<RR_CharDescLabel>Desc.</RR_CharDescLabel>
+	<RR_CharDescLabel>Physique &amp; Diet</RR_CharDescLabel>
 	<RR_Desc_F_Emaciated>{0} has a wretchedly underfed physique. Their body is frail and features very little in the way of curvature- sharp and angular in nearly every capacity. Their chest is barren and suffers an almost total lack of breasts, or indeed any feminine features, with a sunken, almost concave stomach to complete their woeful appearance. They have an offensively flat posterior, and scrawny thighs with little development to speak of. Their wiry form allows them to move quite a bit faster than most, but at the cost of looking sapless and pitiful. {0} has no trouble with their movement or manipulation, but the trembling of their body as they do so suggests they could be swiftly trounced by the lightest of breezes.</RR_Desc_F_Emaciated>
 	<RR_Desc_F_Thin>{0} has a trim, almost athletic figure with svelte, narrow limbs without much in the way of cumbersome weight. They have an unremarkable chest with only a small bosom to accompany it, and their undeveloped stomach has almost no uneccessary paunch or protusion whatsoever. Narrow hips give way to a thinly toned backside with tight, but trival cheeks that carry very little charm in their diminuitive size, and their thighs, while not completely flat, do not carry any substantial volume. {0} is quite capable in their perambulation, and they find themselves eating less than the average person.</RR_Desc_F_Thin>
 	<RR_Desc_F_Female>Sleek and unassuming, {0} is so painfully average in the body department that little stands out. Their form has various shapes and curves, for certain- but it would be a far cry to call them shapely OR curvaceous. {0} has a tender chest, that, despite its lack of excess weight, still sports an acceptable pair of breasts. Their stomach is soft to the touch, but has very little extra flab to pinch,  and their hips lack any real sway. Their rear isn't impressively voluminous, but it is well-defined, and gives way to thighs with reasonable proportions. {0} walks with no difficulty whatsoever, and their appetite is quite reserved.</RR_Desc_F_Female>
@@ -672,4 +672,84 @@ LowGravWorlderRace,defaultSet
 RadWorlderRace,defaultSet
 VatgrownHumanRace,defaultSet</RR_RaceData>
 	<RR_VoreTab>Swallowed</RR_VoreTab>
+
+	<!-- Weight Gizmo & Custom Body UI -->
+	<RR_DietaryManagement>Dietary Management</RR_DietaryManagement>
+	<RR_ResetDietSlidersTip>Reset this pawn's diet thresholds to defaults.</RR_ResetDietSlidersTip>
+	<RR_FullnessBarTip>Stomach fullness: {CUR}L / {SOFT}L soft limit ({PCT}%).\nHard limit: {HARD}L.\nDrag the orange and red markers to adjust eating thresholds.</RR_FullnessBarTip>
+	<RR_CustomBodySetTip>Choose which RimRound body sprite set to use.</RR_CustomBodySetTip>
+	<RR_DefaultBodySetLabel>Race Default</RR_DefaultBodySetLabel>
+
+	<!-- Feeding Tube & Distillery Gizmos -->
+	<RR_FT_IncreaseDensityLabel>Increase density</RR_FT_IncreaseDensityLabel>
+	<RR_FT_IncreaseDensityDesc>Increase output nutrition concentration (Shift: +0.5x, Ctrl: +2.0x).</RR_FT_IncreaseDensityDesc>
+	<RR_FT_DecreaseDensityLabel>Decrease density</RR_FT_DecreaseDensityLabel>
+	<RR_FT_DecreaseDensityDesc>Decrease output nutrition concentration (Shift: -0.5x, Ctrl: -2.0x).</RR_FT_DecreaseDensityDesc>
+	<RR_FT_MaximumDensity>Already at maximum concentration.</RR_FT_MaximumDensity>
+	<RR_FT_MinimumDensity>Already at minimum concentration.</RR_FT_MinimumDensity>
+	<RR_FT_PurgeLabel>Purge network</RR_FT_PurgeLabel>
+	<RR_FT_PurgeDesc>Empty all stored liquid food from every tank connected to this network.</RR_FT_PurgeDesc>
+	<RR_FT_ConfirmPurge>Discard all liquid food in the connected food network? This cannot be undone.</RR_FT_ConfirmPurge>
+
+	<!-- Perks Tab -->
+	<RR_Perks_PointsAvailable>Points</RR_Perks_PointsAvailable>
+	<RR_Perks_NutritionUnit>nut.</RR_Perks_NutritionUnit>
+	<RR_Perks_FilterAll>All</RR_Perks_FilterAll>
+	<RR_Perks_FilterAvailable>Available</RR_Perks_FilterAvailable>
+	<RR_Perks_FilterUnlocked>Unlocked</RR_Perks_FilterUnlocked>
+	<RR_Perks_NoneMatchFilter>No perks match the current filter.</RR_Perks_NoneMatchFilter>
+	<RR_Perks_ReadOnlyNonColonist>Only colony pawns can spend perk points.</RR_Perks_ReadOnlyNonColonist>
+	<RR_Perks_CostPerLevel>Point cost per level</RR_Perks_CostPerLevel>
+	<RR_Perks_CurrentLevel>Current level</RR_Perks_CurrentLevel>
+
+	<!-- Physique & Diet Tab -->
+	<RR_Phys_Weight>Weight</RR_Phys_Weight>
+	<RR_Phys_NextStage>Next stage</RR_Phys_NextStage>
+	<RR_Phys_Fullness>Fullness</RR_Phys_Fullness>
+	<RR_Phys_FullnessTip>Current stomach contents relative to soft limit (orange line) and hard limit (right edge).</RR_Phys_FullnessTip>
+	<RR_Phys_Soft>soft</RR_Phys_Soft>
+	<RR_Phys_Hard>hard</RR_Phys_Hard>
+	<RR_Phys_Digestion>Digestion</RR_Phys_Digestion>
+	<RR_Phys_DietMode>Diet mode</RR_Phys_DietMode>
+	<RR_Phys_GainMult>Weight gain</RR_Phys_GainMult>
+	<RR_Phys_LossMult>Weight loss</RR_Phys_LossMult>
+	<RR_Phys_Opinion>Weight opinion</RR_Phys_Opinion>
+	<RR_Phys_PerkLevel>Perk level</RR_Phys_PerkLevel>
+	<RR_Phys_CoversHidden>Covers: Hidden</RR_Phys_CoversHidden>
+	<RR_Phys_CoversShown>Covers: Shown</RR_Phys_CoversShown>
+	<RR_Phys_SleepPos>Sleep dir</RR_Phys_SleepPos>
+	<RR_Phys_ExemptPersonal>Exempt (personal)</RR_Phys_ExemptPersonal>
+	<RR_Phys_ExemptCategory>Exempt (global)</RR_Phys_ExemptCategory>
+	<RR_Phys_DynamicBody>Dynamic body</RR_Phys_DynamicBody>
+
+	<!-- Unified Settings Hub -->
+	<RR_Hub_Cat_General>General</RR_Hub_Cat_General>
+	<RR_Hub_Cat_Sprites>Sprites &amp; Visuals</RR_Hub_Cat_Sprites>
+	<RR_Hub_Cat_UI>UI &amp; Gizmos</RR_Hub_Cat_UI>
+	<RR_Hub_Cat_Exemptions>Exemptions &amp; Age</RR_Hub_Cat_Exemptions>
+	<RR_Hub_Cat_Weight>Weight &amp; Yields</RR_Hub_Cat_Weight>
+	<RR_Hub_Cat_Stomach>Stomach &amp; Perks</RR_Hub_Cat_Stomach>
+	<RR_Hub_Cat_Hediffs>Hediff Effects</RR_Hub_Cat_Hediffs>
+	<RR_Hub_Cat_Sound>Sound</RR_Hub_Cat_Sound>
+	<RR_Hub_Cat_AlienBodies>Alien Bodies</RR_Hub_Cat_AlienBodies>
+	<RR_Hub_Cat_Overview>Colony Nutrition</RR_Hub_Cat_Overview>
+	<RR_Hub_Addons>Addons</RR_Hub_Addons>
+	<RR_Hub_ResetAll>Reset All</RR_Hub_ResetAll>
+	<RR_Hub_ResetAllConfirm>Reset every RimRound and addon setting back to its default value?</RR_Hub_ResetAllConfirm>
+	<RR_Hub_ResetAllTip>Restore all RimRound settings, alien body overrides, and integrated addon pages to defaults.</RR_Hub_ResetAllTip>
+	<RR_Hub_ResetAllDone>All RimRound settings have been reset to defaults.</RR_Hub_ResetAllDone>
+	<RR_Hub_ResetTab>Reset Page</RR_Hub_ResetTab>
+	<RR_Hub_ResetTabTip>Reset every setting on the currently selected page to its default value.</RR_Hub_ResetTabTip>
+	<RR_Hub_ResetFieldTip>Reset to default ({0})</RR_Hub_ResetFieldTip>
+	<RR_Hub_Reset>Reset</RR_Hub_Reset>
+	<RR_Hub_SearchPlaceholder>Search settings...</RR_Hub_SearchPlaceholder>
+	<RR_Hub_SearchResults>Search results for "{0}"</RR_Hub_SearchResults>
+	<RR_Hub_GoToPage>Open page: {0}</RR_Hub_GoToPage>
+	<RR_Hub_NoResults>No matching settings found.</RR_Hub_NoResults>
+	<RR_Hub_ModifiedCount>{0} modified from default</RR_Hub_ModifiedCount>
+	<RR_Hub_FilterRaces>Filter races...</RR_Hub_FilterRaces>
+	<RR_Hub_AlienBodiesHint>Assign a RimRound body set per gender for any installed Humanoid Alien Races species. Overrides are saved per colony.</RR_Hub_AlienBodiesHint>
+	<RR_Hub_GenderNone>None</RR_Hub_GenderNone>
+	<RR_Hub_NoAlienRaces>No Humanoid Alien Races species detected or matched by filter.</RR_Hub_NoAlienRaces>
+	<RR_Hub_NoMap>Load a colony map to view edible nutrition statistics.</RR_Hub_NoMap>
 </LanguageData>

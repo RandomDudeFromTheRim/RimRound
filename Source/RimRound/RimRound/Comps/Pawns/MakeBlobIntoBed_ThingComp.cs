@@ -60,7 +60,11 @@ namespace RimRound.Comps
             if (gizmo is null || gizmoRec is null || generatorGizmo is null || fndComp is null)
                 yield break;
 
-            if (!parent.AsPawn().InBed())
+            Pawn pawn = parent.AsPawn();
+            if (pawn == null || (!pawn.IsColonist && !pawn.IsSlaveOfColony && !pawn.IsPrisonerOfColony))
+                yield break;
+
+            if (!pawn.InBed())
             {
                 gizmo.Disable($"They must be in a bed to be one!");
                 gizmoRec.Disable("They must be in a bed to be a rec spot!");
@@ -77,10 +81,10 @@ namespace RimRound.Comps
             {
                 yield return gizmo;
 
-                if ((fndComp?.perkLevels?.PerkToLevels?["RR_WeLikeToParty_Title"] ?? 0) > 0)
+                if ((fndComp?.GetPerkLevel("RR_WeLikeToParty_Title") ?? 0) > 0)
                     yield return gizmoRec;
 
-                if ((fndComp?.perkLevels?.PerkToLevels?["RR_PaunchPower_Title"] ?? 0) > 0)
+                if ((fndComp?.GetPerkLevel("RR_PaunchPower_Title") ?? 0) > 0)
                     yield return generatorGizmo;
             }
                 
@@ -115,12 +119,18 @@ namespace RimRound.Comps
 
         public void SpawnBed() 
         {
-            IntVec3 parentPos = new IntVec3(parent.Position.x, parent.Position.y, parent.Position.z);
-            parentPos.z -= 2;
+            Map map = parent?.Map;
+            IntVec3 parentPos = new IntVec3(parent.Position.x, parent.Position.y, parent.Position.z - 2);
+            if (map == null || !parentPos.InBounds(map))
+            {
+                IsBed = false;
+                ResetBed();
+                return;
+            }
 
             ThingDef bedToSpawn = null;
 
-            switch (fndComp?.perkLevels?.PerkToLevels?["RR_FoldsOfHeaven_Title"] ?? 4)
+            switch (fndComp?.GetPerkLevel("RR_FoldsOfHeaven_Title") ?? 4)
             {
                 case 0:
                     bedToSpawn = Defs.ThingDefOf.BlobBed_FoldsOfHeaven_z;
@@ -139,8 +149,15 @@ namespace RimRound.Comps
                     break;
             }
 
+            if (bedToSpawn == null)
+            {
+                IsBed = false;
+                ResetBed();
+                return;
+            }
+
             Thing t = ThingMaker.MakeThing(bedToSpawn);
-            blobBed = GenSpawn.Spawn(t, parentPos, parent.Map, Rot4.South);
+            blobBed = GenSpawn.Spawn(t, parentPos, map, Rot4.South);
             ((Building_BlobBed)blobBed).originatingPawn = parent.AsPawn();
             blobBed.SetFaction(Faction.OfPlayer, null);
             Utilities.HediffUtility.AddHediffSeverity(Defs.HediffDefOf.RimRound_BlobBed, parent.AsPawn(), 1.0f, true);
@@ -151,7 +168,8 @@ namespace RimRound.Comps
             Utilities.HediffUtility.RemoveHediffOfDefFrom(Defs.HediffDefOf.RimRound_BlobBed, this.parent.AsPawn());
             if (GeneralUtility.IsNotNull(blobBed))
             {
-                blobBed.DeSpawn();
+                if (blobBed.Spawned)
+                    blobBed.DeSpawn();
                 blobBed = null;
             }
 

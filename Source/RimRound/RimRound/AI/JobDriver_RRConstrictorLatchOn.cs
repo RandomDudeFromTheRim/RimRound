@@ -16,7 +16,7 @@ namespace RimRound.AI
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
-            this.FailOn(() => !Comp_RRConstrictorHunt.IsPrey(pawn, Prey));
+            this.FailOn(() => pawn.IsOnHoldingPlatform || (!Comp_RRConstrictorHunt.IsPrey(pawn, Prey) && !Comp_RRConstrictorHunt.IsJoinable(pawn, Prey)));
 
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
 

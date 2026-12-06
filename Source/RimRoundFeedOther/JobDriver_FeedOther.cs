@@ -707,7 +707,7 @@ namespace RimRound.FeedOther
 
         public void NotifyParticipantReachedVeryFull(Pawn participant)
         {
-            if (participant == pawn)
+            if (participant == pawn && FeedOtherUtility.HasReachedFeedingTarget(pawn))
             {
                 feedingTargetReached = true;
             }

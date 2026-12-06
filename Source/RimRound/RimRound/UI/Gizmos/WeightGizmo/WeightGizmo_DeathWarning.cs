@@ -17,16 +17,21 @@ namespace RimRound.UI
     {
         public static void DisplayWarning(Pawn pawn, List<Slider> sliderList) 
         {
-            DiaNode diaNode = new DiaNode("FullnessDeathWarningExplanation".Translate(pawn.Name.ToStringShort));
+            var comp = pawn?.TryGetComp<FullnessAndDietStats_ThingComp>();
+            WeightGizmo_FullnessBar bar = comp?.fullnessbar;
+            string pawnName = pawn?.Name?.ToStringShort ?? pawn?.LabelShort ?? "";
+
+            DiaNode diaNode = new DiaNode("FullnessDeathWarningExplanation".Translate(pawnName));
 
             DiaOption diaOption1 = new DiaOption("FullnessDeathWarningKill".Translate());
             diaOption1.resolveTree = true;
             diaOption1.action = delegate () 
             {
-                //"Do nothing" - Magic Conch Shell
-                WeightGizmo_FullnessBar bar = pawn.TryGetComp<FullnessAndDietStats_ThingComp>().fullnessbar;
-                bar.deathDialogOpen = false;
-                bar.peaceForeverHeld = true;
+                if (bar != null)
+                {
+                    bar.deathDialogOpen = false;
+                    bar.peaceForeverHeld = true;
+                }
             };
             
             diaNode.options.Add(diaOption1);
@@ -38,11 +43,20 @@ namespace RimRound.UI
             diaOption2.resolveTree = true;
             diaOption2.action = delegate ()
             {
-                foreach (Slider s in sliderList)
+                float safeCap = (comp != null && bar != null && bar.DisplayLimit > 0.0001f)
+                    ? Mathf.Clamp01((comp.HardLimit * 0.95f) / bar.DisplayLimit)
+                    : 0.8f;
+
+                if (sliderList != null)
                 {
-                    s.BarPercentage = 0;
+                    foreach (Slider s in sliderList)
+                    {
+                        if (s != null && s.BarPercentage > safeCap)
+                            s.BarPercentage = safeCap;
+                    }
                 }
-                pawn.TryGetComp<FullnessAndDietStats_ThingComp>().fullnessbar.deathDialogOpen = false;
+                if (bar != null)
+                    bar.deathDialogOpen = false;
             };
 
             diaNode.options.Add(diaOption2);
@@ -52,6 +66,11 @@ namespace RimRound.UI
             Dialog_NodeTree dialog_NodeTree = new Dialog_NodeTree(diaNode, true, false, "FullnessDeathWarningTitle".Translate());
             dialog_NodeTree.forcePause = true;
             dialog_NodeTree.screenFillColor = Color.clear;
+            dialog_NodeTree.closeAction = () =>
+            {
+                if (bar != null)
+                    bar.deathDialogOpen = false;
+            };
 
             Find.WindowStack.Add(dialog_NodeTree);
 

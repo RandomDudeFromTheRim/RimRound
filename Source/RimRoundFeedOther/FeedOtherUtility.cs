@@ -333,6 +333,16 @@ namespace RimRound.FeedOther
             bedside?.NotifyParticipantReachedVeryFull(eater);
         }
 
+        private static int caregiverCacheTick = -1;
+        private static readonly Dictionary<Map, Dictionary<Pawn, (Pawn feeder, JobDriver driver)>> CaregiverCacheByMap =
+            new Dictionary<Map, Dictionary<Pawn, (Pawn feeder, JobDriver driver)>>();
+
+        internal static void ClearCaches()
+        {
+            caregiverCacheTick = -1;
+            CaregiverCacheByMap.Clear();
+        }
+
         private static bool TryGetCaregiverFeedingDriver(
             Pawn eater,
             out Pawn feeder,
@@ -346,22 +356,47 @@ namespace RimRound.FeedOther
                 return false;
             }
 
-            foreach (Pawn candidate in map.mapPawns.AllPawnsSpawned)
+            int now = Find.TickManager?.TicksGame ?? 0;
+            if (caregiverCacheTick != now)
             {
-                if (candidate == null || candidate == eater || candidate.CurJob == null ||
-                    candidate.CurJob.targetB.Pawn != eater)
-                {
-                    continue;
-                }
+                caregiverCacheTick = now;
+                CaregiverCacheByMap.Clear();
+            }
 
-                JobDriver candidateDriver = candidate.jobs?.curDriver;
-                if (candidateDriver is JobDriver_FeedOtherOneWay ||
-                    candidateDriver is JobDriver_FeedOtherBedside)
+            Dictionary<Pawn, (Pawn feeder, JobDriver driver)> mapCache;
+            if (!CaregiverCacheByMap.TryGetValue(map, out mapCache))
+            {
+                mapCache = new Dictionary<Pawn, (Pawn, JobDriver)>();
+                CaregiverCacheByMap[map] = mapCache;
+                var pawns = map.mapPawns.AllHumanlikeSpawned;
+                for (int i = 0; i < pawns.Count; i++)
                 {
-                    feeder = candidate;
-                    driver = candidateDriver;
-                    return true;
+                    Pawn candidate = pawns[i];
+                    if (candidate == null)
+                        continue;
+                    Job candidateJob = candidate.CurJob;
+                    Pawn target = candidateJob?.targetB.Pawn;
+                    if (target == null || target == candidate)
+                        continue;
+                    JobDriver candidateDriver = candidate.jobs?.curDriver;
+                    if ((candidateDriver is JobDriver_FeedOtherOneWay ||
+                         candidateDriver is JobDriver_FeedOtherBedside) &&
+                        !mapCache.ContainsKey(target))
+                    {
+                        mapCache[target] = (candidate, candidateDriver);
+                    }
                 }
+            }
+
+            (Pawn cachedFeeder, JobDriver cachedDriver) entry;
+            if (mapCache.TryGetValue(eater, out entry) &&
+                entry.cachedFeeder != null &&
+                entry.cachedFeeder.CurJob?.targetB.Pawn == eater &&
+                entry.cachedFeeder.jobs?.curDriver == entry.cachedDriver)
+            {
+                feeder = entry.cachedFeeder;
+                driver = entry.cachedDriver;
+                return true;
             }
 
             return false;
@@ -1971,8 +2006,14 @@ namespace RimRound.FeedOther
             out IntVec3 diningCell)
         {
             diningCell = IntVec3.Invalid;
-            if (pawn?.Map == null || meal?.def?.ingestible == null ||
-                meal.def.ingestible.chairSearchRadius <= 0f)
+            if (pawn?.Map == null || meal?.def == null)
+            {
+                return false;
+            }
+
+            float chairRadius = meal.def.ingestible?.chairSearchRadius ??
+                (IsFoodNetworkFaucet(meal) ? 25f : 0f);
+            if (chairRadius <= 0f)
             {
                 return false;
             }

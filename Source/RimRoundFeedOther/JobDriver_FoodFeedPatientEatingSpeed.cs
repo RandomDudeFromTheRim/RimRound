@@ -15,7 +15,7 @@ namespace RimRound.FeedOther
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            if (TargetThingA is Building_FoodFaucet)
+            if (FeedOtherUtility.IsFoodNetworkFaucet(TargetThingA))
             {
                 return pawn.Reserve(
                     Deliveree,
@@ -66,7 +66,7 @@ namespace RimRound.FeedOther
                 () => TargetThingA is Building_NutrientPasteDispenser);
             yield return Toils_Jump.JumpIf(
                 goToFoodNetworkFaucet,
-                () => TargetThingA is Building_FoodFaucet);
+                () => FeedOtherUtility.IsFoodNetworkFaucet(TargetThingA));
             yield return Toils_Goto.GotoThing(
                     TargetIndex.A,
                     PathEndMode.ClosestTouch)
@@ -156,21 +156,18 @@ namespace RimRound.FeedOther
             Toil finalize = Toils_Ingest.FinalizeIngest(
                 Deliveree,
                 TargetIndex.A);
-            finalize.finishActions = new List<Action>
+            finalize.AddFinishAction(delegate
             {
-                delegate
+                if (ModsConfig.AnomalyActive &&
+                    Rand.Chance(0.3f) &&
+                    MetalhorrorUtility.IsInfected(pawn))
                 {
-                    if (ModsConfig.AnomalyActive &&
-                        Rand.Chance(0.3f) &&
-                        MetalhorrorUtility.IsInfected(pawn))
-                    {
-                        MetalhorrorUtility.Infect(
-                            Deliveree,
-                            pawn,
-                            "FeedingImplant");
-                    }
+                    MetalhorrorUtility.Infect(
+                        Deliveree,
+                        pawn,
+                        "FeedingImplant");
                 }
-            };
+            });
             yield return finalize;
         }
     }

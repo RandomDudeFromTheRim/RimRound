@@ -43,6 +43,8 @@ namespace RimRound.Rendering
 
         public static void Forget(Pawn p) => byPawn.TryRemove(p.thingIDNumber, out _);
 
+        public static void ClearCache() => byPawn.Clear();
+
         static ConstrictorBodyFit.Fit? Measure(Texture tex)
         {
             RenderTexture rt = RenderTexture.GetTemporary(Res, Res, 0, RenderTextureFormat.ARGB32);

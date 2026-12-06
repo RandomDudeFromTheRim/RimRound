@@ -56,7 +56,7 @@ namespace RimRound.Gluttony
         static void Prefix(CreepJoinerFormKindDef form, ref CreepJoinerBenefitDef benefit, ref CreepJoinerDownsideDef downside)
         {
             // the debug spawner and the plain incident roll everything themselves
-            if (WellFedStranger.IsStrangerForm(form) && (benefit?.defName != WellFedStranger.BenefitName || !downside.HasModExtension<StrangerDownsideExtension>()))
+            if (WellFedStranger.IsStrangerForm(form) && (benefit?.defName != WellFedStranger.BenefitName || downside == null || !downside.HasModExtension<StrangerDownsideExtension>()))
                 WellFedStranger.Assign(ref benefit, ref downside);
         }
     }

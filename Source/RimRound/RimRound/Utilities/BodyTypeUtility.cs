@@ -4,6 +4,7 @@ using RimRound.Comps;
 using RimWorld;
 using RimWorld.Planet;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,6 +17,15 @@ namespace RimRound.Utilities
 {
     public static class BodyTypeUtility
     {
+        static readonly Regex rrBodyRegex = new Regex(@"[fmFM]{1}_+[0-9]{3,}?a*_+[A-Za-z]+", RegexOptions.Compiled);
+        static readonly Regex standard3DigitARegex = new Regex("[0-9]{3}a", RegexOptions.Compiled);
+        static readonly Regex malePrefixRegex = new Regex(@"^M_", RegexOptions.Compiled);
+        static readonly Regex threeDigitRegex = new Regex("[0-9]{3}", RegexOptions.Compiled);
+        static readonly Regex bodyNumberRegex = new Regex("[FM]_[0-9]{3}", RegexOptions.Compiled);
+        static readonly Regex femaleNumberRegex = new Regex("F_[0-9]{3}", RegexOptions.Compiled);
+        static readonly Regex maleNumberRegex = new Regex("M_[0-9]{3}", RegexOptions.Compiled);
+        static readonly ConcurrentDictionary<string, bool> rrBodyNameCache = new ConcurrentDictionary<string, bool>();
+
         public static bool PawnIsOverWeightThreshold(Pawn pawn, BodyTypeDef bodyType)
         {
             return TryGetWeightThresholdSeverity(pawn, bodyType, out float threshold)
@@ -122,34 +132,30 @@ namespace RimRound.Utilities
 
         public static bool IsRRBody(BodyTypeDef bodyTypeDef)
         {
-            return IsRRBody(bodyTypeDef.defName);
+            return bodyTypeDef != null && IsRRBody(bodyTypeDef.defName);
         }
 
         public static bool IsRRBody(string bodyTypeDefString)
         {
-            string pattern = @"[fmFM]{1}_+[0-9]{3,}?a*_+[A-Za-z]+";
+            if (string.IsNullOrEmpty(bodyTypeDefString))
+                return false;
 
-            Regex regex = new Regex(pattern, RegexOptions.Compiled);
-
-            if (regex.IsMatch(bodyTypeDefString))
-                return true;
-
-            return false;
+            return rrBodyNameCache.GetOrAdd(bodyTypeDefString, static name => rrBodyRegex.IsMatch(name));
         }
 
 
         public static string ConvertBodyTypeDefDefnameAccordingToSettings(string bodytypeCleaned)
         {
-            if (GlobalSettings.onlyUseStandardBodyType && Regex.IsMatch(bodytypeCleaned, "[0-9]{3}a"))
+            if (GlobalSettings.onlyUseStandardBodyType && standard3DigitARegex.IsMatch(bodytypeCleaned))
             {
-                bodytypeCleaned = Regex.Replace(bodytypeCleaned, "a_", "_");
+                bodytypeCleaned = bodytypeCleaned.Replace("a_", "_");
             }
 
-            if (GlobalSettings.useLegacyMaleSprites && Regex.IsMatch(bodytypeCleaned, @"^M_")) 
+            if (GlobalSettings.useLegacyMaleSprites && malePrefixRegex.IsMatch(bodytypeCleaned))
             {
                 bodytypeCleaned += "Old";
             }
-            else if (GlobalSettings.useAltMaleSprites && Regex.IsMatch(bodytypeCleaned, @"^M_")) // Else is intentional and necessary here
+            else if (GlobalSettings.useAltMaleSprites && malePrefixRegex.IsMatch(bodytypeCleaned)) // Else is intentional and necessary here
             {
                 bodytypeCleaned += "New";
             }
@@ -159,19 +165,22 @@ namespace RimRound.Utilities
                 bodytypeCleaned += "Alt";
             }
 
-            if (Regex.IsMatch(bodytypeCleaned, "Gelatinous"))
+            if (bodytypeCleaned.Contains("Gelatinous"))
             {
-                bodytypeCleaned = Regex.Replace(bodytypeCleaned, "[0-9]{3}", "100");
+                bodytypeCleaned = threeDigitRegex.Replace(bodytypeCleaned, "100");
             }
 
             return bodytypeCleaned;
         }
 
-        static Dictionary<Pawn, Corpse> cachedCorpseContainingPawnResults = new Dictionary<Pawn, Corpse>();
+        static readonly Dictionary<Pawn, Corpse> cachedCorpseContainingPawnResults = new Dictionary<Pawn, Corpse>();
 
         public static void InvalidateCorpseCache()
         {
-            cachedCorpseContainingPawnResults.Clear();
+            lock (cachedCorpseContainingPawnResults)
+            {
+                cachedCorpseContainingPawnResults.Clear();
+            }
         }
 
         /// <summary>
@@ -182,7 +191,7 @@ namespace RimRound.Utilities
         /// <returns>true of cache needs wiped, false otherwise.</returns>
         static bool CorpseCacheIsStale(Pawn pawn, Corpse corpse)
         {
-            if (corpse.InnerPawn.ThingID != pawn.ThingID)
+            if (corpse == null || corpse.Destroyed || corpse.InnerPawn == null || corpse.InnerPawn.ThingID != pawn.ThingID)
                 return true;
 
             return false;
@@ -190,7 +199,7 @@ namespace RimRound.Utilities
 
         public static Corpse GetCorpseContainingPawn(Pawn pawn)
         {
-            if (!pawn.Dead)
+            if (pawn == null || !pawn.Dead)
             {
                 return null;
             }
@@ -199,42 +208,53 @@ namespace RimRound.Utilities
                 return linkedCorpse;
 
             Corpse corpse = null;
-            if (cachedCorpseContainingPawnResults.TryGetValue(pawn, out corpse))
+            lock (cachedCorpseContainingPawnResults)
             {
-                return corpse;
+                if (cachedCorpseContainingPawnResults.TryGetValue(pawn, out corpse))
+                {
+                    if (corpse == null || !CorpseCacheIsStale(pawn, corpse))
+                        return corpse;
+
+                    cachedCorpseContainingPawnResults.Remove(pawn);
+                }
             }
-            else
+
+            List<Map> maps = Find.Maps;
+            if (maps != null && maps.Count > 0)
             {
                 List<Corpse> allCorpses = new List<Corpse>();
-                ThingOwnerUtility.GetAllThingsRecursively<Corpse>(Find.CurrentMap, ThingRequest.ForGroup(ThingRequestGroup.Corpse), allCorpses, true, null, true);
+                for (int i = 0; i < maps.Count; i++)
+                {
+                    Map m = maps[i];
+                    if (m == null)
+                        continue;
 
-                corpse = (allCorpses.Where(
-                    delegate (Corpse c)
+                    allCorpses.Clear();
+                    ThingOwnerUtility.GetAllThingsRecursively<Corpse>(m, ThingRequest.ForGroup(ThingRequestGroup.Corpse), allCorpses, true, null, true);
+                    for (int j = 0; j < allCorpses.Count; j++)
                     {
-                        if (!(c.InnerPawn?.RaceProps?.Humanlike is bool b && b))
-                            return false;
-
-                        return c.InnerPawn.ThingID == pawn.ThingID;
+                        Corpse c = allCorpses[j];
+                        if (c?.InnerPawn?.RaceProps?.Humanlike == true && c.InnerPawn.ThingID == pawn.ThingID)
+                        {
+                            corpse = c;
+                            break;
+                        }
                     }
-                    ))?.FirstOrDefault();
 
-                cachedCorpseContainingPawnResults.Add(pawn, corpse);
+                    if (corpse != null)
+                        break;
+                }
             }
 
-            if (corpse is null)
+            if (corpse != null)
             {
-                Log.Warning($"Corpse was null in {nameof(BodyTypeUtility.GetCorpseContainingPawn)}.");
-                return null;
+                lock (cachedCorpseContainingPawnResults)
+                {
+                    cachedCorpseContainingPawnResults[pawn] = corpse;
+                }
             }
 
-            if (CorpseCacheIsStale(pawn, corpse))
-            {
-                InvalidateCorpseCache();
-                return GetCorpseContainingPawn(pawn);
-            }
-            else
-                return corpse;
-
+            return corpse;
         }
 
         public static BodyTypeDef GetBodyTypeBasedOnWeightSeverity(Pawn pawn, bool personallyExempt = false, bool categoricallyExempt = false)
@@ -248,7 +268,7 @@ namespace RimRound.Utilities
 
             if (personallyExempt || categoricallyExempt)
             {
-                return pawn.TryGetComp<FullnessAndDietStats_ThingComp>().DefaultBodyType ??
+                return pawn.TryGetComp<FullnessAndDietStats_ThingComp>()?.DefaultBodyType ??
                     RimWorld.BodyTypeDefOf.Thin;
             }
 
@@ -288,8 +308,9 @@ namespace RimRound.Utilities
             if (!BodyTypeUtility.IsRRBody(result))
                 return result;
 
-            int chosenBodyTypeNumber;
-            if (!int.TryParse(Regex.Match(result.defName, "[FM]_[0-9]{3}").Value.Substring(2), out chosenBodyTypeNumber))
+            int chosenBodyTypeNumber = 0;
+            Match bodyMatch = bodyNumberRegex.Match(result.defName);
+            if (!bodyMatch.Success || !int.TryParse(bodyMatch.Value.Substring(2), out chosenBodyTypeNumber))
             {
                 Log.Error("Failed to get body number from defName.");
                 chosenBodyTypeNumber = 0;
@@ -305,10 +326,10 @@ namespace RimRound.Utilities
             {
                 string resultString = result.defName;
 
-                if (Regex.IsMatch(result.defName, "F_[0-9]{3}"))
-                    resultString = Regex.Replace(result.defName, "F_[0-9]{3}", $"F_{maxSizeNumber}");
-                else if (Regex.IsMatch(result.defName, "M_[0-9]{3}"))
-                    resultString = Regex.Replace(result.defName, "M_[0-9]{3}", $"M_{maxSizeNumber}");
+                if (femaleNumberRegex.IsMatch(result.defName))
+                    resultString = femaleNumberRegex.Replace(result.defName, $"F_{maxSizeNumber}");
+                else if (maleNumberRegex.IsMatch(result.defName))
+                    resultString = maleNumberRegex.Replace(result.defName, $"M_{maxSizeNumber}");
 
                 result = DefDatabase<BodyTypeDef>.GetNamed(resultString);
             }
@@ -355,9 +376,8 @@ namespace RimRound.Utilities
 
         private static void NotifyWeightChanged(Pawn pawn)
         {
-            var pbtComp = pawn.TryGetComp<PawnBodyType_ThingComp>();
-            pbtComp.NotifyWeightStageListeners();
-            
+            var pbtComp = pawn?.TryGetComp<PawnBodyType_ThingComp>();
+            pbtComp?.NotifyWeightStageListeners();
         }
 
         private static bool ValidatePawnShouldBeRedrawn(Pawn pawn)
@@ -399,6 +419,7 @@ namespace RimRound.Utilities
                 if (alienComp is null)
                 {
                     Debug.LogWarning("AlienComp was null in update pawn drawsize!");
+                    return;
                 }
 
                 alienComp.customDrawSize =  new Vector2(drawSize, drawSize);
@@ -418,9 +439,9 @@ namespace RimRound.Utilities
                 return new ExemptionReason("RR_ExemptionReason_FemaleDisabled".Translate());
             else if (GlobalSettings.bodyChangeMale is false && p.gender is Gender.Male)
                 return new ExemptionReason("RR_ExemptionReason_MaleDisabled".Translate());
-            else if (GlobalSettings.bodyChangeFriendlyNPC is false && p.Faction != Faction.OfPlayer && p.Faction.AllyOrNeutralTo(Faction.OfPlayer))
+            else if (GlobalSettings.bodyChangeFriendlyNPC is false && p.Faction != Faction.OfPlayer && (p.Faction == null || p.Faction.AllyOrNeutralTo(Faction.OfPlayer)))
                 return new ExemptionReason("RR_ExemptionReason_FriendlyDisabled".Translate());
-            else if (GlobalSettings.bodyChangeHostileNPC is false && p.Faction.HostileTo(Faction.OfPlayer) && !p.IsPrisoner)
+            else if (GlobalSettings.bodyChangeHostileNPC is false && p.Faction != null && p.Faction.HostileTo(Faction.OfPlayer) && !p.IsPrisoner)
                 return new ExemptionReason("RR_ExemptionReason_HostileDisabled".Translate());
             else if (GlobalSettings.bodyChangePrisoners is false && p.IsPrisoner)
                 return new ExemptionReason("RR_ExemptionReason_PrisonerDisabled".Translate());

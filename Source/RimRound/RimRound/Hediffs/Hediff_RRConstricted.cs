@@ -56,6 +56,7 @@ namespace RimRound.Hediffs
         float load = -1f;           // kilos of slurry still in it
         float startLoad = -1f;      // kilos it had when it latched
         int latchTick = -1;
+        int nextPumpTick = -1;
         int pumps;
         bool bursting;
 
@@ -78,7 +79,9 @@ namespace RimRound.Hediffs
         public float WithinStage => Mathf.Clamp01(LoadFraction * Stages - Stage);
 
         /// <summary>0 just after a pump, rising to 1 as the next one comes: drives the pumping animation.</summary>
-        public float PumpPhase => latchTick < 0 ? 0f : (float)((Find.TickManager.TicksGame - latchTick) % Interval) / Interval;
+        public float PumpPhase => nextPumpTick >= 0
+            ? Mathf.Clamp01(1f - (float)(nextPumpTick - Find.TickManager.TicksGame) / Interval)
+            : (latchTick < 0 ? 0f : (float)((Find.TickManager.TicksGame - latchTick) % Interval) / Interval);
 
         /// <summary>Ticks between pumps: a bound constrictor's mutations can quicken it, and broods pump slower.</summary>
         public int Interval => Mathf.Max(30, Mathf.RoundToInt(PumpIntervalTicks * (bound?.PumpIntervalFactor ?? WildPumpFactor) / (1f + 0.5f * (Coils - 1))));
@@ -106,6 +109,7 @@ namespace RimRound.Hediffs
             Scribe_Values.Look(ref load, "load", -1f);
             Scribe_Values.Look(ref startLoad, "startLoad", -1f);
             Scribe_Values.Look(ref latchTick, "latchTick", -1);
+            Scribe_Values.Look(ref nextPumpTick, "nextPumpTick", -1);
             Scribe_Values.Look(ref pumps, "pumps");
             Scribe_Values.Look(ref bursting, "bursting");
             Scribe_Collections.Look(ref joined, "joined", LookMode.Reference);
@@ -157,8 +161,13 @@ namespace RimRound.Hediffs
         {
             if (victim == null || beast == null || victim.Dead || beast.Dead || !victim.Spawned || !beast.Spawned)
                 return;
-            if (!victim.RaceProps.Humanlike || victim.health.hediffSet.HasHediff(Defs.HediffDefOf.RR_Constricted))
+            if (!victim.RaceProps.Humanlike)
                 return;
+            if (victim.health.hediffSet.GetFirstHediff<Hediff_RRConstricted>() is Hediff_RRConstricted existing)
+            {
+                existing.TryJoin(beast);
+                return;
+            }
             var hunt = beast.TryGetComp<Comp_RRConstrictorHunt>();
             if (hunt != null && hunt.Spent)
                 return;
@@ -187,6 +196,7 @@ namespace RimRound.Hediffs
             h.constrictor = beast;
             h.load = h.startLoad = Mathf.Max(MinKilosPerPump, hunt?.load ?? Comp_RRConstrictorHunt.FullLoad);
             h.latchTick = Find.TickManager.TicksGame;
+            h.nextPumpTick = h.latchTick + h.Interval;
             h.Severity = 0.01f;
             victim.health.AddHediff(h);
             victim.jobs?.StopAll();
@@ -217,6 +227,7 @@ namespace RimRound.Hediffs
             h.bound = data ?? new BoundConstrictorData();
             h.load = h.startLoad = Mathf.Max(MinKilosPerPump, h.bound.LoadKilos);
             h.latchTick = Find.TickManager.TicksGame;
+            h.nextPumpTick = h.latchTick + h.Interval;
             h.Severity = 0.01f;
             victim.health.AddHediff(h);
             victim.jobs?.StopAll();
@@ -259,9 +270,13 @@ namespace RimRound.Hediffs
                 pawn.needs.food.CurLevelPercentage < 0.4f)
                 pawn.needs.food.CurLevel = pawn.needs.food.MaxLevel * 0.4f;
 
+            if (nextPumpTick < 0)
+                nextPumpTick = Find.TickManager.TicksGame + Interval;
+
             // due-time rather than an exact tick match: a skipped tick never loses a pump
-            if (Find.TickManager.TicksGame >= latchTick + (pumps + 1) * Interval)
+            if (Find.TickManager.TicksGame >= nextPumpTick)
             {
+                nextPumpTick = Find.TickManager.TicksGame + Interval;
                 pumps++;
                 Pump();
                 if (bursting || !pawn.health.hediffSet.hediffs.Contains(this))
@@ -553,6 +568,8 @@ namespace RimRound.Hediffs
             joined.Add(beast);
             load += add;
             startLoad += add;
+            if (nextPumpTick >= 0)
+                nextPumpTick = Mathf.Min(nextPumpTick, Find.TickManager.TicksGame + Interval);
             SoundDef.Named("RR_StomachGurgles_Heavy").PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
             if (TroikaBound)
                 Find.LetterStack.ReceiveLetter("Constrictor troika",

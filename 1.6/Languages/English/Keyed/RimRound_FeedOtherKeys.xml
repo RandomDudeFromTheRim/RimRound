@@ -224,4 +224,11 @@
   <RR_FoodNetworkLinkUnavailable>The feeding-tube link could not be saved.</RR_FoodNetworkLinkUnavailable>
   <RR_FoodNetworkGainModeDesc>Continuously feeds linked occupants toward the shared feeding target of {0}% hard fullness.</RR_FoodNetworkGainModeDesc>
   <RR_FoodNetworkMaximumModeDesc>Continuously feeds linked occupants toward {0}% hard fullness, while retaining the 95% rupture-safety ceiling.</RR_FoodNetworkMaximumModeDesc>
+
+  <RR_FeedOtherSettingsGroup>Patch &amp; Feeding</RR_FeedOtherSettingsGroup>
+  <RR_FeedOtherStatusLive>Live</RR_FeedOtherStatusLive>
+  <RR_FeedOtherStatusNewPawns>New pawns only</RR_FeedOtherStatusNewPawns>
+  <RR_FeedOtherStatusNewMaps>New maps only</RR_FeedOtherStatusNewMaps>
+  <RR_FeedOtherStatusBiotechRequired>Biotech required</RR_FeedOtherStatusBiotechRequired>
+  <RR_FeedOtherStatusOdysseyRequired>Odyssey required</RR_FeedOtherStatusOdysseyRequired>
 </LanguageData>

@@ -41,6 +41,10 @@ namespace RimRound.UI
 
         public static void DrawResponseButton(Rect rect, Pawn pawn, bool paintable)
         {
+            var comp = pawn?.TryGetComp<FullnessAndDietStats_ThingComp>();
+            if (comp == null)
+                return;
+
             Widgets.Dropdown<Pawn, DietMode>(
                 rect, 
                 pawn, 
@@ -48,27 +52,21 @@ namespace RimRound.UI
                 new Func<Pawn, DietMode>(WeightGizmo_ModeButton.DrawResponseButton_GetResponse), 
                 new Func<Pawn, IEnumerable<Widgets.DropdownMenuElement<DietMode>>>(WeightGizmo_ModeButton.DrawResponseButton_GenerateMenu), 
                 null,
-                pawn.TryGetComp<FullnessAndDietStats_ThingComp>().DietMode.GetIcon(), 
+                comp.DietMode.GetIcon(), 
                 null, 
                 null, 
-                //CHANGE
-                delegate ()
-                    {
-                        PlayerKnowledgeDatabase.KnowledgeDemonstrated(ConceptDefOf.HostilityResponse, KnowledgeAmount.SpecificInteraction);
-                    }, 
+                null,
                 paintable);
 
-            //Needs changed!
-            //UIHighlighter.HighlightOpportunity(rect, "HostilityResponse");
             if (Mouse.IsOver(rect))
             {
-                TooltipHandler.TipRegion(rect, "DietMode_Tip".Translate() + "\n\n" + "DietMode_CurrentMode".Translate() + ": " + pawn.TryGetComp<FullnessAndDietStats_ThingComp>().DietMode.GetLabel());
+                TooltipHandler.TipRegion(rect, "DietMode_Tip".Translate() + "\n\n" + "DietMode_CurrentMode".Translate() + ": " + comp.DietMode.GetLabel());
             }
         }
 
         private static DietMode DrawResponseButton_GetResponse(Pawn pawn)
         {
-            return pawn.TryGetComp<FullnessAndDietStats_ThingComp>().DietMode;
+            return pawn?.TryGetComp<FullnessAndDietStats_ThingComp>()?.DietMode ?? DietMode.Disabled;
         }
 
 
@@ -85,7 +83,9 @@ namespace RimRound.UI
                             response.GetLabel(), 
                             delegate ()
                                 {
-                                    p.TryGetComp<FullnessAndDietStats_ThingComp>().DietMode = response;
+                                    var targetComp = p?.TryGetComp<FullnessAndDietStats_ThingComp>();
+                                    if (targetComp != null)
+                                        targetComp.DietMode = response;
                                 }, 
                             response.GetIcon(), 
                             Color.white, 

@@ -83,7 +83,7 @@ namespace RimRound.FeedOther
         public float foodProcessorNutritionPerCycle = 0.1f;
         public float foodDispenserServingNutrition = 0.1f;
         public float distillerNutritionPerCycle = 0.1f;
-        public float autoFeederCheckSeconds = 3.33f;
+        public float autoFeederCheckSeconds = 3.5f;
         public float autoFeederGainFullnessPercentPerPulse = 10f;
         public float autoFeederMaximumTargetPercent = 90f;
         public float advancedAutoFeederRange = 9f;
@@ -346,7 +346,7 @@ namespace RimRound.FeedOther
                 ref autoFeederCheckSeconds,
                 0.5f,
                 30f,
-                1f / 60f);
+                0.5f);
             changed |= ClampRounded(
                 ref autoFeederGainFullnessPercentPerPulse,
                 1f,
@@ -483,7 +483,7 @@ namespace RimRound.FeedOther
             foodProcessorNutritionPerCycle = 0.1f;
             foodDispenserServingNutrition = 0.1f;
             distillerNutritionPerCycle = 0.1f;
-            autoFeederCheckSeconds = 3.33f;
+            autoFeederCheckSeconds = 3.5f;
             autoFeederGainFullnessPercentPerPulse = 10f;
             autoFeederMaximumTargetPercent = 90f;
             advancedAutoFeederRange = 9f;
@@ -550,9 +550,40 @@ namespace RimRound.FeedOther
             return "RimRound Patch";
         }
 
+        private static bool pendingSave;
+
         public override void DoSettingsWindowContents(Rect inRect)
         {
             if (FeedOtherSettingsUI.Draw(inRect))
+            {
+                NotifySettingsEdited();
+            }
+            FlushPendingSaveIfReady();
+        }
+
+        public override void WriteSettings()
+        {
+            pendingSave = false;
+            base.WriteSettings();
+        }
+
+        public static void NotifySettingsEdited()
+        {
+            ApplyRuntimeSettings(false);
+            Event ev = Event.current;
+            if (ev != null && (ev.type == EventType.MouseDrag || ev.type == EventType.MouseDown))
+            {
+                pendingSave = true;
+            }
+            else
+            {
+                SaveSettings();
+            }
+        }
+
+        public static void FlushPendingSaveIfReady()
+        {
+            if (pendingSave && Event.current != null && Event.current.rawType == EventType.MouseUp)
             {
                 SaveSettings();
             }
@@ -580,6 +611,7 @@ namespace RimRound.FeedOther
 
         public static void SaveSettings()
         {
+            pendingSave = false;
             ApplyRuntimeSettings(true);
             if (instance != null)
             {

@@ -669,6 +669,10 @@ namespace RimRound.FeedOther
         nameof(FoodNetStorage_ThingComp.CompGetGizmosExtra))]
     internal static class FoodNetworkV2StorageGizmosPatch
     {
+        private static UnityEngine.Texture2D cachedWaterIcon;
+        private static UnityEngine.Texture2D WaterIcon =>
+            cachedWaterIcon ?? (cachedWaterIcon = Widgets.GetIconFor(RimWorld.ThingDefOf.Filth_Water));
+
         private static bool Prefix(
             FoodNetStorage_ThingComp __instance,
             ref IEnumerable<Gizmo> __result)
@@ -689,7 +693,7 @@ namespace RimRound.FeedOther
             {
                 defaultLabel = "RR_FoodNetworkPurgeTank".Translate(),
                 defaultDesc = "RR_FoodNetworkPurgeTankDesc".Translate(),
-                icon = Widgets.GetIconFor(RimWorld.ThingDefOf.Filth_Water),
+                icon = WaterIcon,
                 Order = 401,
                 action = delegate
                 {
@@ -721,7 +725,7 @@ namespace RimRound.FeedOther
             {
                 defaultLabel = "RR_FoodNetworkPurgeNetwork".Translate(),
                 defaultDesc = "RR_FoodNetworkPurgeNetworkDesc".Translate(),
-                icon = Widgets.GetIconFor(RimWorld.ThingDefOf.Filth_Water),
+                icon = WaterIcon,
                 Order = 402,
                 action = delegate
                 {
@@ -739,6 +743,40 @@ namespace RimRound.FeedOther
                         true));
                 }
             };
+
+            if (Prefs.DevMode && tank != null)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "DEBUG: Fill",
+                    action = delegate
+                    {
+                        FoodTankStateV2 state = FoodNetworkV2GameComponent.Instance?.GetTankState(tank, true);
+                        if (state != null)
+                        {
+                            float capacity = storage.Capacity;
+                            float ratio = storage.FullnessToNutritionRatio > 0.0001f ? storage.FullnessToNutritionRatio : 1f;
+                            state.Purge();
+                            state.Add(new FoodBatchV2(capacity / ratio, capacity, null, Find.TickManager?.TicksGame ?? 0));
+                            FoodNetworkV2MachineUtility.NetworkFor(tank)?.SyncLegacyStorageComps();
+                        }
+                    }
+                };
+
+                yield return new Command_Action
+                {
+                    defaultLabel = "DEBUG: Empty",
+                    action = delegate
+                    {
+                        FoodTankStateV2 state = FoodNetworkV2GameComponent.Instance?.GetTankState(tank, true);
+                        if (state != null)
+                        {
+                            state.Purge();
+                            FoodNetworkV2MachineUtility.NetworkFor(tank)?.SyncLegacyStorageComps();
+                        }
+                    }
+                };
+            }
         }
     }
 

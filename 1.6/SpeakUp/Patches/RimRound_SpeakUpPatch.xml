@@ -15,7 +15,7 @@
       <li>r_logentry(p=0.5,priority=16,tag=RR_FondleReply_Eager,INITIATOR_trait==Weight Opinion: Like,INITIATOR_trait==Greedy)->Finally, someone who appreciates what I have to offer!</li>
       <!-- Love: deep affectionate admiration -->
       <li>r_logentry(p=0.6,priority=22,tag=RR_FondleReply_Eager,INITIATOR_trait==Weight Opinion: Love)->I feel so safe when you touch me. Don't ever stop.</li>
-      <li>r_logentry(p=0.5,priority=21,tag=RR_FondleReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Shy)->I used to be so ashamed of my body... but with you, I feel proud.</li>
+      <li>r_logentry(p=0.5,priority=21,tag=RR_FondleReply_Eager,INITIATOR_trait==Weight Opinion: Love)->I used to be so ashamed of my body... but with you, I feel proud.</li>
       <li>r_logentry(p=0.5,priority=23,tag=RR_FondleReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Kind)->Every squeeze, every stroke... it's like you're telling me I matter.</li>
       <li>r_logentry(p=0.5,priority=22,tag=RR_FondleReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Transhumanist)->This vessel is becoming something more, and your touch guides it.</li>
       <li>r_logentry(p=0.5,priority=24,tag=RR_FondleReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Nervous)->I-I never thought anyone would want to touch me like this... thank you.</li>
@@ -99,7 +99,7 @@
       <li>r_logentry(p=0.5,priority=19,tag=RR_ExploreReply_Eager,INITIATOR_trait==Weight Opinion: Like,INITIATOR_trait==Nudist)->The human body is incredible! And yours is especially magnificent!</li>
       <!-- Love lines -->
       <li>r_logentry(p=0.6,priority=25,tag=RR_ExploreReply_Eager,INITIATOR_trait==Weight Opinion: Love)->I want to memorize every dip and curve. You're perfect as you are.</li>
-      <li>r_logentry(p=0.5,priority=24,tag=RR_ExploreReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Shy)->I never knew I could feel this way about someone's body. It's overwhelming.</li>
+      <li>r_logentry(p=0.5,priority=24,tag=RR_ExploreReply_Eager,INITIATOR_trait==Weight Opinion: Love)->I never knew I could feel this way about someone's body. It's overwhelming.</li>
       <li>r_logentry(p=0.5,priority=26,tag=RR_ExploreReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Transhumanist)->Your form is evolving into something magnificent. I'm privileged to witness it.</li>
       <li>r_logentry(p=0.5,priority=24,tag=RR_ExploreReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Kind)->Every part of you tells a story. I want to read every chapter.</li>
       <!-- Fanatical - reduced -->
@@ -160,7 +160,7 @@
       <li>r_logentry(p=0.5,priority=19,tag=RR_WetSmotherReply_Eager,INITIATOR_trait==Weight Opinion: Like,INITIATOR_trait==Bloodlust)->Good. Swallow it all. I want you full and satisfied.</li>
       <!-- Love lines -->
       <li>r_logentry(p=0.6,priority=26,tag=RR_WetSmotherReply_Eager,INITIATOR_trait==Weight Opinion: Love)->Let me nourish you... I want to see you thrive and grow.</li>
-      <li>r_logentry(p=0.5,priority=25,tag=RR_WetSmotherReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Shy)->I feel so close to you when I do this. Like we're truly connected.</li>
+      <li>r_logentry(p=0.5,priority=25,tag=RR_WetSmotherReply_Eager,INITIATOR_trait==Weight Opinion: Love)->I feel so close to you when I do this. Like we're truly connected.</li>
       <li>r_logentry(p=0.5,priority=27,tag=RR_WetSmotherReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Transhumanist)->Your body is a temple, and I'm filling it with offerings.</li>
       <li>r_logentry(p=0.5,priority=25,tag=RR_WetSmotherReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Kind)->Every drop is filled with my care for you. Drink deeply, my love.</li>
       <li>r_logentry(p=0.5,priority=28,tag=RR_WetSmotherReply_Eager,INITIATOR_trait==Weight Opinion: Love,INITIATOR_trait==Nervous)->Am I doing this right? I just want to make you feel good...</li>

@@ -448,6 +448,9 @@ namespace RimRound.Comps
             return text.NullOrEmpty() ? timer : text + "\n" + timer;
         }
 
+        static readonly CachedTexture ForceDisgorgeIcon = new CachedTexture("UI/Commands/Cancel");
+        static readonly CachedTexture SealSeamIcon = new CachedTexture("UI/Commands/DisableObelisk");
+
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             foreach (Gizmo g in base.CompGetGizmosExtra())
@@ -459,7 +462,7 @@ namespace RimRound.Comps
                 {
                     defaultLabel = "Force it to disgorge",
                     defaultDesc = "Make the thing beneath the seam spit everyone back up, early. They come back empty-handed.",
-                    icon = ContentFinder<Texture2D>.Get("UI/Commands/Cancel"),
+                    icon = ForceDisgorgeIcon.Texture,
                     action = () => ReturnEveryone()
                 };
             }
@@ -470,7 +473,7 @@ namespace RimRound.Comps
                 {
                     defaultLabel = "Seal the seam",
                     defaultDesc = "Seal the seam for good. The flesh around it withers back. Another may split open some day.",
-                    icon = ContentFinder<Texture2D>.Get("UI/Commands/DisableObelisk"), // Anomaly's "seal the obelisk" icon
+                    icon = SealSeamIcon.Texture, // Anomaly's "seal the obelisk" icon
                     action = () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
                         "Seal the seam for good?",
                         () => parent.Destroy(DestroyMode.Vanish),

@@ -343,6 +343,9 @@ namespace RimRound.SweetSlime
                 Engulf();
         }
 
+        static bool CanPlaceCocoonSafely(IntVec3 c, Map map) =>
+            c.InBounds(map) && c.Standable(map) && c.GetEdifice(map) == null && !c.Fogged(map);
+
         void Engulf()
         {
             Pawn host = pawn;
@@ -355,10 +358,13 @@ namespace RimRound.SweetSlime
             }
             Map map = host.Map;
             IntVec3 at = host.Position;
+            IntVec3 spawnCell = at;
+            if (!CanPlaceCocoonSafely(at, map))
+                CellFinder.TryFindRandomCellNear(at, map, 3, c => CanPlaceCocoonSafely(c, map), out spawnCell);
             var cocoon = (Building_RRSlimeCocoon)ThingMaker.MakeThing(ThingDef.Named("RR_SlimeCocoon"));
-            GenSpawn.Spawn(cocoon, at, map, WipeMode.VanishOrMoveAside);
+            GenSpawn.Spawn(cocoon, spawnCell, map, CanPlaceCocoonSafely(spawnCell, map) ? WipeMode.VanishOrMoveAside : WipeMode.Vanish);
             cocoon.Enclose(host);
-            SweetSlimeUtility.Burst(at, map, 1.9f);
+            SweetSlimeUtility.Burst(spawnCell, map, 1.9f);
             Find.LetterStack.ReceiveLetter(
                 $"{host.LabelShort} melted",
                 $"The slime inside {host.LabelShort} has swallowed {host.ProObj()} whole, and hardened into a glistening cocoon.\n\nBreak the cocoon open and {host.LabelShort} will come out heavier, but free. Leave it, and in two days {host.ProSubj()} will come out a great deal heavier - and the cocoon will bud slime spawn that go looking for new hosts.",

@@ -31,6 +31,9 @@ namespace RimRound.FeedingTube
             this.trader = base.GetComp<FoodNetTrader_ThingComp>();
         }
 
+        static Texture2D cachedHopperIcon;
+        static Texture2D HopperIcon => cachedHopperIcon ?? (cachedHopperIcon = Widgets.GetIconFor(Defs.ThingDefOf.RR_Hopper));
+
         public override IEnumerable<Gizmo> GetGizmos()
         {
             foreach (Gizmo g in base.GetGizmos())
@@ -38,10 +41,10 @@ namespace RimRound.FeedingTube
 
             yield return new Command_Action
             {
-                Disabled = TryFindHopperSpot(out _) ? false : true,
+                Disabled = !TryFindHopperSpot(out _),
                 defaultLabel = "Build Hopper",
                 defaultDesc = "Places a XL hopper on an adjacent empty cell so the processor can accept feed stock.",
-                icon = Widgets.GetIconFor(Defs.ThingDefOf.RR_Hopper),
+                icon = HopperIcon,
                 action = delegate ()
                 {
                     if (TryFindHopperSpot(out IntVec3 spot))
@@ -131,7 +134,8 @@ namespace RimRound.FeedingTube
 
             float amountOfFoodVolumeToAdd = numberOfFoodItemsPerProcess * volumePerItem;
 
-            foodInHopper.SplitOff(numberOfFoodItemsPerProcess);
+            Thing split = foodInHopper.SplitOff(numberOfFoodItemsPerProcess);
+            split?.Destroy(DestroyMode.Vanish);
             trader.FoodNet.Fill(amountOfFoodVolumeToAdd, ftnRatio);
         }
 
@@ -142,7 +146,7 @@ namespace RimRound.FeedingTube
             ThingComp_FoodItems_NutritionDensity NDComp = foodInHopper.TryGetComp<ThingComp_FoodItems_NutritionDensity>();
             if (NDComp != null)
             {
-                ftnRatio = NDComp.Props.fullnessToNutritionRatio;
+                ftnRatio = NDComp.FullnessToNutritionRatio;
             }
 
             return ftnRatio;

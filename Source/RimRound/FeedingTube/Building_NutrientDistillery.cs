@@ -52,52 +52,54 @@ namespace RimRound.FeedingTube
 
             yield return new Command_Action
             {
-                defaultLabel = $"Increase target nutrition density",
+                defaultLabel = "RR_FT_IncreaseDensityLabel".Translate(),
+                defaultDesc = "RR_FT_IncreaseDensityDesc".Translate(),
                 icon = RimRound.Utilities.Resources.PLUS_TEXTURE,
-                action = delegate ()
-                {
-                    if (targetRatio <= minAllowedRatio)
-                    {
-                        MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, $"maximum density");
-                        return;
-                    }
-
-                    float increaseAmount = 0.1f;
-
-                    RimRound.Utilities.Resources.gizmoClick.PlayOneShotOnCamera(null);
-                    float cachedRatio = targetRatio;
-
-                    float amountToAdd = (1 / ((1 / targetRatio) + increaseAmount) - targetRatio);
-
-                    targetRatio = Mathf.Clamp(targetRatio + amountToAdd, minAllowedRatio, maxAllowedRatio);
-
-                    MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, $"+ {1/targetRatio - 1/cachedRatio:f1}");
-                }
+                action = () => AdjustTargetDensity(+GetDensityStep())
             };
 
             yield return new Command_Action
             {
-                defaultLabel = $"Decrease target nutrition density",
+                defaultLabel = "RR_FT_DecreaseDensityLabel".Translate(),
+                defaultDesc = "RR_FT_DecreaseDensityDesc".Translate(),
                 icon = RimRound.Utilities.Resources.MINUS_TEXTURE,
-                action = delegate ()
-                {
-                    if (targetRatio >= maxAllowedRatio)
-                    {
-                        MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, $"minimum density");
-                        return;
-                    }
-
-                    float increaseAmount = 0.1f;
-
-                    RimRound.Utilities.Resources.gizmoClick.PlayOneShotOnCamera(null);
-                    float cachedRatio = targetRatio;
-
-                    float amountToAdd = (1 / ((1 / targetRatio) + increaseAmount) - targetRatio);
-                    targetRatio = Mathf.Clamp(targetRatio - amountToAdd, minAllowedRatio, maxAllowedRatio);
-
-                    MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, $"{1/targetRatio - 1/cachedRatio:f1}");
-                }
+                action = () => AdjustTargetDensity(-GetDensityStep())
             };
+        }
+
+        private static float GetDensityStep()
+        {
+            if (Event.current?.control == true)
+                return 1.0f;
+            if (Event.current?.shift == true)
+                return 0.5f;
+            return 0.1f;
+        }
+
+        private void AdjustTargetDensity(float delta)
+        {
+            float minDensity = 1f / maxAllowedRatio;
+            float maxDensity = 1f / minAllowedRatio;
+            float currentDensity = 1f / Mathf.Max(0.0001f, targetRatio);
+
+            if (delta > 0f && targetRatio <= minAllowedRatio)
+            {
+                MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, "RR_FT_MaximumDensity".Translate());
+                return;
+            }
+            if (delta < 0f && targetRatio >= maxAllowedRatio)
+            {
+                MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, "RR_FT_MinimumDensity".Translate());
+                return;
+            }
+
+            RimRound.Utilities.Resources.gizmoClick.PlayOneShotOnCamera(null);
+            float newDensity = Mathf.Clamp(currentDensity + delta, minDensity, maxDensity);
+            targetRatio = Mathf.Clamp(1f / newDensity, minAllowedRatio, maxAllowedRatio);
+
+            float actualDelta = (1f / targetRatio) - currentDensity;
+            string sign = actualDelta >= 0f ? "+" : "";
+            MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, $"{sign}{actualDelta:f1}");
         }
 
         private bool CanProcessNow 
@@ -134,30 +136,29 @@ namespace RimRound.FeedingTube
         private bool _IsRoomForOutput(FoodNet inputNet, FoodNet outputNet)
         {
             float volumeFromSource = amountOfNutritionToProcessPerOperation * inputNet.FullnessToNutritionRatio;
-            float volumeAtDestination = volumeFromSource *  (1 / targetRatio);
+            float volumeAtDestination = amountOfNutritionToProcessPerOperation * targetRatio;
 
-            bool isRoomForOutput;
             if (inputNet.id == outputNet.id)
             {
-                // Source is less dense than target
-                if (inputNet.FullnessToNutritionRatio > targetRatio)
-                    isRoomForOutput = true;
-                else
-                    isRoomForOutput = (inputNet.StorageCapacity - inputNet.Stored - volumeFromSource) > volumeAtDestination;
+                return (inputNet.StorageCapacity - inputNet.Stored + volumeFromSource) >= volumeAtDestination - FeedingTubeUtility.MinRQ;
             }
             else
             {
-                isRoomForOutput = volumeAtDestination <= outputNet.StorageCapacity - outputNet.Stored;
+                return volumeAtDestination <= (outputNet.StorageCapacity - outputNet.Stored) + FeedingTubeUtility.MinRQ;
             }
-
-            return isRoomForOutput;
         }
 
         private Pair<FoodNet, FoodNet> GetFoodNets() 
         {
+            if (Map == null)
+                return new Pair<FoodNet, FoodNet>(null, null);
+
             IntVec3 inputLoc = base.Position + IntVec3.West + IntVec3.South;
             IntVec3 outputLoc = base.Position + 2 * IntVec3.East + IntVec3.South;
-            return new Pair<FoodNet, FoodNet>(FoodTransmitter_NetManager.For(this.Map)?.FoodNetAt(inputLoc), FoodTransmitter_NetManager.For(this.Map)?.FoodNetAt(outputLoc));
+            var netMgr = FoodTransmitter_NetManager.For(this.Map);
+            return new Pair<FoodNet, FoodNet>(
+                inputLoc.InBounds(this.Map) ? netMgr?.FoodNetAt(inputLoc) : null,
+                outputLoc.InBounds(this.Map) ? netMgr?.FoodNetAt(outputLoc) : null);
         }
 
         private bool ShouldProcessFood 
@@ -175,11 +176,18 @@ namespace RimRound.FeedingTube
                 Pair<FoodNet, FoodNet> foodNets = GetFoodNets();
                 FoodNet inputNet = foodNets.First;
                 FoodNet outputNet = foodNets.Second;
+                if (inputNet == null || outputNet == null)
+                    return;
 
-                float amountOfNutritionToAttemptExtract = amountOfNutritionToProcessPerOperation * inputNet.FullnessToNutritionRatio;
+                float inputFtnRatio = inputNet.FullnessToNutritionRatio;
+                float inputNtfRatio = inputNet.NutritionToFullnessRatio;
+                if (inputFtnRatio <= 0f || inputNtfRatio <= 0f)
+                    return;
+
+                float amountOfNutritionToAttemptExtract = amountOfNutritionToProcessPerOperation * inputFtnRatio;
                 float volumeOfFoodToBeProcessed = amountOfNutritionToAttemptExtract - inputNet.Drain(amountOfNutritionToAttemptExtract);
 
-                float nutritionSuccessfullyExtractedFromInput = volumeOfFoodToBeProcessed * (inputNet.NutritionToFullnessRatio);
+                float nutritionSuccessfullyExtractedFromInput = volumeOfFoodToBeProcessed * inputNtfRatio;
                 float volumeToBeOutput = nutritionSuccessfullyExtractedFromInput * targetRatio;
 
                 outputNet.Fill(volumeToBeOutput, targetRatio);

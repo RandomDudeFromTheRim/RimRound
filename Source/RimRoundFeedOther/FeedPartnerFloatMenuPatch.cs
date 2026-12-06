@@ -34,8 +34,8 @@ namespace RimRound.FeedOther
                 .Where(candidate => candidate != null && candidate != actor)
                 .Distinct())
             {
-                if (partner.Map != actor.Map || partner.RaceProps == null ||
-                    !partner.RaceProps.Humanlike)
+                if (partner.Map != actor.Map || partner.Faction != Faction.OfPlayer ||
+                    partner.RaceProps == null || !partner.RaceProps.Humanlike)
                 {
                     continue;
                 }
@@ -68,11 +68,21 @@ namespace RimRound.FeedOther
 
             FloatMenuOption option = new FloatMenuOption(label, delegate
             {
+                Job job;
+                string currentReason;
+                if (!TryMakeFeedingJob(actor, partner, out job, out currentReason))
+                {
+                    Messages.Message(
+                        "Cannot feed " + partner.LabelShortCap + ": " + currentReason,
+                        partner,
+                        MessageTypeDefOf.RejectInput,
+                        false);
+                    return;
+                }
+
                 PreparePawnForManualFeeding(actor);
                 PreparePawnForManualFeeding(partner);
 
-                Job job;
-                string currentReason;
                 if (!TryMakeFeedingJob(actor, partner, out job, out currentReason))
                 {
                     Messages.Message(

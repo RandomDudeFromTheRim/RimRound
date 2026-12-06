@@ -1,3 +1,4 @@
+using RimWorld;
 using System.Collections.Generic;
 using Verse;
 
@@ -275,13 +276,28 @@ namespace RimRound.FeedOther
         private void RemoveExpiredEntries()
         {
             int now = Find.TickManager?.TicksGame ?? 0;
-            RemoveExpiredEntries(participantCooldownUntil, now);
-            RemoveExpiredEntries(pairCooldownUntil, now);
-            RemoveExpiredEntries(prisonerFattenCooldownUntil, now);
-            RemoveExpiredEntries(prisonerMealDeliveryCooldownUntil, now);
+            HashSet<int> alivePawnIds = null;
+            if (PawnsFinder.AllMapsWorldAndTemporary_Alive != null)
+            {
+                alivePawnIds = new HashSet<int>();
+                foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive)
+                {
+                    if (pawn != null)
+                        alivePawnIds.Add(pawn.thingIDNumber);
+                }
+            }
+
+            RemoveExpiredEntries(participantCooldownUntil, now, alivePawnIds);
+            RemoveExpiredEntries(pairCooldownUntil, now, null);
+            PruneDeadPairEntries(pairCooldownUntil, alivePawnIds);
+            RemoveExpiredEntries(prisonerFattenCooldownUntil, now, alivePawnIds);
+            RemoveExpiredEntries(prisonerMealDeliveryCooldownUntil, now, alivePawnIds);
         }
 
-        private static void RemoveExpiredEntries<TKey>(Dictionary<TKey, int> cooldowns, int now)
+        private static void RemoveExpiredEntries<TKey>(
+            Dictionary<TKey, int> cooldowns,
+            int now,
+            HashSet<int> alivePawnIds)
         {
             if (cooldowns == null || cooldowns.Count == 0)
             {
@@ -291,7 +307,8 @@ namespace RimRound.FeedOther
             List<TKey> expired = new List<TKey>();
             foreach (KeyValuePair<TKey, int> entry in cooldowns)
             {
-                if (entry.Value <= now)
+                if (entry.Value <= now ||
+                    (alivePawnIds != null && entry.Key is int id && !alivePawnIds.Contains(id)))
                 {
                     expired.Add(entry.Key);
                 }
@@ -300,6 +317,41 @@ namespace RimRound.FeedOther
             foreach (TKey key in expired)
             {
                 cooldowns.Remove(key);
+            }
+        }
+
+        private static void PruneDeadPairEntries(
+            Dictionary<string, int> cooldowns,
+            HashSet<int> alivePawnIds)
+        {
+            if (cooldowns == null || cooldowns.Count == 0 || alivePawnIds == null)
+            {
+                return;
+            }
+
+            List<string> stale = null;
+            foreach (string key in cooldowns.Keys)
+            {
+                if (string.IsNullOrEmpty(key))
+                    continue;
+                int sep = key.IndexOf(':');
+                if (sep <= 0)
+                    sep = key.IndexOf('_');
+                if (sep <= 0 || sep >= key.Length - 1)
+                    continue;
+                if (int.TryParse(key.Substring(0, sep), out int idA) &&
+                    int.TryParse(key.Substring(sep + 1), out int idB) &&
+                    (!alivePawnIds.Contains(idA) || !alivePawnIds.Contains(idB)))
+                {
+                    if (stale == null) stale = new List<string>();
+                    stale.Add(key);
+                }
+            }
+
+            if (stale != null)
+            {
+                for (int i = 0; i < stale.Count; i++)
+                    cooldowns.Remove(stale[i]);
             }
         }
     }

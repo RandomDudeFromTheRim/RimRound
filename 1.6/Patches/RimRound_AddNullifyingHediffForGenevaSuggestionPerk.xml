@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
-	<Operation Class="PatchOperationAdd">
-		<xpath>Defs/ThoughtDef[defName="AteWithoutTable"]</xpath>
-		<value>
-			<nullifyingHediffs>
+	<Operation Class="PatchOperationConditional">
+		<xpath>Defs/ThoughtDef[defName="AteWithoutTable"]/nullifyingHediffs</xpath>
+		<match Class="PatchOperationAdd">
+			<xpath>Defs/ThoughtDef[defName="AteWithoutTable"]/nullifyingHediffs</xpath>
+			<value>
 				<li>RimRound_HediffGenevaSuggestion</li>
-			</nullifyingHediffs>
-		</value>
+			</value>
+		</match>
+		<nomatch Class="PatchOperationAdd">
+			<xpath>Defs/ThoughtDef[defName="AteWithoutTable"]</xpath>
+			<value>
+				<nullifyingHediffs>
+					<li>RimRound_HediffGenevaSuggestion</li>
+				</nullifyingHediffs>
+			</value>
+		</nomatch>
 	</Operation>
 </Patch>

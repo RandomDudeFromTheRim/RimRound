@@ -318,13 +318,13 @@ namespace RimRound.Comps
         private void DiffuseSingleGasAtCell(IntVec3 cell, RRGasType gasType)
         {
             int currentCellIndex = CellIndicesUtility.CellToIndex(cell, this.map.Size.x);
-
-            int totalGas = TotalGasAt(cell);
-
-            if (totalGas < MinDiffusion)
+            byte densityOfGasAtOriginCell = this.DensityAt(currentCellIndex, gasType);
+            if (densityOfGasAtOriginCell < MinDiffusion)
                 return;
 
-            byte densityOfGasAtOriginCell = this.DensityAt(currentCellIndex, gasType);
+            int totalGas = TotalGasAt(cell);
+            if (totalGas < MinDiffusion)
+                return;
 
             this.cardinalDirections.Shuffle<IntVec3>();
             for (int i = 0; i < this.cardinalDirections.Count; i++)
@@ -497,6 +497,10 @@ namespace RimRound.Comps
             }, "RR_GasDensity");
             Scribe_Values.Look<int>(ref this.cycleIndexDiffusion, "RR_cycleIndexDiffusion", 0, false);
             Scribe_Values.Look<int>(ref this.cycleIndexDissipation, "RR_cycleIndexDissipation", 0, false);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                RecalculateEverHadGas();
+            }
         }
 
         [DebugAction("General", "Add RR gas...", false, false, false, false, false, 0, false, actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap, displayPriority = 100)]

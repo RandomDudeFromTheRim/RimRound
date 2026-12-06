@@ -152,8 +152,9 @@ namespace RimRound.GorgeWorld
                 pouches.Add(At(a0 + (i + 1) * 360f / (pouchCount + 1) + Rand.Range(-20f, 20f), reach * Rand.Range(0.6f, 0.72f)));
 
             var noise = new Perlin(0.06, 2.0, 0.5, 3, Rand.Int, QualityMode.Medium);
-            Carve(map, entry, At(a0 + Rand.Range(-30f, 30f), reach * 0.45f), 1.6f, noise, open);
-            Carve(map, At(a0, reach * 0.45f), centre, 1.8f, noise, open);
+            IntVec3 bend = At(a0 + Rand.Range(-30f, 30f), reach * 0.45f);
+            Carve(map, entry, bend, 1.6f, noise, open);
+            Carve(map, bend, centre, 1.8f, noise, open);
             foreach (IntVec3 p in pouches)
                 Carve(map, centre, p, Rand.Range(1.2f, 1.7f), noise, open);
             Dig(map, entry, 4f, open, chamber);

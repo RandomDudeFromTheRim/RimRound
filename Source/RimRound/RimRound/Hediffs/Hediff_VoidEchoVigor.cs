@@ -28,6 +28,11 @@ namespace RimRound.Hediffs
             Scribe_Collections.Look(ref contained, "containedPawns", LookMode.Reference);
             if (Scribe.mode == LoadSaveMode.LoadingVars && contained == null)
                 contained = new List<Pawn>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                contained ??= new List<Pawn>();
+                contained.RemoveAll(p => p == null || p.Destroyed);
+            }
         }
 
         /// <summary>Swallow a pawn whole: they vanish into the echo, retrievable later.</summary>
@@ -47,19 +52,19 @@ namespace RimRound.Hediffs
             for (int i = contained.Count - 1; i >= 0; i--)
             {
                 Pawn p = contained[i];
-                if (p == null)
+                contained.RemoveAt(i);
+                if (p == null || p.Destroyed)
                     continue;
 
                 if (Find.WorldPawns.Contains(p))
                     Find.WorldPawns.RemovePawn(p);
 
-                if (!p.Dead)
+                if (!p.Dead && map != null)
                 {
                     GenSpawn.Spawn(p, CellFinder.RandomClosewalkCellNear(at, map, 2), map);
                     p.stances?.stunner?.StunFor(600, p, addBattleLog: false, showMote: true);
                     Utilities.HediffUtility.QueueWeightGain(p, 15f);
                 }
-                contained.RemoveAt(i);
             }
         }
 

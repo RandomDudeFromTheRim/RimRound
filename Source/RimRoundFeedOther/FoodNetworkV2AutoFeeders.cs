@@ -451,44 +451,104 @@ namespace RimRound.FeedOther
             yield return ModeGizmo(feeder);
         }
 
-        public static void DrawTubes(Building_AutoFeeder feeder)
+        private static readonly Dictionary<int, AutoFeederDrawCacheEntry> DrawCacheByFeederId =
+            new Dictionary<int, AutoFeederDrawCacheEntry>();
+
+        private sealed class AutoFeederDrawCacheEntry
         {
-            AutoFeederLinkStateV2 state = State(feeder, true);
-            foreach (Building_Bed bed in LinkedBeds(feeder))
+            public int nextRefreshTick = -1;
+            public readonly List<Building_Bed> beds = new List<Building_Bed>();
+            public readonly List<Pawn> linkedPawns = new List<Pawn>();
+            public readonly List<Pawn> scratchOccupants = new List<Pawn>();
+        }
+
+        internal static void ClearCaches()
+        {
+            DrawCacheByFeederId.Clear();
+        }
+
+        private static AutoFeederDrawCacheEntry GetOrRefreshDrawCache(Building_AutoFeeder feeder)
+        {
+            if (feeder == null || feeder.Map == null)
+                return null;
+
+            int now = Find.TickManager?.TicksGame ?? 0;
+            AutoFeederDrawCacheEntry entry;
+            if (!DrawCacheByFeederId.TryGetValue(feeder.thingIDNumber, out entry))
             {
-                List<Pawn> occupants = new List<Pawn>();
+                entry = new AutoFeederDrawCacheEntry();
+                DrawCacheByFeederId[feeder.thingIDNumber] = entry;
+            }
+
+            if (now >= entry.nextRefreshTick)
+            {
+                entry.nextRefreshTick = now + 15;
+                entry.beds.Clear();
+                entry.linkedPawns.Clear();
+                AutoFeederLinkStateV2 state = State(feeder, true);
                 if (state != null)
                 {
-                    foreach (int pawnId in state.pawnIds)
+                    for (int i = 0; i < state.bedIds.Count; i++)
                     {
-                        Pawn connected = ResolvePawn(feeder.Map, pawnId);
-                        Building_Bed connectedBed = FindLinkedBedForPawn(
-                            feeder,
-                            state,
-                            connected);
-                        if (connected != null && connectedBed == bed &&
-                            !occupants.Contains(connected))
+                        Building_Bed bed = ResolveBed(feeder.Map, state.bedIds[i]);
+                        if (bed != null && bed.Spawned && !bed.Destroyed && bed.Map == feeder.Map)
+                            entry.beds.Add(bed);
+                    }
+                    for (int i = 0; i < state.pawnIds.Count; i++)
+                    {
+                        Pawn connected = ResolvePawn(feeder.Map, state.pawnIds[i]);
+                        if (connected != null && connected.Spawned && !connected.Dead)
+                            entry.linkedPawns.Add(connected);
+                    }
+                }
+            }
+
+            return entry;
+        }
+
+        public static void DrawTubes(Building_AutoFeeder feeder)
+        {
+            AutoFeederDrawCacheEntry cache = GetOrRefreshDrawCache(feeder);
+            if (cache == null || cache.beds.Count == 0)
+                return;
+
+            AutoFeederLinkStateV2 state = State(feeder, true);
+            for (int b = 0; b < cache.beds.Count; b++)
+            {
+                Building_Bed bed = cache.beds[b];
+                if (bed == null || !bed.Spawned || bed.Destroyed || bed.Map != feeder.Map)
+                    continue;
+
+                cache.scratchOccupants.Clear();
+                if (state != null)
+                {
+                    for (int p = 0; p < cache.linkedPawns.Count; p++)
+                    {
+                        Pawn connected = cache.linkedPawns[p];
+                        if (connected != null && connected.Spawned && !connected.Dead &&
+                            FindLinkedBedForPawn(feeder, state, connected) == bed &&
+                            !cache.scratchOccupants.Contains(connected))
                         {
-                            occupants.Add(connected);
+                            cache.scratchOccupants.Add(connected);
                         }
                     }
                 }
                 foreach (Pawn occupant in bed.CurOccupants)
                 {
-                    if (occupant != null && !occupants.Contains(occupant))
+                    if (occupant != null && !cache.scratchOccupants.Contains(occupant))
                     {
-                        occupants.Add(occupant);
+                        cache.scratchOccupants.Add(occupant);
                     }
                 }
 
-                if (occupants.Count == 0)
+                if (cache.scratchOccupants.Count == 0)
                 {
                     DrawTube(feeder, bed.TrueCenter() + new Vector3(0f, 0f, -0.2f));
                     continue;
                 }
-                foreach (Pawn occupant in occupants)
+                for (int p = 0; p < cache.scratchOccupants.Count; p++)
                 {
-                    DrawTube(feeder, Building_AutoFeeder.GetPawnHoseEndpoint(occupant));
+                    DrawTube(feeder, Building_AutoFeeder.GetPawnHoseEndpoint(cache.scratchOccupants[p]));
                 }
             }
         }
@@ -511,8 +571,15 @@ namespace RimRound.FeedOther
                 ? FeedOtherMod.Settings.advancedAutoFeederRange
                 : 1.9f;
             GenDraw.DrawRadiusRing(feeder.Position, range);
-            foreach (Building_Bed bed in LinkedBeds(feeder))
+            AutoFeederDrawCacheEntry cache = GetOrRefreshDrawCache(feeder);
+            if (cache == null)
+                return;
+
+            for (int i = 0; i < cache.beds.Count; i++)
             {
+                Building_Bed bed = cache.beds[i];
+                if (bed == null || !bed.Spawned || bed.Destroyed || bed.Map != feeder.Map)
+                    continue;
                 Vector3 from = feeder.TrueCenter();
                 Vector3 to = bed.TrueCenter();
                 from.y = AltitudeLayer.MetaOverlays.AltitudeFor();
@@ -1193,8 +1260,14 @@ namespace RimRound.FeedOther
             {
                 return null;
             }
-            return map.mapPawns.AllPawnsSpawned.FirstOrDefault(
-                delegate(Pawn pawn) { return pawn.thingIDNumber == thingId; });
+            var pawns = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn p = pawns[i];
+                if (p != null && p.thingIDNumber == thingId)
+                    return p;
+            }
+            return null;
         }
 
         private static Building_Bed ResolveBed(Map map, int thingId)
@@ -1203,13 +1276,13 @@ namespace RimRound.FeedOther
             {
                 return null;
             }
-            return map.listerBuildings.allBuildingsColonist
-                .Concat(map.listerBuildings.allBuildingsNonColonist)
-                .OfType<Building_Bed>()
-                .FirstOrDefault(delegate(Building_Bed bed)
-                {
-                    return bed.thingIDNumber == thingId;
-                });
+            var beds = map.listerThings.ThingsInGroup(ThingRequestGroup.Bed);
+            for (int i = 0; i < beds.Count; i++)
+            {
+                if (beds[i] is Building_Bed bed && bed.thingIDNumber == thingId)
+                    return bed;
+            }
+            return null;
         }
 
         private static Pawn ResolvePawnAnywhere(Map preferredMap, int thingId)
@@ -1344,40 +1417,24 @@ namespace RimRound.FeedOther
     [HarmonyPatch(typeof(Building_AutoFeeder), "Tick")]
     internal static class FoodNetworkV2AutoFeederTickPatch
     {
-        private static void Prefix(
-            Building_AutoFeeder __instance,
-            out AutoFeederTickSuppressionState __state)
+        private static void Prefix(Building_AutoFeeder __instance)
         {
-            __state = null;
             if (!FeedOtherMod.Settings.foodNetworkV2Enabled)
             {
                 return;
             }
-            __state = new AutoFeederTickSuppressionState
+            if (FoodNetworkV2AutoFeederUtility.GetLegacyTarget(__instance).IsValid)
             {
-                mode = FoodNetworkV2AutoFeederUtility.GetMode(__instance),
-                target = FoodNetworkV2AutoFeederUtility.GetLegacyTarget(__instance),
-                pawn = __instance.CurrentPawn,
-                fullness = __instance.CurrentPawn == null
-                    ? null
-                    : __instance.CurrentPawn.TryGetComp<FullnessAndDietStats_ThingComp>()
-            };
-            FoodNetworkV2AutoFeederUtility.SetMode(__instance, AutoFeederMode.off);
-            FoodNetworkV2AutoFeederUtility.SetLegacyTarget(__instance, null);
+                FoodNetworkV2AutoFeederUtility.SetLegacyTarget(__instance, null);
+            }
         }
 
-        private static void Postfix(
-            Building_AutoFeeder __instance,
-            AutoFeederTickSuppressionState __state)
+        private static void Postfix(Building_AutoFeeder __instance)
         {
-            if (__state == null)
+            if (!FeedOtherMod.Settings.foodNetworkV2Enabled)
             {
                 return;
             }
-            FoodNetworkV2AutoFeederUtility.SetMode(__instance, __state.mode);
-            FoodNetworkV2AutoFeederUtility.SetLegacyTarget(
-                __instance,
-                __state.target.IsValid ? __state.target.Pawn : null);
             FoodNetworkV2AutoFeederUtility.Tick(__instance);
         }
     }

@@ -136,7 +136,7 @@ namespace RimRound.Utilities
             if (pawn is null || def is null)
                 return null;
 
-            return pawn?.health?.hediffSet?.hediffs?.Find(x => x.def.defName == def.defName) ?? null;
+            return pawn.health?.hediffSet?.GetFirstHediffOfDef(def);
         }
 
         public static float AddHediffSeverity(Hediff hediff, Pawn pawn, float amount, bool triggerMessages = true, bool useWeightMultipliers = true)
@@ -227,7 +227,7 @@ namespace RimRound.Utilities
             else if ((hediff.Severity + additionalSeverity) >= (Utilities.RacialBodyTypeInfoUtility.GetBodyTypeWeightRequirementMultiplier(pawn) * 21.85f))//gel 11
             {
                 // don't add weight if missing perk!
-                if (Prefs.DevMode || comp.perkLevels.PerkToLevels["RR_Even_Further_Beyond_Title"] >= 1)
+                if (Prefs.DevMode || (comp != null && comp.GetPerkLevel("RR_Even_Further_Beyond_Title") >= 1))
                 {
                     hediff.Severity += additionalSeverity;
                 }
@@ -285,55 +285,56 @@ namespace RimRound.Utilities
                 (value < 0 ? "" : "+") + (GlobalSettings.usePoundsWherePossible ? (SeverityToKilosWithoutBaseWeight(value) * 2.20462f).ToString($"F{(precision <= 9 && precision >= 0 ? precision : 0)}") + "Lbs" : SeverityToKilosWithoutBaseWeight(value).ToString($"F{(precision <= 9 && precision >= 0 ? precision : 0)}") + "Kgs"));
         }
 
+        private static readonly (int weightThresholdKg, string key)[] weightGainMessageThresholds = new[]
+        {
+            (90, "WGNotification_Stage0010G"),
+            (140, "WGNotification_Stage0020G"),
+            (190, "WGNotification_Stage0030G"),
+            (330, "WGNotification_Stage0040G"),
+            (700, "WGNotification_Stage0050G"),
+            (1450, "WGNotification_Stage0060G"),
+        };
+
+        private static readonly (int weightThresholdKg, string key)[] weightLossMessageThresholds = new[]
+        {
+            (90, "WGNotification_Stage0010L"),
+            (140, "WGNotification_Stage0020L"),
+            (190, "WGNotification_Stage0030L"),
+            (330, "WGNotification_Stage0040L"),
+            (700, "WGNotification_Stage0050L"),
+        };
+
         private static Message GetWeightChangedMessage(Pawn pawn, float cachedSeverity, float currentSeverity)
         {
             int cachedSeverityInt = (int)(cachedSeverity * 1000);
             int currentSeverityInt = (int)(currentSeverity * 1000);
 
-            int baseWeight = (int)Hediffs.Hediff_Weight.ModExtension.baseWeight;
-
-            Dictionary<int, string> weightMessagesAndSeverityGain = new Dictionary<int, string>()
-            {
-                {   90 - baseWeight, "WGNotification_Stage0010G".Translate(pawn.Named("PAWN"))},
-                {  140 - baseWeight, "WGNotification_Stage0020G".Translate(pawn.Named("PAWN"))},
-                {  190 - baseWeight, "WGNotification_Stage0030G".Translate(pawn.Named("PAWN"))},
-                {  330 - baseWeight, "WGNotification_Stage0040G".Translate(pawn.Named("PAWN"))},
-                {  700 - baseWeight, "WGNotification_Stage0050G".Translate(pawn.Named("PAWN"))},
-                { 1450 - baseWeight, "WGNotification_Stage0060G".Translate(pawn.Named("PAWN"))}
-            };
-
-            Dictionary<int, string> weightMessagesAndSeverityLoss = new Dictionary<int, string>()
-            {
-                {  90 - baseWeight, "WGNotification_Stage0010L".Translate(pawn.Named("PAWN"))},
-                { 140 - baseWeight, "WGNotification_Stage0020L".Translate(pawn.Named("PAWN"))},
-                { 190 - baseWeight, "WGNotification_Stage0030L".Translate(pawn.Named("PAWN"))},
-                { 330 - baseWeight, "WGNotification_Stage0040L".Translate(pawn.Named("PAWN"))},
-                { 700 - baseWeight, "WGNotification_Stage0050L".Translate(pawn.Named("PAWN"))},
-            };
-
-            if (cachedSeverityInt == currentSeverityInt)
+            if (cachedSeverityInt == currentSeverityInt || pawn == null)
                 return null;
+
+            int baseWeight = (int)Hediffs.Hediff_Weight.ModExtension.baseWeight;
 
             //weight loss
             if (cachedSeverityInt > currentSeverityInt)
             {
-                foreach (var x in weightMessagesAndSeverityLoss)
+                for (int i = 0; i < weightLossMessageThresholds.Length; i++)
                 {
-                    if (cachedSeverityInt > x.Key && currentSeverityInt < x.Key)
+                    int threshold = weightLossMessageThresholds[i].weightThresholdKg - baseWeight;
+                    if (cachedSeverityInt >= threshold && currentSeverityInt < threshold)
                     {
-                        return new Message(x.Value, MessageTypeDefOf.NeutralEvent, new LookTargets(pawn));
+                        return new Message(weightLossMessageThresholds[i].key.Translate(pawn.Named("PAWN")), MessageTypeDefOf.NeutralEvent, new LookTargets(pawn));
                     }
                 }
             }
-
             //weight gain
-            if (cachedSeverityInt < currentSeverityInt)
+            else
             {
-                foreach (var x in weightMessagesAndSeverityGain)
+                for (int i = 0; i < weightGainMessageThresholds.Length; i++)
                 {
-                    if (cachedSeverityInt < x.Key && currentSeverityInt > x.Key)
+                    int threshold = weightGainMessageThresholds[i].weightThresholdKg - baseWeight;
+                    if (cachedSeverityInt < threshold && currentSeverityInt >= threshold)
                     {
-                        return new Message(x.Value, MessageTypeDefOf.NeutralEvent, new LookTargets(pawn));
+                        return new Message(weightGainMessageThresholds[i].key.Translate(pawn.Named("PAWN")), MessageTypeDefOf.NeutralEvent, new LookTargets(pawn));
                     }
                 }
             }

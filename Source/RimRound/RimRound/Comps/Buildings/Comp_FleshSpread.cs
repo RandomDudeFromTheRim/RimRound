@@ -97,7 +97,7 @@ namespace RimRound.Comps
             TerrainDef flesh = Flesh;
             foreach (KeyValuePair<IntVec3, TerrainDef> kv in covered.ToList())
             {
-                if (!kv.Key.InBounds(map) || map.terrainGrid.TerrainAt(kv.Key) != flesh)
+                if (kv.Value == null || !kv.Key.InBounds(map) || map.terrainGrid.TerrainAt(kv.Key) != flesh)
                     continue; // built over since: leave the player's floor alone
                 map.terrainGrid.SetTerrain(kv.Key, kv.Value);
                 if (Rand.Chance(0.15f))

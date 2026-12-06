@@ -40,8 +40,9 @@
     </nomatch>
   </Operation>
 
-  <!-- Keep the XL hopper's accepted contents identical to RimWorld's vanilla
-       nutrient-paste hopper: raw food only, excluding rough plant matter. -->
+  <!-- Allow both raw ingredients and prepared meals in the XL hopper filter so
+       FeedOther's processPreparedMealsInFoodProcessor setting can work when enabled,
+       while defaulting storage to raw food only like vanilla hoppers. -->
   <Operation Class="PatchOperationReplace">
     <xpath>Defs/ThingDef[defName="RR_Hopper"]/building/fixedStorageSettings</xpath>
     <value>
@@ -50,6 +51,7 @@
         <filter>
           <categories>
             <li>FoodRaw</li>
+            <li>FoodMeals</li>
           </categories>
           <specialFiltersToDisallow>
             <li>AllowPlantFood</li>

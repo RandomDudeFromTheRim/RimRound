@@ -21,14 +21,14 @@ namespace RimRound.Patch
 
             Type modType = Caravan_RemoveAllPawns_ChangeDietMode.GetVehiclePawnType();
 
-            if (CaravanPatchUtility.activeCaravans.ContainsKey(caravanID))
+            if (CaravanPatchUtility.activeCaravans.TryGetValue(caravanID, out var trackedPawns))
             {
-                foreach (Pawn p in CaravanPatchUtility.activeCaravans[caravanID])
+                foreach (Pawn p in trackedPawns)
                 {
-                    if ((vehicleFrameworkEnabled ?? false) && modType.IsInstanceOfType(p)) // If mod is enabled
+                    if ((vehicleFrameworkEnabled ?? false) && modType != null && modType.IsInstanceOfType(p)) // If mod is enabled
                     {
-                        object pawns = AllPawnsAboardMI().Invoke(p, new object[] { });
-                        List<Pawn> boardedPawns = pawns as List<Pawn>;
+                        var aboardMethod = AllPawnsAboardMI();
+                        List<Pawn> boardedPawns = aboardMethod?.Invoke(p, Array.Empty<object>()) as List<Pawn>;
 
 
                         if (boardedPawns == null)
@@ -58,13 +58,14 @@ namespace RimRound.Patch
         public static MethodInfo _AllPawnsAboardMI = null;
         public static MethodInfo AllPawnsAboardMI()
         {
-            if (_vehiclePawnType == null) {
+            Type modType = GetVehiclePawnType();
+            if (modType == null) {
                 return null;
             }
 
             if (_AllPawnsAboardMI == null)
             {
-                _AllPawnsAboardMI = GetVehiclePawnType().GetProperty("AllPawnsAboard", BindingFlags.Instance | BindingFlags.Public).GetGetMethod(true);
+                _AllPawnsAboardMI = modType.GetProperty("AllPawnsAboard", BindingFlags.Instance | BindingFlags.Public)?.GetGetMethod(true);
             }
 
             return _AllPawnsAboardMI;
@@ -76,7 +77,7 @@ namespace RimRound.Patch
         public static bool? vehicleFrameworkEnabled = null;
         public static Type GetVehiclePawnType()
         {
-            if (vehicleFrameworkEnabled != null && _vehiclePawnType == null)
+            if (vehicleFrameworkEnabled == null && _vehiclePawnType == null)
             {
                 _vehiclePawnType = ModCompatibilityUtility.GetTypeFromMod("Vehicle Framework", "VehiclePawn");
                 vehicleFrameworkEnabled = _vehiclePawnType != null;

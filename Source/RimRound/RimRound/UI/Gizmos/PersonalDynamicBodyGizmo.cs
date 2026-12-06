@@ -19,7 +19,7 @@ namespace RimRound.UI
             this.comp = comp;
             defaultLabel = "RR_PersonalDynamicBodyGizmoLabel".Translate();
             defaultDesc = "RR_PersonalDynamicBodyGizmoDesc".Translate();
-            icon = Utilities.Resources.FILLER_TEXTURE;
+            icon = Utilities.Resources.FORCE_CURRENT_BODY_TYPE_ICON;
             isActive = () => comp.PersonallyExempt;
             toggleAction = () => { ToggleAction(); };
             Order = 401;

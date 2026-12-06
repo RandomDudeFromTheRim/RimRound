@@ -16,7 +16,7 @@ namespace RimRound.FeedingTube
 
         public static FoodTransmitter_NetManager For(Map map) 
         {
-            return map.GetComponent<FoodTransmitter_NetManager>();
+            return map?.GetComponent<FoodTransmitter_NetManager>();
         }
 
         public override void FinalizeInit()
@@ -85,6 +85,9 @@ namespace RimRound.FeedingTube
 
         public FoodNet FoodNetAt(IntVec3 loc) 
         {
+            if (map == null || !loc.InBounds(map))
+                return null;
+
             foreach (FoodNet foodNet in this.FoodNets)
             {
                 if (foodNet.netGrid[loc])
@@ -167,6 +170,7 @@ namespace RimRound.FeedingTube
                     //Get collection of Things in adjacent cells
                     IEnumerable<IEnumerable<Thing>> adjacentThingsCollections =
                         from c in GenAdj.CellsAdjacentCardinal(baseComp.parent)
+                        where c.InBounds(this.map)
                         select c.GetThingList(this.map).Distinct();
 
                     List<FoodTransmitter_ThingComp> listOfNeighboringComps = new List<FoodTransmitter_ThingComp>();
@@ -176,8 +180,8 @@ namespace RimRound.FeedingTube
                     {
                         foreach (var thing in adjacentThings)
                         {
-                            if (thing.TryGetComp<FoodTransmitter_ThingComp>() is FoodTransmitter_ThingComp comp1 && 
-                            comp1.AcceptConnectionFrom(baseComp.parent.Position))
+                            if (thing.TryGetComp<FoodTransmitter_ThingComp>() is FoodTransmitter_ThingComp comp1 &&
+                                baseComp.parent.OccupiedRect().Cells.Any(cell => comp1.AcceptConnectionFrom(cell)))
                                 listOfNeighboringComps.Add(comp1);
                         }
                     }

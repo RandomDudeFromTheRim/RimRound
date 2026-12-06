@@ -35,9 +35,12 @@ namespace RimRound.UI
             comp.sleepIndex++;
 			comp.sleepIndex %= 4;
 			fakebool = !fakebool;
-			var bedComp = comp.parent.AsPawn().GetComp<MakeBlobIntoBed_ThingComp>();
-			bedComp.IsBed = false;
-            bedComp.ResetBed();
+			var bedComp = comp.parent.AsPawn()?.GetComp<MakeBlobIntoBed_ThingComp>();
+			if (bedComp != null)
+			{
+				bedComp.IsBed = false;
+				bedComp.ResetBed();
+			}
 		}
 		
 		public override GizmoResult GizmoOnGUI(Vector2 loc, float maxWidth, GizmoRenderParms parms)

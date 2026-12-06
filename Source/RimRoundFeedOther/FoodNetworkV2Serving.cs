@@ -72,6 +72,55 @@ namespace RimRound.FeedOther
             representedNutrition = batch.nutrition / servingCount;
         }
 
+        public override bool AllowStackWith(Thing other)
+        {
+            CompFoodNetworkServing otherComp = other?.TryGetComp<CompFoodNetworkServing>();
+            bool otherInit = otherComp != null && otherComp.initialized;
+            if (!initialized && !otherInit)
+                return true;
+            if (initialized != otherInit)
+                return false;
+
+            return Mathf.Abs(representedNutrition - otherComp.representedNutrition) <= 0.001f;
+        }
+
+        public override void PostSplitOff(Thing piece)
+        {
+            base.PostSplitOff(piece);
+            if (!initialized || piece == null)
+                return;
+
+            CompFoodNetworkServing otherComp = piece.TryGetComp<CompFoodNetworkServing>();
+            if (otherComp != null)
+            {
+                otherComp.initialized = true;
+                otherComp.fullnessToNutritionRatio = fullnessToNutritionRatio;
+                otherComp.representedNutrition = representedNutrition;
+            }
+        }
+
+        public override void PreAbsorbStack(Thing otherStack, int count)
+        {
+            base.PreAbsorbStack(otherStack, count);
+            if (!initialized || otherStack == null || count <= 0)
+                return;
+
+            CompFoodNetworkServing otherComp = otherStack.TryGetComp<CompFoodNetworkServing>();
+            if (otherComp == null || !otherComp.initialized)
+                return;
+
+            int myCount = parent?.stackCount ?? 0;
+            if (myCount + count > 0)
+            {
+                fullnessToNutritionRatio = Mathf.Max(
+                    FoodNetworkV2Constants.Epsilon,
+                    (fullnessToNutritionRatio * myCount + otherComp.fullnessToNutritionRatio * count) / (myCount + count));
+                representedNutrition = Mathf.Max(
+                    0f,
+                    (representedNutrition * myCount + otherComp.representedNutrition * count) / (myCount + count));
+            }
+        }
+
         public override void PostExposeData()
         {
             base.PostExposeData();
@@ -738,7 +787,7 @@ namespace RimRound.FeedOther
                 fullness.DietMode != DietMode.Disabled)
             {
                 float ratio = serving.FullnessToNutritionRatio;
-                fullness.UpdateRatio(nutritionResult, ratio);
+                fullness.UpdateRatio(nutritionResult * fullness.FullnessGainedMultiplier, ratio);
                 fullness.CurrentFullness +=
                     nutritionResult * ratio * fullness.FullnessGainedMultiplier;
                 nutritionResult = 0f;

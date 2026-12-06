@@ -17,6 +17,10 @@ namespace RimRound.UI
     {
         public static void DrawResponseButton(Rect rect, Pawn pawn, bool paintable)
         {
+            var comp = pawn?.TryGetComp<PawnBodyType_ThingComp>();
+            if (comp == null)
+                return;
+
             Widgets.Dropdown<Pawn, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>(
                 rect,
                 pawn,
@@ -24,7 +28,7 @@ namespace RimRound.UI
                 new Func<Pawn, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>(DrawResponseButton_GetResponse),
                 new Func<Pawn, IEnumerable<Widgets.DropdownMenuElement<Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>>>(BodyTypeSetDropdownMenuGenerator),
                 null,
-                Utilities.Resources.FILLER_TEXTURE,
+                Utilities.Resources.SWITCH_PAWN_BODY_TYPE_STANDARD_ICON,
                 null,
                 null,
                 null,
@@ -32,13 +36,16 @@ namespace RimRound.UI
 
             if (Mouse.IsOver(rect))
             {
-                //TooltipHandler.TipRegion(rect, "DietMode_Tip".Translate() + "\n\n" + "DietMode_CurrentMode".Translate() + ": " + pawn.TryGetComp<FullnessAndDietStats_ThingComp>().DietMode.GetLabel());
+                string currentSet = string.IsNullOrEmpty(comp.bodyTypeDictNameString)
+                    ? "RR_DefaultBodySetLabel".Translate().ToString()
+                    : comp.bodyTypeDictNameString;
+                TooltipHandler.TipRegion(rect, "RR_CustomBodySetTip".Translate(currentSet.Named("SET")));
             }
         }
 
         private static Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>> DrawResponseButton_GetResponse(Pawn pawn)
         {
-            return pawn.TryGetComp<PawnBodyType_ThingComp>().CustomBodyTypeDict;
+            return pawn?.TryGetComp<PawnBodyType_ThingComp>()?.CustomBodyTypeDict;
         }
 
 
@@ -57,9 +64,12 @@ namespace RimRound.UI
                     {
                         option = new FloatMenuOption(label, delegate ()
                         {
-                            pawn.TryGetComp<PawnBodyType_ThingComp>().bodyTypeDictNameString = label;
-
-                            BodyTypeUtility.UpdateAllPawnSprites();
+                            var comp = pawn?.TryGetComp<PawnBodyType_ThingComp>();
+                            if (comp != null)
+                            {
+                                comp.bodyTypeDictNameString = label;
+                                BodyTypeUtility.UpdatePawnSprite(pawn, comp.PersonallyExempt, comp.CategoricallyExempt, true, true);
+                            }
                         }),
                         payload = dicitonaryPayload
                     };

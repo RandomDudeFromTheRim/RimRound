@@ -16,19 +16,17 @@ namespace RimRound.Patch
     {
         public static void Postfix(ref float __result, BodyPartDef __instance, Pawn __0) 
         {
-            foreach (var x in affectedBodyParts) 
-            {
-                if (x.label == __instance.label)
-                {
-                    int index = GetHediffIndex(__0);
-                    if (weightStageToHealthMult.ContainsKey(index))
-                        __result *= weightStageToHealthMult[index];
-                    else
-                        Log.Error($"Index {index} was not in the dictonary for pawn named {__0.Name}!");
-                    
-                    return;
-                }
-            }
+            if (__0?.RaceProps?.Humanlike != true || __instance is null)
+                return;
+
+            if (__instance != BodyPartDefOf.Arm && __instance != BodyPartDefOf.Leg && __instance != BodyPartDefOf.Torso)
+                return;
+
+            int index = GetHediffIndex(__0);
+            if (weightStageToHealthMult.TryGetValue(index, out float mult))
+                __result *= mult;
+            else
+                Log.Error($"Index {index} was not in the dictonary for pawn named {__0.Name}!");
         }
 
 

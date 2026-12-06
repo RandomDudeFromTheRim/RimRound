@@ -17,8 +17,8 @@ namespace RimRound.UI
         public Slider(float startingPercent = 0f, bool isOnlySlider = false, float maxValue = 1) 
 		{
 			isOnlySliderMode = isOnlySlider;
+			this.maxValue = maxValue;
 			BarPercentage = startingPercent;
-            this.maxValue = maxValue;
 		}
 
 		public void DrawSlider(Rect rect, Texture2D tex, float maxValue= 1f, float margin = -1f)

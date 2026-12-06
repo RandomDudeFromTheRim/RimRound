@@ -1,4 +1,6 @@
 ﻿using HarmonyLib;
+using RimRound.Patch.RimWorldPatches.GraphicalPatches;
+using RimRound.Rendering;
 using RimRound.Utilities;
 using System;
 using System.Collections.Generic;
@@ -16,12 +18,22 @@ namespace RimRound.Patch
     [HarmonyPatch(nameof(GameDataSaveLoader.LoadGame), new Type[] { typeof(string) })]
     public class GameDataSaveLoader_LoadGame_WipeCaches
     {
-        public static void Prefix() => ClearTransientPawnState();
+        public static void Prefix()
+        {
+            ClearTransientPawnState();
+            GlobalSettings.ResetToDefaults();
+            RacialBodyTypeInfoUtility.ResetAllRaceBodySets();
+            CaravanPatchUtility.activeCaravans?.Clear();
+        }
 
         internal static void ClearTransientPawnState()
         {
             SoundUtility.ClearPawnSoundCaches();
+            SoundUtility.ClearSoundCooldowns();
             Hediffs.Hediff_RRConstricted.Victims.Clear();
+            Hediffs.Hediff_Weight.ClearLoggedNullPawns();
+            ConstrictorBodyMeasure.ClearCache();
+            PawnRenderNodeWorker_Body_CanDrawNow_AdjustForShowBlanketSetting.InvalidateCaches();
         }
 
         public static void Postfix()
@@ -29,6 +41,7 @@ namespace RimRound.Patch
             BodyTypeUtility.InvalidateCorpseCache();
             RacialBodyTypeInfoUtility.InvalidateCaches();
             PawnRenderer_GetBodyPos_HideBlankets.InvalidateCaches();
+            PawnRenderNodeWorker_Body_CanDrawNow_AdjustForShowBlanketSetting.InvalidateCaches();
             Corpse_CurRotDrawMode_Get_ChangeDessicatedCorpseBodyTypeToNonRR.InvalidateCache();
             ApparelGraphicRecordGetter_TryGetGraphicApparel_UseTransparentImagesForBadTex.InvalidateCache();
         }
@@ -37,6 +50,17 @@ namespace RimRound.Patch
     [HarmonyPatch(typeof(Game), "InitNewGame")]
     internal static class Game_InitNewGame_WipePawnCaches
     {
-        static void Prefix() => GameDataSaveLoader_LoadGame_WipeCaches.ClearTransientPawnState();
+        static void Prefix()
+        {
+            GameDataSaveLoader_LoadGame_WipeCaches.ClearTransientPawnState();
+            GlobalSettings.ResetToDefaults();
+            RacialBodyTypeInfoUtility.ResetAllRaceBodySets();
+            CaravanPatchUtility.activeCaravans?.Clear();
+            BodyTypeUtility.InvalidateCorpseCache();
+            RacialBodyTypeInfoUtility.InvalidateCaches();
+            PawnRenderer_GetBodyPos_HideBlankets.InvalidateCaches();
+            Corpse_CurRotDrawMode_Get_ChangeDessicatedCorpseBodyTypeToNonRR.InvalidateCache();
+            ApparelGraphicRecordGetter_TryGetGraphicApparel_UseTransparentImagesForBadTex.InvalidateCache();
+        }
     }
 }

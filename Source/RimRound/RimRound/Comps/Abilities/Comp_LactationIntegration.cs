@@ -57,19 +57,6 @@ namespace RimRound.Comps
         // #2: Weight opinion affects milking mood + WeirdMilk (warden milking prisoner)
         static IEnumerable<Toil> Postfix_MilkPrisonerToils(IEnumerable<Toil> __result, Pawn ___pawn, JobDriver __instance)
         {
-            var att = ___pawn.TryGetComp<ThingComp_PawnAttitude>();
-            if (att != null)
-            {
-                var thoughts = ___pawn.needs?.mood?.thoughts;
-                if (thoughts != null)
-                {
-                    if (att.weightOpinion <= WeightOpinion.Dislike)
-                        thoughts.memories.TryGainMemory(RimRound.Defs.ThoughtDefOf.RR_MilkedHate);
-                    else if (att.weightOpinion >= WeightOpinion.Love)
-                        thoughts.memories.TryGainMemory(RimRound.Defs.ThoughtDefOf.RR_MilkedLove);
-                }
-            }
-
             foreach (var toil in __result)
                 yield return toil;
 
@@ -79,26 +66,18 @@ namespace RimRound.Comps
                 {
                     Pawn prisoner = __instance?.job?.GetTarget(TargetIndex.A).Thing as Pawn;
                     if (prisoner != null)
+                    {
+                        GrantMilkingThoughts(___pawn, prisoner);
                         TryReplaceMilk(___pawn, prisoner);
+                    }
                 },
                 defaultCompleteMode = ToilCompleteMode.Instant
             };
         }
 
-        // #2b: Weight opinion affects milking mood + WeirdMilk (prisoner getting milked)
+        // #2b: Weight opinion affects milking mood + WeirdMilk
         static IEnumerable<Toil> Postfix_GetMilkedToils(IEnumerable<Toil> __result, Pawn ___pawn, JobDriver __instance)
         {
-            var att = ___pawn.TryGetComp<ThingComp_PawnAttitude>();
-            if (att != null)
-            {
-                var thoughts = ___pawn.needs?.mood?.thoughts;
-                if (thoughts != null)
-                {
-                    if (att.weightOpinion >= WeightOpinion.Fanatical)
-                        thoughts.memories.TryGainMemory(RimRound.Defs.ThoughtDefOf.RR_MilkedOthersFanatical);
-                }
-            }
-
             foreach (var toil in __result)
                 yield return toil;
 
@@ -108,10 +87,37 @@ namespace RimRound.Comps
                 {
                     Pawn prisoner = __instance?.job?.GetTarget(TargetIndex.A).Thing as Pawn;
                     if (prisoner != null)
+                    {
+                        GrantMilkingThoughts(___pawn, prisoner);
                         TryReplaceMilk(___pawn, prisoner);
+                    }
                 },
                 defaultCompleteMode = ToilCompleteMode.Instant
             };
+        }
+
+        static void GrantMilkingThoughts(Pawn warden, Pawn prisoner)
+        {
+            if (prisoner != null && prisoner != warden)
+            {
+                var prisonerAtt = prisoner.TryGetComp<ThingComp_PawnAttitude>();
+                var prisonerMemories = prisoner.needs?.mood?.thoughts?.memories;
+                if (prisonerAtt != null && prisonerMemories != null)
+                {
+                    if (prisonerAtt.weightOpinion <= WeightOpinion.Dislike)
+                        prisonerMemories.TryGainMemory(RimRound.Defs.ThoughtDefOf.RR_MilkedHate);
+                    else if (prisonerAtt.weightOpinion >= WeightOpinion.Love)
+                        prisonerMemories.TryGainMemory(RimRound.Defs.ThoughtDefOf.RR_MilkedLove);
+                }
+            }
+
+            if (warden != null)
+            {
+                var wardenAtt = warden.TryGetComp<ThingComp_PawnAttitude>();
+                var wardenMemories = warden.needs?.mood?.thoughts?.memories;
+                if (wardenAtt != null && wardenMemories != null && wardenAtt.weightOpinion >= WeightOpinion.Fanatical)
+                    wardenMemories.TryGainMemory(RimRound.Defs.ThoughtDefOf.RR_MilkedOthersFanatical);
+            }
         }
 
         // #3: WeirdMilk spawn for gluttonium/meld-exposed pawns (self-milking)

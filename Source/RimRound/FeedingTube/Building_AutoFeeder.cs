@@ -71,7 +71,7 @@ namespace RimRound.FeedingTube
             get 
             {
                 if (_cachedFNDComp is null)
-                    _cachedFNDComp = forcedTarget.Pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+                    _cachedFNDComp = CurrentPawn?.TryGetComp<FullnessAndDietStats_ThingComp>();
 
                 return _cachedFNDComp;
             }
@@ -189,6 +189,18 @@ namespace RimRound.FeedingTube
                     return;
                 }
 
+                if (FoodNetTrader == null || !FoodNetTrader.CanBeOn)
+                {
+                    if (FoodNetTrader != null)
+                        FoodNetTrader.IsOn = false;
+                    onSound?.End();
+                    onSound = null;
+                    drinkingSustainer?.End();
+                    drinkingSustainer = null;
+                    return;
+                }
+                FoodNetTrader.IsOn = true;
+
                 if (onSound == null)
                 {
                     onSound = RimRound.Defs.SoundDefOf.RR_FeedingTube_On.TrySpawnSustainer(SoundInfo.InMap(new TargetInfo(this)));
@@ -198,6 +210,9 @@ namespace RimRound.FeedingTube
                 {
                     UpdatePawnDrinkingSounds();
                 }
+
+                if (CurrentPawn.needs?.food == null || CachedFNDComp == null)
+                    return;
 
                 float currentNutritionPercent = CurrentPawn.needs.food.CurLevelPercentage;
                 switch (CurrentMode)
@@ -237,11 +252,9 @@ namespace RimRound.FeedingTube
             base.DrawExtraSelectionOverlays();
             GenDraw.DrawRadiusRing(base.Position, HoseRange);
 
-            if (forcedTarget != LocalTargetInfo.Invalid) 
+            if (forcedTarget.IsValid) 
             {
-                Vector3 targetLocation = forcedTarget.CenterVector3;
-
-                targetLocation = forcedTarget.Thing.TrueCenter();
+                Vector3 targetLocation = forcedTarget.Thing != null ? forcedTarget.Thing.TrueCenter() : forcedTarget.CenterVector3;
 
                 Vector3 autoFeederCenter = this.TrueCenter();
                 targetLocation.y = AltitudeLayer.MetaOverlays.AltitudeFor();
@@ -340,61 +353,77 @@ namespace RimRound.FeedingTube
 
         private void FillPawnStomachTo(FullnessAndDietStats_ThingComp pawnFNDComp, float percentToFillTo) 
         {
+            if (pawnFNDComp == null || FoodNetTrader?.FoodNet == null)
+                return;
+
             float currentFullness = pawnFNDComp.CurrentFullness;
             float targetFullnessVolume = pawnFNDComp.SoftLimit * percentToFillTo;
 
-            if (pawnFNDComp.CurrentFullness >=  targetFullnessVolume)
-            {
+            if (currentFullness >= targetFullnessVolume)
                 return;
-            }
 
             float fullnessToAdd = targetFullnessVolume - currentFullness;
-            float netNutritionDensity = FoodNetTrader.FoodNet.FullnessToNutritionRatio;
+            FoodNet net = FoodNetTrader.FoodNet;
+            float netNutritionDensity = net.FullnessToNutritionRatio;
+            if (netNutritionDensity <= 0.0001f || net.Stored <= RimRound.FeedingTube.Utilities.FeedingTubeUtility.MinRQ)
+                return;
 
-            if (FoodNetTrader.FoodNet.Stored > fullnessToAdd)
+            float toTransfer = Mathf.Min(fullnessToAdd, net.Stored);
+            if (toTransfer <= RimRound.FeedingTube.Utilities.FeedingTubeUtility.MinRQ)
+                return;
+
+            float drained = toTransfer - net.Drain(toTransfer);
+            if (drained > 0f)
             {
-                pawnFNDComp.UpdateRatio(fullnessToAdd * (1 / netNutritionDensity), netNutritionDensity);
-                pawnFNDComp.CurrentFullness = targetFullnessVolume;
-
-                FoodNetTrader.FoodNet.Drain(fullnessToAdd);
+                pawnFNDComp.UpdateRatio(drained / netNutritionDensity, netNutritionDensity);
+                pawnFNDComp.CurrentFullness = currentFullness + drained;
             }
         }
 
         private void FillPawnStomachToHardLimit(FullnessAndDietStats_ThingComp pawnFNDComp)
         {
+            if (pawnFNDComp == null)
+                return;
+
             float hardlimit = pawnFNDComp.HardLimit;
             float softlimit = pawnFNDComp.SoftLimit;
+            if (softlimit <= 0.0001f)
+                return;
 
             FillPawnStomachTo(pawnFNDComp, (hardlimit / softlimit) - Values.MinRQ);
         }
 
         private void FillPawnNutritionTo(FullnessAndDietStats_ThingComp pawnFNDComp, float percentToFillTo) 
         {
-            Pawn pawn = pawnFNDComp.parent.AsPawn();
-            float nutritionCurrentPercentage = pawn.needs.food.CurLevelPercentage;
+            Pawn pawn = pawnFNDComp?.parent.AsPawn();
+            if (pawn?.needs?.food == null || pawn.needs.food.MaxLevel <= 0f || pawnFNDComp.SoftLimit <= 0.0001f || FoodNetTrader?.FoodNet == null)
+                return;
 
+            float nutritionCurrentPercentage = pawn.needs.food.CurLevelPercentage;
             if (percentToFillTo <= nutritionCurrentPercentage)
                 return;
 
-            float currentNutritionBeingDigested = pawnFNDComp.CurrentFullness / pawnFNDComp.CurrentFullnessToNutritionRatio;
+            float ftnRatio = pawnFNDComp.CurrentFullnessToNutritionRatio > 0.0001f
+                ? pawnFNDComp.CurrentFullnessToNutritionRatio
+                : FullnessAndDietStats_ThingComp.defaultFullnessToNutritionRatio;
+            float currentNutritionBeingDigested = pawnFNDComp.CurrentFullness / ftnRatio;
             float currentNutritionBeingDigestedAsPercentOfNutrition = currentNutritionBeingDigested / pawn.needs.food.MaxLevel;
 
-
             float percentageToAdd = percentToFillTo - (nutritionCurrentPercentage + currentNutritionBeingDigestedAsPercentOfNutrition);
+            if (percentageToAdd <= 0f)
+                return;
 
-            if (percentageToAdd < 0)
+            float currentFoodNetDensity = FoodNetTrader.FoodNet.FullnessToNutritionRatio;
+            if (currentFoodNetDensity <= 0.0001f)
                 return;
 
             float rawNutritionToAdd = percentageToAdd * pawn.needs.food.MaxLevel;
-            float currentFoodNetDensity = FoodNetTrader.FoodNet.FullnessToNutritionRatio;
-
             float fullnessToAdd = rawNutritionToAdd * currentFoodNetDensity;
             float currentFullness = pawnFNDComp.CurrentFullness;
 
             float fullnessPercent = (currentFullness + fullnessToAdd) / pawnFNDComp.SoftLimit;
-
-            if (fullnessPercent > 1)
-                fullnessPercent = 1;
+            if (fullnessPercent > 1f)
+                fullnessPercent = 1f;
 
             FillPawnStomachTo(pawnFNDComp, fullnessPercent);
         }
@@ -473,24 +502,24 @@ namespace RimRound.FeedingTube
             Command_Action command_Action = new Command_Action();
             command_Action.defaultLabel = "FeedingTube_TargetPawn".Translate();
             command_Action.defaultDesc = "FeedingTube_TargetPawnDesc".Translate();
-            command_Action.icon = ContentFinder<Texture2D>.Get("UI/Commands/Attack", true);
+            command_Action.icon = Defs.ThingDefOf.RR_FeedingTubeFluid?.uiIcon ?? BaseContent.BadTex;
             command_Action.action = delegate ()
             {
                 this.BeginTargeting();
                 SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
             };
 
-            //command_VerbTarget.Disable("CannotFire".Translate() + ": " + "Roofed".Translate().CapitalizeFirst());
-
             return command_Action;
         }
+
+        static readonly CachedTexture HaltFeedingIcon = new CachedTexture("UI/Commands/Halt");
 
         Command_Action GetStopActionGizmo() 
         {
             Command_Action command_Action = new Command_Action();
             command_Action.defaultLabel = "FeedingTube_StopFeedingLabel".Translate();
             command_Action.defaultDesc = "FeedingTube_StopFeedingDesc".Translate();
-            command_Action.icon = ContentFinder<Texture2D>.Get("UI/Commands/Halt", true);
+            command_Action.icon = HaltFeedingIcon.Texture;
             command_Action.action = delegate ()
             {
                 ResetForcedTarget();
@@ -503,7 +532,7 @@ namespace RimRound.FeedingTube
 
         private bool ValidateTarget(LocalTargetInfo target)
         {
-            if (target.Pawn is null)
+            if (target.Pawn is null || target.Pawn.Dead || target.Pawn.TryGetComp<FullnessAndDietStats_ThingComp>() is null)
             {
                 return false;
             }
@@ -520,9 +549,13 @@ namespace RimRound.FeedingTube
                             this.BeginTargeting();
                             return;
                         }
+                        var fnd = t.Pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+                        if (fnd == null)
+                            return;
+
                         this.CurrentPawn = t.Pawn;
-                        this.CachedFNDComp = t.Pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
-                        this.CurrentPawn.health.AddHediff(Defs.HediffDefOf.RimRound_UsingFeedingTube);
+                        this.CachedFNDComp = fnd;
+                        this.CurrentPawn.health?.AddHediff(Defs.HediffDefOf.RimRound_UsingFeedingTube);
                         forcedTarget = t;
                         
                         if (onSound == null)
@@ -531,9 +564,9 @@ namespace RimRound.FeedingTube
                         }
                         SoundDefOf.Tick_High.PlayOneShotOnCamera(null);
 
-                        this.CachedFNDComp.IsConnectedToFeedingMachine = true;
-                        this.CachedFNDComp.SloshDurationSeconds = 0;
-                        this.CachedFNDComp.SloshStartTick = 0;
+                        fnd.IsConnectedToFeedingMachine = true;
+                        fnd.SloshDurationSeconds = 0;
+                        fnd.SloshStartTick = 0;
 
                         return;
                     },

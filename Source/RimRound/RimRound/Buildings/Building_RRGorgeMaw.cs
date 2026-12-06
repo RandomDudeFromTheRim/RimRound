@@ -46,7 +46,7 @@ namespace RimRound.Buildings
 
         bool Digesting => rearmTick > Find.TickManager.TicksGame;
 
-        float Progress => HeldPawn == null ? 0f : Mathf.Clamp01((float)(Find.TickManager.TicksGame - swallowTick) / holdTicks);
+        float Progress => HeldPawn == null || holdTicks <= 0 ? 0f : Mathf.Clamp01((float)(Find.TickManager.TicksGame - swallowTick) / holdTicks);
 
         public ThingOwner GetDirectlyHeldThings() => innerContainer;
 
@@ -74,8 +74,17 @@ namespace RimRound.Buildings
 
             if (HeldPawn != null)
             {
+                if (HeldPawn.Dead)
+                {
+                    SpitOut();
+                    return;
+                }
+                innerContainer.DoTick();
                 if (this.IsHashIntervalTick(PumpIntervalTicks))
-                    Utilities.HediffUtility.QueueWeightGain(HeldPawn, kilosToPump * PumpIntervalTicks / holdTicks);
+                {
+                    Utilities.HediffUtility.QueueWeightGain(HeldPawn, holdTicks > 0 ? kilosToPump * PumpIntervalTicks / holdTicks : kilosToPump);
+                    HeldPawn.TryGetComp<FullnessAndDietStats_ThingComp>()?.ProcessWeightGainRequests(PumpIntervalTicks);
+                }
                 if (Find.TickManager.TicksGame - swallowTick >= holdTicks)
                     SpitOut();
                 return;
@@ -144,15 +153,19 @@ namespace RimRound.Buildings
             if (!innerContainer.TryDrop(p, dropAt, Map, ThingPlaceMode.Near, out _))
                 return;
 
-            // the weight went in pulse by pulse while held, so cutting a pawn free
-            // early spares them the rest
-            var fnd = p.TryGetComp<FullnessAndDietStats_ThingComp>();
-            if (fnd != null && !fnd.Disabled)
-                fnd.CurrentFullness = Mathf.Max(fnd.CurrentFullness, fnd.SoftLimit * 1.1f);
+            if (!p.Dead)
+            {
+                // the weight went in pulse by pulse while held, so cutting a pawn free
+                // early spares them the rest
+                var fnd = p.TryGetComp<FullnessAndDietStats_ThingComp>();
+                if (fnd != null && !fnd.Disabled)
+                    fnd.CurrentFullness = Mathf.Max(fnd.CurrentFullness, fnd.SoftLimit * 1.1f);
 
-            p.stances?.stunner?.StunFor(DazedTicks, this, addBattleLog: false, showMote: true);
-            p.needs?.mood?.thoughts?.memories?.TryGainMemory(ThoughtDef.Named("RR_WasForceFed"));
-            FilthMaker.TryMakeFilth(p.Position, Map, ThingDefOf.Filth_Vomit, 3);
+                p.stances?.stunner?.StunFor(DazedTicks, this, addBattleLog: false, showMote: true);
+                p.needs?.mood?.thoughts?.memories?.TryGainMemory(ThoughtDef.Named("RR_WasForceFed"));
+            }
+            if (p.Spawned && p.Map != null)
+                FilthMaker.TryMakeFilth(p.Position, p.Map, ThingDefOf.Filth_Vomit, 3);
             SoundDef.Named("RR_StomachBurp_Heavy").PlayOneShot(new TargetInfo(Position, Map));
 
             Messages.Message(

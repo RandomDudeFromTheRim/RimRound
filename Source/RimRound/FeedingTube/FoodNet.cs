@@ -90,63 +90,81 @@ namespace RimRound.FeedingTube
         /// <returns>A positive number representing the amount that wasn't successfully drained.</returns>
         public float Drain(float amountToDrain) 
         {
-            IEnumerable<FoodNetStorage_ThingComp> fullStores =
-                from x in this.foodNetStorages
-                where x.Stored > FeedingTubeUtility.MinRQ
-                select x;
+            if (amountToDrain <= FeedingTubeUtility.MinRQ)
+                return amountToDrain;
 
-            float averageDraw = amountToDrain / fullStores.Count();
+            List<FoodNetStorage_ThingComp> fullStores = new List<FoodNetStorage_ThingComp>();
 
-            while (amountToDrain > FeedingTubeUtility.MinRQ && fullStores.Count() > 0)
+            while (amountToDrain > FeedingTubeUtility.MinRQ)
             {
-                foreach (var store in fullStores) 
+                fullStores.Clear();
+                for (int i = 0; i < this.foodNetStorages.Count; i++)
                 {
-                    amountToDrain -= store.Subtract(averageDraw);
+                    if (this.foodNetStorages[i].Stored > FeedingTubeUtility.MinRQ)
+                        fullStores.Add(this.foodNetStorages[i]);
                 }
 
-                if (fullStores.Count() <= 0) 
-                {
+                if (fullStores.Count == 0)
                     break;
+
+                float averageDraw = amountToDrain / fullStores.Count;
+                float drainedThisPass = 0f;
+
+                for (int i = 0; i < fullStores.Count; i++)
+                {
+                    float drained = fullStores[i].Subtract(averageDraw);
+                    amountToDrain -= drained;
+                    drainedThisPass += drained;
                 }
 
-                averageDraw = amountToDrain / fullStores.Count();
+                if (drainedThisPass <= FeedingTubeUtility.MinRQ)
+                    break;
             }
 
-            return amountToDrain;
+            return amountToDrain > 0f ? amountToDrain : 0f;
         }
 
         //returns 
         /// <returns>A positive number representing the amount that was not filled into anything.</returns>
         public float Fill(float amountToFill, float ftnRatio)
         {
-            IEnumerable<FoodNetStorage_ThingComp> emptyStores =
-                from x in this.foodNetStorages
-                 where x.Stored < x.Capacity
-                select x;
-
-            IEnumerable<float> remainingEmptyness =
-                from y in emptyStores
-                select y.Remaining;
-
-            int emptyStoresCount = emptyStores.Count();
-
-            if (emptyStoresCount == 0)
+            if (amountToFill <= FeedingTubeUtility.MinRQ)
                 return amountToFill;
 
-            float averageFill = amountToFill / emptyStoresCount;
+            List<FoodNetStorage_ThingComp> emptyStores = new List<FoodNetStorage_ThingComp>();
 
-            while (remainingEmptyness.Sum() > FeedingTubeUtility.MinRQ && amountToFill > FeedingTubeUtility.MinRQ)
+            while (amountToFill > FeedingTubeUtility.MinRQ)
             {
-                foreach (var store in emptyStores) 
+                emptyStores.Clear();
+                float totalRemaining = 0f;
+                for (int i = 0; i < this.foodNetStorages.Count; i++)
                 {
-                    amountToFill -= store.Add(averageFill, ftnRatio);
+                    var store = this.foodNetStorages[i];
+                    if (store.Remaining > FeedingTubeUtility.MinRQ)
+                    {
+                        emptyStores.Add(store);
+                        totalRemaining += store.Remaining;
+                    }
                 }
 
+                if (emptyStores.Count == 0 || totalRemaining <= FeedingTubeUtility.MinRQ)
+                    break;
 
-                averageFill = amountToFill / emptyStores.Count();
+                float averageFill = amountToFill / emptyStores.Count;
+                float filledThisPass = 0f;
+
+                for (int i = 0; i < emptyStores.Count; i++)
+                {
+                    float added = emptyStores[i].Add(averageFill, ftnRatio);
+                    amountToFill -= added;
+                    filledThisPass += added;
+                }
+
+                if (filledThisPass <= FeedingTubeUtility.MinRQ)
+                    break;
             }
 
-            return amountToFill;
+            return amountToFill > 0f ? amountToFill : 0f;
         }
 
 

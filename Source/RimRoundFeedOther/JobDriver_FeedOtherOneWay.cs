@@ -65,7 +65,9 @@ namespace RimRound.FeedOther
             this.FailOnDespawnedOrNull(TargetIndex.B);
             this.FailOnMentalState(TargetIndex.B);
             this.AddFailCondition(() => !job.playerForced && !Recipient.Awake() &&
-                !FeedOtherUtility.IsAvailableSleepingOneWayRecipientFallback(Recipient));
+                !(recipientStarted
+                    ? FeedOtherUtility.IsSleepingOneWayRecipientFallbackEligible(Recipient)
+                    : FeedOtherUtility.IsAvailableSleepingOneWayRecipientFallback(Recipient)));
             this.AddFailCondition(() => job.playerForced
                 ? !FeedOtherUtility.IsManualFeederEligible(pawn) ||
                     !FeedOtherUtility.IsManualRecipientEligible(Recipient)
@@ -564,7 +566,7 @@ namespace RimRound.FeedOther
 
         public void NotifyParticipantReachedVeryFull(Pawn participant)
         {
-            if (participant == Recipient)
+            if (participant == Recipient && FeedOtherUtility.HasReachedFeedingTarget(Recipient))
             {
                 recipientReachedTarget = true;
             }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimRound.FeedingTube;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -12,6 +13,7 @@ namespace RimRound.FeedOther
     public class JobDriver_PrisonerMealDelivery : JobDriver
     {
         private bool usingNutrientPasteDispenser;
+        private bool usingFoodNetworkFaucet;
         private bool eatingFromInventory;
 
         private Pawn Deliveree => job.targetB.Pawn;
@@ -24,6 +26,10 @@ namespace RimRound.FeedOther
                 "usingNutrientPasteDispenser",
                 false);
             Scribe_Values.Look(
+                ref usingFoodNetworkFaucet,
+                "usingFoodNetworkFaucet",
+                false);
+            Scribe_Values.Look(
                 ref eatingFromInventory,
                 "eatingFromInventory",
                 false);
@@ -34,12 +40,25 @@ namespace RimRound.FeedOther
             base.Notify_Starting();
             usingNutrientPasteDispenser =
                 TargetThingA is Building_NutrientPasteDispenser;
+            usingFoodNetworkFaucet =
+                FeedOtherUtility.IsFoodNetworkFaucet(TargetThingA);
             eatingFromInventory = pawn.inventory != null &&
                 pawn.inventory.Contains(TargetThingA);
         }
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
+            if (usingFoodNetworkFaucet || FeedOtherUtility.IsFoodNetworkFaucet(TargetThingA))
+            {
+                return Deliveree != null && pawn.Reserve(
+                    Deliveree,
+                    job,
+                    1,
+                    -1,
+                    null,
+                    errorOnFailed);
+            }
+
             return pawn.Reserve(
                 Deliveree,
                 job,
@@ -68,6 +87,47 @@ namespace RimRound.FeedOther
                 yield return Toils_Ingest.TakeMealFromDispenser(
                     TargetIndex.A,
                     pawn);
+            }
+            else if (usingFoodNetworkFaucet)
+            {
+                yield return Toils_Goto.GotoThing(
+                        TargetIndex.A,
+                        PathEndMode.InteractionCell)
+                    .FailOnDespawnedNullOrForbidden(TargetIndex.A);
+
+                Toil takeNetworkMeal = ToilMaker.MakeToil("TakePrisonerDeliveryFromFoodNetwork");
+                takeNetworkMeal.initAction = delegate
+                {
+                    Pawn actor = takeNetworkMeal.actor;
+                    Building_FoodFaucet faucet = actor?.CurJob?.GetTarget(TargetIndex.A).Thing as Building_FoodFaucet;
+                    if (actor == null || faucet == null ||
+                        !FeedOtherMod.Settings.foodNetworkV2Enabled ||
+                        actor.carryTracker == null ||
+                        actor.carryTracker.CarriedThing != null)
+                    {
+                        actor?.jobs?.curDriver?.EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+
+                    actor.rotationTracker.FaceTarget(faucet);
+                    Thing serving = FoodNetworkV2ServingUtility.TryDispenseOneMeal(faucet);
+                    if (serving == null || !actor.carryTracker.TryStartCarry(serving))
+                    {
+                        if (serving != null && !serving.Destroyed)
+                        {
+                            FoodNetworkV2ServingUtility.TryReturnToNetwork(faucet, serving);
+                            serving.Destroy(DestroyMode.Vanish);
+                        }
+                        actor.jobs.curDriver.EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+
+                    actor.CurJob.SetTarget(TargetIndex.A, actor.carryTracker.CarriedThing);
+                    actor.CurJob.count = 1;
+                };
+                takeNetworkMeal.defaultCompleteMode = ToilCompleteMode.Delay;
+                takeNetworkMeal.defaultDuration = Building_NutrientPasteDispenser.CollectDuration;
+                yield return takeNetworkMeal;
             }
             else
             {

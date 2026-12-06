@@ -280,7 +280,7 @@ Every wound it takes before it latches spills some of its load. Tearing it off s
   </PawnKindDef>
 
   <!-- drawn in by a troika's allure (Comp_RRTroikaAllure) -->
-  <JobDef>
+  <JobDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>RR_DrawnToTroika</defName>
     <driverClass>RimRound.AI.JobDriver_RRDrawnToTroika</driverClass>
     <reportString>drawn toward TargetA.</reportString>

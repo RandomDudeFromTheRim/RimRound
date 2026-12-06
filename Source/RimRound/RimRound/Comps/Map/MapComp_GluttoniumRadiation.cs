@@ -78,7 +78,7 @@ namespace RimRound.Comps
                     continue;
                 }
 
-                if (curTick % src.tickInterval != 0)
+                if ((curTick + src.thing.thingIDNumber) % src.tickInterval != 0)
                     continue;
 
                 RadiateFrom(src);

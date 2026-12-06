@@ -32,12 +32,17 @@ namespace RimRound.UI
             comp.IsRecSpot = !comp.IsRecSpot;
             if (comp.IsRecSpot)
             {
-                IntVec3 parentPos = new IntVec3(comp.parent.Position.x, comp.parent.Position.y, comp.parent.Position.z);
-                parentPos.z -= 2;
+                Map map = comp.parent?.Map;
+                IntVec3 parentPos = new IntVec3(comp.parent.Position.x, comp.parent.Position.y, comp.parent.Position.z - 2);
+                if (map == null || !parentPos.InBounds(map))
+                {
+                    Reset();
+                    return;
+                }
 
                 ThingDef recSpotToSpawn = Defs.ThingDefOf.WLTP_Building;
 
-                comp.recSpot = GenSpawn.Spawn(recSpotToSpawn, parentPos, comp.parent.Map);
+                comp.recSpot = GenSpawn.Spawn(recSpotToSpawn, parentPos, map);
 
                 comp.recSpot.SetFaction(Faction.OfPlayer, null);
                 Utilities.HediffUtility.AddHediffSeverity(Defs.HediffDefOf.RimRound_BlobBed_II, comp.parent.AsPawn(), 1.0f, true);
@@ -54,7 +59,8 @@ namespace RimRound.UI
             Utilities.HediffUtility.RemoveHediffOfDefFrom(Defs.HediffDefOf.RimRound_BlobBed_II, comp.parent.AsPawn());
             if (GeneralUtility.IsNotNull(comp.recSpot))
             {
-                comp.recSpot.DeSpawn();
+                if (comp.recSpot.Spawned)
+                    comp.recSpot.DeSpawn();
                 comp.recSpot = null;
             }
 

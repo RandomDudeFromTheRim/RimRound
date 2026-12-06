@@ -14,7 +14,7 @@ namespace RimRound.Patch
     {
         static void Postfix(ref IEnumerable<Gizmo> __result, Pawn __instance) 
         {
-            if (__instance.IsPrisonerOfColony) 
+            if (__instance != null && __instance.IsPrisonerOfColony && __result != null) 
             {
                 List<Gizmo> gizmos = __result.ToList();
 
@@ -22,26 +22,49 @@ namespace RimRound.Patch
                 var compHideCovers = __instance.TryGetComp<RimRound.Comps.HideCovers_ThingComp>();
                 var compDietSlider = __instance.TryGetComp<RimRound.Comps.FullnessAndDietStats_ThingComp>();
 
-                gizmos.AddRange(AddGizmosIfNotVisible(compSleepingPosition));
-                gizmos.AddRange(AddGizmosIfNotVisible(compHideCovers));
-                gizmos.AddRange(AddGizmosIfNotVisible(compDietSlider));
+                AddMissingVisibleGizmos(compSleepingPosition, gizmos);
+                AddMissingVisibleGizmos(compHideCovers, gizmos);
+                AddMissingVisibleGizmos(compDietSlider, gizmos);
 
-                __result = gizmos.AsEnumerable<Gizmo>();
+                __result = gizmos;
             }
-
-            return;
         }
 
-        static List<Gizmo> AddGizmosIfNotVisible(ThingComp comp) 
+        static void AddMissingVisibleGizmos(ThingComp comp, List<Gizmo> target) 
         {
-            List<Gizmo> gizmos = new List<Gizmo>();
+            if (comp == null)
+                return;
 
-            if (comp != null)
-                foreach (var gizmo in comp.CompGetGizmosExtra())
-                    if (!gizmo.Visible)
-                        gizmos.Add(gizmo);
+            foreach (var gizmo in comp.CompGetGizmosExtra())
+            {
+                if (gizmo == null || !gizmo.Visible)
+                    continue;
 
-            return gizmos;
+                bool alreadyPresent = false;
+                for (int i = 0; i < target.Count; i++)
+                {
+                    Gizmo existing = target[i];
+                    if (existing == null || existing.GetType() != gizmo.GetType())
+                        continue;
+
+                    if (gizmo is Command cmd && existing is Command eCmd)
+                    {
+                        if (eCmd.defaultLabel == cmd.defaultLabel)
+                        {
+                            alreadyPresent = true;
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        alreadyPresent = true;
+                        break;
+                    }
+                }
+
+                if (!alreadyPresent)
+                    target.Add(gizmo);
+            }
         }
     }
 }

@@ -29,6 +29,10 @@ namespace RimRound.Comps
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
+            Pawn pawn = parent.AsPawn();
+            if (pawn == null || (!pawn.IsColonist && !pawn.IsSlaveOfColony && !pawn.IsPrisonerOfColony && !Prefs.DevMode))
+                yield break;
+
             if (GlobalSettings.showExemptionGizmo)
                 yield return dynamicBodyExcemptionGizmo;
 

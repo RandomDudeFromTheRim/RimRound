@@ -21,21 +21,27 @@ namespace RimRound.FeedingTube
 
         public Thing TryDispenseFood() 
         {
+            if (foodNetTrader == null)
+                return null;
+
             if (foodNetTrader.CanBeOn)
             {
                 foodNetTrader.IsOn = true;
 
-                if (foodNetTrader.FoodNet.Stored * foodNetTrader.FoodNet.FullnessToNutritionRatio < nutritionPerDispense)
+                FoodNet net = foodNetTrader.FoodNet;
+                if (net == null || net.Stored * net.NutritionToFullnessRatio < nutritionPerDispense)
                     return null;
+
+                float netRatio = net.FullnessToNutritionRatio > 0.0001f ? net.FullnessToNutritionRatio : 1f;
 
                 this.def.building.soundDispense.PlayOneShot(new TargetInfo(base.Position, base.Map, false));
                 Thing thing = ThingMaker.MakeThing(DispensableDef, null);
                 var comp = thing.TryGetComp<RimRound.Comps.ThingComp_FoodItems_NutritionDensity>();
                 
                 if (comp != null)
-                    comp.Props.fullnessToNutritionRatio = foodNetTrader.FoodNet.FullnessToNutritionRatio;
+                    comp.FullnessToNutritionRatio = netRatio;
 
-                foodNetTrader.FoodNet.Drain(nutritionPerDispense * foodNetTrader.FoodNet.FullnessToNutritionRatio);
+                net.Drain(nutritionPerDispense * netRatio);
                 return thing;
             }
             else 

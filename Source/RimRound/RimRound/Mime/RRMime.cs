@@ -45,6 +45,7 @@ namespace RimRound.Mime
         const int CheckTicks = 250;
 
         public MimeState state = MimeState.Concealed;
+        public bool feralConversionCompleted = false;
         int ticks;
         int hungerTicks;
         int ticksToGetHungry = -1;
@@ -63,6 +64,7 @@ namespace RimRound.Mime
         {
             base.CompExposeData();
             Scribe_Values.Look(ref state, "state", MimeState.Concealed);
+            Scribe_Values.Look(ref feralConversionCompleted, "feralConversionCompleted", false);
             Scribe_Values.Look(ref hungerTicks, "hungerTicks");
             Scribe_Values.Look(ref ticksToGetHungry, "ticksToGetHungry", -1);
             Scribe_Values.Look(ref malnutritionLeft, "malnutritionLeft", -1);
@@ -108,8 +110,8 @@ namespace RimRound.Mime
 
                 case MimeState.Feral:
                     // carried off the map when it turned: finish turning once it's back on one
-                    if (p.Spawned && p.Faction == Faction.OfPlayer)
-                        RRMimeUtility.GoFeral(p, this, starved: false);
+                    if (p.Spawned && !feralConversionCompleted && p.Faction == Faction.OfPlayer)
+                        RRMimeUtility.GoFeral(p, this, starved: false, quiet: p.health.hediffSet.HasHediff(DefDatabase<HediffDef>.GetNamedSilentFail("RR_MimeFeral")));
                     break;
             }
         }
@@ -232,16 +234,25 @@ namespace RimRound.Mime
                 return;   // finishes turning once it's back on a map (HediffComp_RRMime)
 
             Map map = p.Map;
-            Faction hostile = Find.FactionManager.FirstFactionOfDef(FactionDefOf.AncientsHostile);
+            Faction hostile = Find.FactionManager.FirstFactionOfDef(FactionDefOf.AncientsHostile)
+                ?? Find.FactionManager.RandomEnemyFaction(allowHidden: true, allowDefeated: true, allowNonHumanlike: false);
+            p.jobs?.StopAll();
+            if (p.guest != null && (p.IsPrisoner || p.IsSlave))
+                p.guest.SetGuestStatus(null);
+
             if (hostile != null && p.Faction != hostile)
             {
-                p.jobs?.StopAll();
-                if (p.IsPrisoner)
-                    p.guest.SetGuestStatus(null);
                 p.SetFaction(hostile);
                 p.GetLord()?.Notify_PawnLost(p, PawnLostCondition.ChangedFaction);
                 LordMaker.MakeNewLord(hostile, new LordJob_AssaultColony(hostile, canKidnap: false, canTimeoutOrFlee: false, sappers: false, useAvoidGridSmart: false, canSteal: false), map, new[] { p });
             }
+            else if (p.Faction == Faction.OfPlayer)
+            {
+                p.SetFaction(null);
+                p.GetLord()?.Notify_PawnLost(p, PawnLostCondition.ChangedFaction);
+                p.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.Berserk, forceWake: true);
+            }
+            comp.feralConversionCompleted = true;
             for (int i = 0; i < 12; i++)
                 if (CellFinder.TryFindRandomReachableNearbyCell(p.Position, map, 2f, TraverseParms.For(TraverseMode.NoPassClosedDoors), null, null, out IntVec3 c))
                     FilthMaker.TryMakeFilth(c, map, ThingDefOf.Filth_Blood);

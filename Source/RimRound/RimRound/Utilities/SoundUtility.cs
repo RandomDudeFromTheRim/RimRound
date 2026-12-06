@@ -120,7 +120,7 @@ namespace RimRound.Utilities
                 }
             }
 
-            else if (BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_020_Corpulent)) 
+            else if (BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_010_Chubby)) 
             {
                 if (WeightOpinionUtility.IsPawnBelowWeightOpinion(pawn, WeightOpinion.NeutralPlus))
                 {
@@ -147,7 +147,7 @@ namespace RimRound.Utilities
             if (fndComp == null || 
                 fndComp.parent.AsPawn() == null || 
                 !PawnShouldPlaySound(fndComp.parent.AsPawn()) || 
-                fndComp.fullnessbar.CurrentFullnessAsPercentOfSoftLimit < 1.0f)
+                (fndComp.fullnessbar?.CurrentFullnessAsPercentOfSoftLimit ?? 0f) < 1.0f)
             {
                 return null;
             }
@@ -376,11 +376,13 @@ namespace RimRound.Utilities
         private static Dictionary<String, Dictionary<String, float>> pawnSoundDefNextMinStartTick = new Dictionary<string, Dictionary<string, float>>();
 
         private static FieldInfo resolvedGrainsFI;
+
+        internal static void ClearSoundCooldowns() => pawnSoundDefNextMinStartTick.Clear();
         
         public static void PlayOneShotForPawnIfNotWaiting(Pawn pawn, SoundDef sound, float secondsDelayBetweenPlays) 
         {
             // This often is the case if the sound is not supposed to play due to restrictions
-            if (sound == null || !pawn.Spawned) 
+            if (pawn == null || sound == null || !pawn.Spawned) 
             {
                 return; 
             }
@@ -390,8 +392,6 @@ namespace RimRound.Utilities
             { 
                 resolvedGrainsFI = typeof(SubSoundDef).GetField("resolvedGrains", BindingFlags.Instance | BindingFlags.NonPublic);
             }
-            
-            if (pawn == null) { Log.Error($"Pawn was null in {nameof(PlayOneShotForPawnIfNotWaiting)}!"); return; }
 
             string pawnID = pawn.ThingID;
 
@@ -420,8 +420,13 @@ namespace RimRound.Utilities
 
         public static float GetAverageGrainDuration(SoundDef sound) 
         {
+            if (sound?.subSounds == null || sound.subSounds.Count == 0 || resolvedGrainsFI == null)
+                return 0f;
+
             var instance = sound.subSounds[0]; // Only chooses first subsound for this check. If using more than one subsound, make sure they are of similar lengths or the longest is first
-            var resolvedGrains = (List<ResolvedGrain>)resolvedGrainsFI.GetValue(instance);
+            var resolvedGrains = resolvedGrainsFI.GetValue(instance) as List<ResolvedGrain>;
+            if (resolvedGrains == null || resolvedGrains.Count == 0)
+                return 0f;
 
             if (resolvedGrains.Count > 1)
             {

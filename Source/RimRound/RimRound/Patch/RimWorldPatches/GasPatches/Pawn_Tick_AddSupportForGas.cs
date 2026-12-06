@@ -24,9 +24,14 @@ namespace RimRound.Patch
             if (!__instance.Spawned || !__instance.IsHashIntervalTick(150) || __instance.Suspended || !__instance.RaceProps.Humanlike)
                 return;
 
+            Map map = __instance.Map;
+            MapComp_RRGasGrid gasGrid = map?.GetComponent<MapComp_RRGasGrid>();
+            if (gasGrid == null || !gasGrid.CalculateGasEffects)
+                return;
+
             foreach (var gasHediffCombo in Utilities.GasUtility.gasToHediff)
             {
-                byte gasDensity = __instance.Position.GasDentity(__instance.Map, gasHediffCombo.Key);
+                byte gasDensity = gasGrid.DensityAt(__instance.Position, gasHediffCombo.Key);
 
                 if (gasDensity <= 0)
                     continue;

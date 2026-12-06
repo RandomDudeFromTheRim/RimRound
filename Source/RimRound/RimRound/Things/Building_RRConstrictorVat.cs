@@ -382,8 +382,12 @@ namespace RimRound.Things
 
         static readonly CachedTexture InsertIcon = new CachedTexture("UI/Gizmos/InsertPawn");
         static readonly CachedTexture EjectIcon = new CachedTexture("UI/Commands/PodEject");
-        static readonly CachedTexture MutateIcon = new CachedTexture("UI/Icons/Genes/Gene_Tough");
         static readonly CachedTexture CancelIcon = new CachedTexture("UI/Designators/Cancel");
+        static Texture2D cachedMutateIcon;
+        static Texture2D MutateIconTexture => cachedMutateIcon ?? (cachedMutateIcon =
+            ContentFinder<Texture2D>.Get("UI/Icons/Genes/Gene_Tough", reportFailure: false)
+            ?? ContentFinder<Texture2D>.Get("UI/Commands/Install", reportFailure: false)
+            ?? BaseContent.BadTex);
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
@@ -442,7 +446,7 @@ namespace RimRound.Things
                     {
                         defaultLabel = "Grow mutation...",
                         defaultDesc = $"Shape the bound constrictor: grow a mutation on it. Each costs feed from the vat, a few ingredients for haulers to bring, and a few days of growing while powered. It can carry up to {BoundConstrictorData.MaxMutations}.",
-                        icon = MutateIcon.Texture,
+                        icon = MutateIconTexture,
                         action = delegate
                         {
                             var opts = new List<FloatMenuOption>();

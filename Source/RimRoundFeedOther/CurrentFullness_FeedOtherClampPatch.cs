@@ -15,7 +15,7 @@ namespace RimRound.FeedOther
         {
             __state = __instance?.CurrentFullness ?? 0f;
             Pawn pawn = __instance?.parent as Pawn;
-            if (pawn != null && FeedOtherUtility.IsActiveFeedOtherEater(pawn))
+            if (pawn != null && __0 > __state && FeedOtherUtility.IsActiveFeedOtherEater(pawn))
             {
                 // Apply the cap before RimRound observes the new value. The final
                 // whole small-food item is still consumed, but any excess fullness

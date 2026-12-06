@@ -22,24 +22,24 @@ namespace RimRound.Patch
 	{
 		public static void Postfix(Thing __instance, Pawn __0, ref float __result, FullnessAndDietStats_ThingComp comp) //,
 		{
-			if (__0.Spawned || __0.IsCaravanMember())
+			if (__0 != null && (__0.Spawned || __0.IsCaravanMember()))
 				AddFullness(__instance, __0, ref __result, comp);
         }
 
 
 		private static void AddFullness(Thing __instance, Pawn __0, ref float __result, FullnessAndDietStats_ThingComp comp)
 		{
-			if (__0.RaceProps.Humanlike && __result > 0)
+			if (__0.RaceProps?.Humanlike == true && __result > 0)
 			{
 				if (comp == null)
 					return;
 
 				if (comp.DietMode != DietMode.Disabled)
 				{
-					ThingComp_FoodItems_NutritionDensity nDThingComp = __instance.TryGetComp<ThingComp_FoodItems_NutritionDensity>();
-					float fullnessNutritionRatio = nDThingComp is null ? FullnessAndDietStats_ThingComp.defaultFullnessToNutritionRatio : nDThingComp.Props.fullnessToNutritionRatio;
+					ThingComp_FoodItems_NutritionDensity nDThingComp = __instance?.TryGetComp<ThingComp_FoodItems_NutritionDensity>();
+					float fullnessNutritionRatio = nDThingComp is null ? FullnessAndDietStats_ThingComp.defaultFullnessToNutritionRatio : nDThingComp.FullnessToNutritionRatio;
 
-					comp.UpdateRatio(__result, fullnessNutritionRatio);
+					comp.UpdateRatio(__result * comp.FullnessGainedMultiplier, fullnessNutritionRatio);
 
 					comp.CurrentFullness += (__result * fullnessNutritionRatio) * comp.FullnessGainedMultiplier;
 

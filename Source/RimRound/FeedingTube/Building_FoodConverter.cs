@@ -81,6 +81,8 @@ namespace RimRound.FeedingTube
             pasteNet.DistributeAmongStorage(nutrition / pasteNutrition, out _);
         }
 
+        static readonly CachedTexture ChangeDirectionIcon = new CachedTexture("UI/DebugIcons/CHANGE_DIRECTION");
+
         public override IEnumerable<Gizmo> GetGizmos()
         {
             foreach (Gizmo g in base.GetGizmos())
@@ -90,7 +92,7 @@ namespace RimRound.FeedingTube
             {
                 defaultLabel = exportingToLegacy ? "Export: Paste → Liquid food" : "Export: Liquid food → Paste",
                 defaultDesc = "Toggle which direction liquid food is transferred between the paste and food-tube networks.",
-                icon = ContentFinder<Texture2D>.Get("UI/Commands/Attack", true),
+                icon = ChangeDirectionIcon.Texture ?? ContentFinder<Texture2D>.Get("UI/Commands/Swap", false) ?? BaseContent.BadTex,
                 action = delegate
                 {
                     exportingToLegacy = !exportingToLegacy;

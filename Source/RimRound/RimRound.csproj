@@ -485,6 +485,7 @@
     <Compile Include="RimRound\Hediffs\Hediff_MeldAerosol.cs" />
     <Compile Include="RimRound\Hediffs\Hediff_MeldGrowth.cs" />
     <Compile Include="RimRound\Hediffs\Hediff_MeldOvergrowth.cs" />
+    <Compile Include="RimRound\Patch\RimWorldPatches\MeldOvergrowth_DamagePatch.cs" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

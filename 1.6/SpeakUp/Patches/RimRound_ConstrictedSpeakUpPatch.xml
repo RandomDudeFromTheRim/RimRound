@@ -18,7 +18,7 @@
       <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Like)->[constricted_into_it]</li>
       <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Love)->[constricted_into_it]</li>
       <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Fanatical)->[constricted_lost]</li>
-      <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Extreme)->[constricted_lost]</li>
+      <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Animalistic)->[constricted_lost]</li>
       <!-- no weight opinion trait at all -->
       <li>r_logentry(priority=99,INITIATOR_thoughtDefName==RR_BeingConstricted)->[constricted_scared]</li>
 
@@ -55,7 +55,7 @@
         <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Like)->Mmphh...~</li>
         <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Love)->Mmmh~ *gulps greedily*</li>
         <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Fanatical)->MMMPHH~! Mmph~ mmph~!</li>
-        <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Extreme)->*moans around the proboscis, begging for more*</li>
+        <li>r_logentry(priority=100,INITIATOR_thoughtDefName==RR_BeingConstricted,INITIATOR_trait==Weight Opinion: Animalistic)->*moans around the proboscis, begging for more*</li>
         <li>r_logentry(priority=99,INITIATOR_thoughtDefName==RR_BeingConstricted)->*muffled whimpering*</li>
       </rulesStrings>
     </value>

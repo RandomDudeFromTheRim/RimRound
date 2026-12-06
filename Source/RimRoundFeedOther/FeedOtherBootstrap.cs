@@ -50,6 +50,44 @@ namespace RimRound.FeedOther
                 JobDefOf.FeedPatient.driverClass =
                     typeof(JobDriver_FoodFeedPatientEatingSpeed);
             }
+
+            RegisterUnifiedSettingsPages();
+        }
+
+        private static void RegisterUnifiedSettingsPages()
+        {
+            Func<string> group = () => "RR_FeedOtherSettingsGroup".Translate();
+
+            void Add(FeedOtherSettingsPage page, string id, string labelKey, int order, string keywords)
+            {
+                FeedOtherSettingsPage captured = page;
+                RimRound.UI.MainTabWindow_RRGlobalSettings.RegisterExternalPage(
+                    new RimRound.UI.MainTabWindow_RRGlobalSettings.ExternalSettingsPage
+                    {
+                        id = id,
+                        group = group,
+                        label = () => labelKey.Translate(),
+                        order = order,
+                        keywords = keywords,
+                        draw = (UnityEngine.Rect rect, ref UnityEngine.Vector2 scroll) =>
+                        {
+                            FeedOtherSettingsUI.DrawExternalPage(rect, captured, ref scroll);
+                        },
+                        reset = () =>
+                        {
+                            FeedOtherMod.Settings.ResetPage(captured);
+                            FeedOtherMod.SaveSettings();
+                        }
+                    });
+            }
+
+            Add(FeedOtherSettingsPage.Feeding, "feedother_feeding", "RR_FeedOtherSettingsTabFeeding", 10, "feed partner bedside fullness target cutoff session");
+            Add(FeedOtherSettingsPage.Cooldowns, "feedother_cooldowns", "RR_FeedOtherSettingsTabCooldowns", 20, "cooldown pair bypass manual");
+            Add(FeedOtherSettingsPage.Social, "feedother_social", "RR_FeedOtherSettingsTabSocial", 30, "social dialogue chat recreation mood memory");
+            Add(FeedOtherSettingsPage.PawnBehaviour, "feedother_behaviour", "RR_FeedOtherSettingsTabPawnBehaviour", 40, "idle eating milk lactation persuasion opinion shift");
+            Add(FeedOtherSettingsPage.Prisoners, "feedother_prisoners", "RR_FeedOtherSettingsTabPrisoners", 50, "prisoner fatten bed lock warden");
+            Add(FeedOtherSettingsPage.WorldGeneration, "feedother_world", "RR_FeedOtherSettingsTabWorld", 60, "traits opinions eating elasticity gluttonium veins orbital relief");
+            Add(FeedOtherSettingsPage.FoodNetwork, "feedother_foodnet", "RR_FeedOtherSettingsTabFoodNetwork", 70, "food network pipe tank processor dispenser distiller feeder overlay");
         }
 
         /// <summary>

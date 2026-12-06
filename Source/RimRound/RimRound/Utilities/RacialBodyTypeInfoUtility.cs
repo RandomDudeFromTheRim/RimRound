@@ -1,6 +1,7 @@
 using RimRound.Comps;
 using RimWorld;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -31,9 +32,11 @@ namespace RimRound.Utilities
             {
                 string[] lineData = line.Split(',');
                 
-                var dictionaryPresetForRace = new Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>(typeof(RacialBodyTypeInfoUtility).GetField(lineData[1], System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetValue(null) as Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>);
+                var sourceDict = typeof(RacialBodyTypeInfoUtility).GetField(lineData[1], System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetValue(null) as Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>;
+                var dictionaryPresetForRace = new Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>(sourceDict);
 
                 RacialBodyTypeInfoUtility.raceToProperDictDictionary.Add(lineData[0], dictionaryPresetForRace);
+                RacialBodyTypeInfoUtility.defaultRaceToProperDictDictionary.Add(lineData[0], new Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>(sourceDict));
             }
 
 
@@ -58,18 +61,12 @@ namespace RimRound.Utilities
 
         public static Dictionary<BodyTypeDef, BodyTypeInfo> GetRacialDictionary(Pawn pawn)
         {
-            PawnBodyType_ThingComp pbtComp;
+            if (pawn?.ThingID == null)
+                return null;
 
-            if (thingIdToPawnCompCache.ContainsKey(pawn.ThingID))
-            {
-
-                pbtComp = thingIdToPawnCompCache[pawn.ThingID];
-            }
-            else
-            {
-                pbtComp = pawn.TryGetComp<PawnBodyType_ThingComp>();
-                thingIdToPawnCompCache.Add(pawn.ThingID, pbtComp);
-            }
+            PawnBodyType_ThingComp pbtComp = thingIdToPawnCompCache.GetOrAdd(
+                pawn.ThingID,
+                _ => pawn.TryGetComp<PawnBodyType_ThingComp>());
 
             if (pbtComp is null)
                 return null;
@@ -79,13 +76,12 @@ namespace RimRound.Utilities
                 return pbtComp.CustomBodyTypeDict[pbtComp.BodyArchetype];
             }
 
-            else if (pawn.def is AlienRace.ThingDef_AlienRace race && 
-                    raceToProperDictDictionary.ContainsKey(race.defName) && 
-                    raceToProperDictDictionary[race.defName].ContainsKey(pawn.gender) && 
-                    pbtComp != null && 
-                    raceToProperDictDictionary[race.defName][pawn.gender].ContainsKey(pbtComp.BodyArchetype))
+            if (pawn.def is AlienRace.ThingDef_AlienRace race &&
+                raceToProperDictDictionary.TryGetValue(race.defName, out var byGender) &&
+                byGender.TryGetValue(pawn.gender, out var byArchetype) &&
+                byArchetype.TryGetValue(pbtComp.BodyArchetype, out var bodySet))
             {
-                return raceToProperDictDictionary[race.defName][pawn.gender][pbtComp.BodyArchetype];
+                return bodySet;
             }
             return null;
         }
@@ -95,7 +91,7 @@ namespace RimRound.Utilities
             thingIdToPawnCompCache.Clear();
         }
 
-        static Dictionary<string, PawnBodyType_ThingComp> thingIdToPawnCompCache = new Dictionary<string, PawnBodyType_ThingComp>();
+        static readonly ConcurrentDictionary<string, PawnBodyType_ThingComp> thingIdToPawnCompCache = new ConcurrentDictionary<string, PawnBodyType_ThingComp>();
 
         public static BodyTypeInfo? GetRacialBodyTypeInfo(Pawn pawn)
         {
@@ -103,14 +99,90 @@ namespace RimRound.Utilities
             {
                 if (pawn.Dead && (BodyTypeUtility.GetCorpseContainingPawn(pawn)?.IsDessicated() ?? false))
                 {
-                    return dictionary[RimWorld.BodyTypeDefOf.Thin];
+                    if (dictionary.TryGetValue(RimWorld.BodyTypeDefOf.Thin, out BodyTypeInfo thinInfo))
+                        return thinInfo;
+                    return dictionary.Count > 0 ? dictionary.Values.First() : (BodyTypeInfo?)null;
                 }
-                if (dictionary.ContainsKey(pawn.story.bodyType))
+                if (pawn.story?.bodyType != null && dictionary.TryGetValue(pawn.story.bodyType, out BodyTypeInfo info))
                 {
-                    return dictionary[pawn.story.bodyType];
+                    return info;
                 }
             }
             return null;
+        }
+
+        public static readonly Dictionary<string, Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>> defaultRaceToProperDictDictionary
+            = new Dictionary<string, Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>>();
+
+        public static readonly Dictionary<string, string> customRaceBodySetOverrides = new Dictionary<string, string>();
+
+        public static string MakeOverrideKey(string raceDefName, Gender gender) => raceDefName + "|" + gender;
+
+        public static string GetBodySetName(string raceDefName, Gender gender)
+        {
+            if (raceDefName != null &&
+                raceToProperDictDictionary.TryGetValue(raceDefName, out var byGender) &&
+                byGender.TryGetValue(gender, out var current))
+            {
+                foreach (var kv in genderedSets)
+                {
+                    if (ReferenceEquals(kv.Value, current))
+                        return kv.Key;
+                }
+            }
+            return "Custom";
+        }
+
+        public static void SetBodySetOverride(string raceDefName, Gender gender, string setName)
+        {
+            if (string.IsNullOrEmpty(raceDefName) || string.IsNullOrEmpty(setName))
+                return;
+            if (!raceToProperDictDictionary.TryGetValue(raceDefName, out var byGender))
+                return;
+            if (!genderedSets.TryGetValue(setName, out var bodySet))
+                return;
+
+            byGender[gender] = bodySet;
+            customRaceBodySetOverrides[MakeOverrideKey(raceDefName, gender)] = setName;
+        }
+
+        public static void ResetRaceBodySet(string raceDefName)
+        {
+            if (string.IsNullOrEmpty(raceDefName) || !defaultRaceToProperDictDictionary.TryGetValue(raceDefName, out var defaults))
+                return;
+            raceToProperDictDictionary[raceDefName] = new Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>(defaults);
+            foreach (Gender g in Enum.GetValues(typeof(Gender)))
+                customRaceBodySetOverrides.Remove(MakeOverrideKey(raceDefName, g));
+        }
+
+        public static void ResetAllRaceBodySets()
+        {
+            customRaceBodySetOverrides.Clear();
+            foreach (var kv in defaultRaceToProperDictDictionary)
+            {
+                raceToProperDictDictionary[kv.Key] = new Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>(kv.Value);
+            }
+        }
+
+        public static void ApplyOverridesFromDictionary()
+        {
+            foreach (var kv in defaultRaceToProperDictDictionary)
+            {
+                raceToProperDictDictionary[kv.Key] = new Dictionary<Gender, Dictionary<BodyArchetype, Dictionary<BodyTypeDef, BodyTypeInfo>>>(kv.Value);
+            }
+            foreach (var kv in customRaceBodySetOverrides)
+            {
+                int sep = kv.Key.LastIndexOf('|');
+                if (sep <= 0) continue;
+                string race = kv.Key.Substring(0, sep);
+                string genderStr = kv.Key.Substring(sep + 1);
+                if (!Enum.TryParse(genderStr, out Gender gender)) continue;
+                if (raceToProperDictDictionary.TryGetValue(race, out var byGender) &&
+                    genderedSets.TryGetValue(kv.Value, out var bodySet))
+                {
+                    byGender[gender] = bodySet;
+                }
+            }
         }
 
 

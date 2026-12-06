@@ -14,7 +14,7 @@ namespace RimRound.FeedOther
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            if (TargetThingA is Building_FoodFaucet)
+            if (FeedOtherUtility.IsFoodNetworkFaucet(TargetThingA))
             {
                 return pawn.Reserve(
                     Deliveree,
@@ -50,7 +50,7 @@ namespace RimRound.FeedOther
                     TargetIndex.A,
                     pawn);
             }
-            else if (TargetThingA is Building_FoodFaucet)
+            else if (FeedOtherUtility.IsFoodNetworkFaucet(TargetThingA))
             {
                 yield return Toils_Goto.GotoThing(
                         TargetIndex.A,

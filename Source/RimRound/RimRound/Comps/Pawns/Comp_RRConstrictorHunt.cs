@@ -113,7 +113,7 @@ namespace RimRound.Comps
             Pawn beast = Beast;
             if (!beast.Spawned || !beast.IsHashIntervalTick(CheckIntervalTicks))
                 return;
-            if (beast.Dead || beast.Downed || beast.InMentalState || beast.stances.stunner.Stunned || Spent)
+            if (beast.Dead || beast.Downed || beast.InMentalState || beast.stances.stunner.Stunned || beast.IsOnHoldingPlatform || Spent)
                 return;
             if (beast.CurJobDef == Defs.JobDefOf.RR_ConstrictorLatchOn)
                 return;

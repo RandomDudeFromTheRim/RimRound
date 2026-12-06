@@ -45,7 +45,7 @@ namespace RimRound.Patch
                     __2 = true;
                     return;
                 }
-                __2 = comp.HideCovers;
+                __2 = bed.def.building.bed_showSleeperBody || comp.HideCovers;
             }
         }
     }

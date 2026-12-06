@@ -4,6 +4,7 @@ using RimRound.FeedingTube;
 using RimWorld;
 using RimWorld.Planet;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -494,6 +495,16 @@ namespace RimRound.FeedOther
             return IsFattenPrisoner(prisoner);
         }
 
+        private static int fattenFeedCacheTick = -1;
+        private static readonly Dictionary<Map, Dictionary<Pawn, (Pawn feeder, Job job, Thing food)>> FattenFeedCacheByMap =
+            new Dictionary<Map, Dictionary<Pawn, (Pawn feeder, Job job, Thing food)>>();
+
+        internal static void ClearCaches()
+        {
+            fattenFeedCacheTick = -1;
+            FattenFeedCacheByMap.Clear();
+        }
+
         private static bool TryGetActiveFattenFeed(
             Pawn prisoner,
             out Pawn feeder,
@@ -509,19 +520,50 @@ namespace RimRound.FeedOther
                 return false;
             }
 
-            foreach (Pawn candidate in prisoner.Map.mapPawns.AllPawnsSpawned)
+            Map map = prisoner.Map;
+            int now = Find.TickManager?.TicksGame ?? 0;
+            if (fattenFeedCacheTick != now)
             {
-                Job candidateJob = candidate?.CurJob;
-                if (candidateJob != null &&
-                    candidateJob.def == FeedOtherDefOf.RR_FattenPrisonerDirectFeed &&
-                    candidateJob.targetB.Pawn == prisoner)
+                fattenFeedCacheTick = now;
+                FattenFeedCacheByMap.Clear();
+            }
+
+            Dictionary<Pawn, (Pawn feeder, Job job, Thing food)> mapCache;
+            if (!FattenFeedCacheByMap.TryGetValue(map, out mapCache))
+            {
+                mapCache = new Dictionary<Pawn, (Pawn, Job, Thing)>();
+                FattenFeedCacheByMap[map] = mapCache;
+                var pawns = map.mapPawns.AllHumanlikeSpawned;
+                for (int i = 0; i < pawns.Count; i++)
                 {
-                    feeder = candidate;
-                    feedJob = candidateJob;
-                    food = candidateJob.targetA.Thing ??
-                        candidate.carryTracker?.CarriedThing;
-                    return true;
+                    Pawn candidate = pawns[i];
+                    Job candidateJob = candidate?.CurJob;
+                    if (candidateJob == null ||
+                        candidateJob.def != FeedOtherDefOf.RR_FattenPrisonerDirectFeed)
+                        continue;
+
+                    Pawn target = candidateJob.targetB.Pawn;
+                    if (target != null && !mapCache.ContainsKey(target))
+                    {
+                        Thing targetFood = candidateJob.targetA.Thing ??
+                            candidate.carryTracker?.CarriedThing;
+                        mapCache[target] = (candidate, candidateJob, targetFood);
+                    }
                 }
+            }
+
+            (Pawn feeder, Job job, Thing food) entry;
+            if (mapCache.TryGetValue(prisoner, out entry) &&
+                entry.feeder != null &&
+                entry.feeder.CurJob == entry.job &&
+                entry.job.targetB.Pawn == prisoner)
+            {
+                feeder = entry.feeder;
+                feedJob = entry.job;
+                food = entry.feeder.CurJob.targetA.Thing ??
+                    entry.feeder.carryTracker?.CarriedThing ??
+                    entry.food;
+                return true;
             }
 
             return false;
@@ -553,17 +595,17 @@ namespace RimRound.FeedOther
         {
             if (!IsFattenPrisoner(prisoner) || prisoner.Dead ||
                 !prisoner.Spawned || prisoner.jobs == null ||
-                prisoner.InAggroMentalState || prisoner.IsFormingCaravan())
+                prisoner.InMentalState || prisoner.IsFormingCaravan())
             {
                 return;
             }
 
             UpdateFatteningContinuation(prisoner);
 
-            // Downed prisoners retain their authoritative native downed/bed job.
-            // Vanilla wardens will carry them to a medical/prisoner bed when
-            // required. Once there, direct Fatten feeding can operate safely.
-            if (prisoner.Downed)
+            // Downed prisoners and prisoners needing/resting in a medical bed keep
+            // their native downed/patient job so doctors and wardens can treat them.
+            if (prisoner.Downed || prisoner.CurrentBed()?.Medical == true ||
+                HealthAIUtility.ShouldSeekMedicalRest(prisoner))
             {
                 return;
             }

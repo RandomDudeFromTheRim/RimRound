@@ -141,12 +141,14 @@ namespace RimRound.FeedOther
             int effectiveSocialLevel;
             int targetOpinion;
             float relationshipBonus;
+            ShiftRelationshipKind relationshipKind;
             float successChance = CalculateSuccessChance(
                 parent.pawn,
                 targetPawn,
                 out effectiveSocialLevel,
                 out targetOpinion,
-                out relationshipBonus);
+                out relationshipBonus,
+                out relationshipKind);
 
             // The ability itself starts its own cooldown after casting. Start the
             // other direction here so a failed attempt cannot bypass the shared
@@ -206,12 +208,14 @@ namespace RimRound.FeedOther
             int effectiveSocialLevel;
             int targetOpinion;
             float relationshipBonus;
+            ShiftRelationshipKind relationshipKind;
             float successChance = CalculateSuccessChance(
                 parent.pawn,
                 targetPawn,
                 out effectiveSocialLevel,
                 out targetOpinion,
-                out relationshipBonus);
+                out relationshipBonus,
+                out relationshipKind);
 
             return "RR_WeightOpinionShiftPreview".Translate(
                 OpinionLabel(oldOpinion).Named("OLDOPINION"),
@@ -219,7 +223,14 @@ namespace RimRound.FeedOther
                 FormatChance(successChance).Named("CHANCE"),
                 effectiveSocialLevel.ToString().Named("SOCIAL"),
                 targetOpinion.ToString("+0;-0;0").Named("TARGETOPINION"),
-                RelationshipLabel(relationshipBonus).Named("RELATIONSHIP"));
+                RelationshipLabel(relationshipKind).Named("RELATIONSHIP"));
+        }
+
+        private enum ShiftRelationshipKind
+        {
+            None,
+            Romantic,
+            Family
         }
 
         private static float CalculateSuccessChance(
@@ -227,7 +238,8 @@ namespace RimRound.FeedOther
             Pawn target,
             out int effectiveSocialLevel,
             out int targetOpinion,
-            out float relationshipBonus)
+            out float relationshipBonus,
+            out ShiftRelationshipKind relationshipKind)
         {
             int actualSocialLevel = initiator?.skills?.GetSkill(SkillDefOf.Social)?.Level ?? 0;
             effectiveSocialLevel = Math.Max(1, Math.Min(10, actualSocialLevel));
@@ -236,7 +248,7 @@ namespace RimRound.FeedOther
                 ? Math.Max(-100, Math.Min(100, target.relations.OpinionOf(initiator)))
                 : 0;
 
-            relationshipBonus = RelationshipBonus(initiator, target);
+            relationshipBonus = RelationshipBonus(initiator, target, out relationshipKind);
 
             float chance = BaseChanceAtSocialOne +
                 (effectiveSocialLevel - 1) * ChancePerAdditionalSocialLevel +
@@ -246,12 +258,16 @@ namespace RimRound.FeedOther
             return Math.Max(MinimumSuccessChance, Math.Min(MaximumSuccessChance, chance));
         }
 
-        private static float RelationshipBonus(Pawn initiator, Pawn target)
+        private static float RelationshipBonus(
+            Pawn initiator,
+            Pawn target,
+            out ShiftRelationshipKind kind)
         {
             if (HasDirectRelation(initiator, target, PawnRelationDefOf.Spouse) ||
                 HasDirectRelation(initiator, target, PawnRelationDefOf.Fiance) ||
                 HasDirectRelation(initiator, target, PawnRelationDefOf.Lover))
             {
+                kind = ShiftRelationshipKind.Romantic;
                 return RomanticRelationshipBonus;
             }
 
@@ -260,9 +276,11 @@ namespace RimRound.FeedOther
                 HasDirectRelation(initiator, target, PawnRelationDefOf.Sibling) ||
                 HasDirectRelation(initiator, target, PawnRelationDefOf.HalfSibling))
             {
+                kind = ShiftRelationshipKind.Family;
                 return CloseFamilyRelationshipBonus;
             }
 
+            kind = ShiftRelationshipKind.None;
             return 0f;
         }
 
@@ -277,10 +295,9 @@ namespace RimRound.FeedOther
                 (second.relations != null && second.relations.DirectRelationExists(relation, first));
         }
 
-        private static string RelationshipLabel(float relationshipBonus)
+        private static string RelationshipLabel(ShiftRelationshipKind kind)
         {
-            if (RomanticRelationshipBonus > 0f &&
-                relationshipBonus >= RomanticRelationshipBonus)
+            if (kind == ShiftRelationshipKind.Romantic && RomanticRelationshipBonus > 0f)
             {
                 return "RR_WeightOpinionShiftRelationshipRomantic".Translate(
                     Math.Round(RomanticRelationshipBonus * 100f)
@@ -288,8 +305,7 @@ namespace RimRound.FeedOther
                         .Named("BONUS"));
             }
 
-            if (CloseFamilyRelationshipBonus > 0f &&
-                relationshipBonus >= CloseFamilyRelationshipBonus)
+            if (kind == ShiftRelationshipKind.Family && CloseFamilyRelationshipBonus > 0f)
             {
                 return "RR_WeightOpinionShiftRelationshipFamily".Translate(
                     Math.Round(CloseFamilyRelationshipBonus * 100f)

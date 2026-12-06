@@ -133,6 +133,82 @@ namespace RimRound.Utilities
 
 
         #endregion
+
+        private static readonly Dictionary<string, bool> defaultBools = new Dictionary<string, bool>();
+        private static readonly Dictionary<string, float> defaultFloats = new Dictionary<string, float>();
+        private static readonly Dictionary<string, int> defaultInts = new Dictionary<string, int>();
+
+        static GlobalSettings()
+        {
+            foreach (System.Reflection.FieldInfo f in typeof(GlobalSettings).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+            {
+                if (f.FieldType == typeof(bool))
+                    defaultBools[f.Name] = (bool)f.GetValue(null);
+                else if (f.FieldType == typeof(NumericFieldData<float>))
+                    defaultFloats[f.Name] = ((NumericFieldData<float>)f.GetValue(null)).threshold;
+                else if (f.FieldType == typeof(NumericFieldData<int>))
+                    defaultInts[f.Name] = ((NumericFieldData<int>)f.GetValue(null)).threshold;
+            }
+        }
+
+        public static bool GetDefaultBool(string fieldName) =>
+            defaultBools.TryGetValue(fieldName, out bool val) ? val : false;
+
+        public static T GetDefaultNumeric<T>(string fieldName)
+        {
+            if (typeof(T) == typeof(float) && defaultFloats.TryGetValue(fieldName, out float fVal))
+                return (T)(object)fVal;
+            if (typeof(T) == typeof(int) && defaultInts.TryGetValue(fieldName, out int iVal))
+                return (T)(object)iVal;
+            return default;
+        }
+
+        public static void ResetToDefaults()
+        {
+            foreach (System.Reflection.FieldInfo f in typeof(GlobalSettings).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+            {
+                if (f.FieldType == typeof(bool) && defaultBools.TryGetValue(f.Name, out bool bVal))
+                    f.SetValue(null, bVal);
+                else if (f.FieldType == typeof(NumericFieldData<float>) && defaultFloats.TryGetValue(f.Name, out float fVal))
+                {
+                    var data = (NumericFieldData<float>)f.GetValue(null);
+                    data.threshold = fVal;
+                    data.stringBuffer = null;
+                    f.SetValue(null, data);
+                }
+                else if (f.FieldType == typeof(NumericFieldData<int>) && defaultInts.TryGetValue(f.Name, out int iVal))
+                {
+                    var data = (NumericFieldData<int>)f.GetValue(null);
+                    data.threshold = iVal;
+                    data.stringBuffer = null;
+                    f.SetValue(null, data);
+                }
+            }
+        }
+
+        public static void ResetField(string fieldName)
+        {
+            System.Reflection.FieldInfo f = typeof(GlobalSettings).GetField(fieldName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (f == null)
+                return;
+
+            if (f.FieldType == typeof(bool) && defaultBools.TryGetValue(f.Name, out bool bVal))
+                f.SetValue(null, bVal);
+            else if (f.FieldType == typeof(NumericFieldData<float>) && defaultFloats.TryGetValue(f.Name, out float fVal))
+            {
+                var data = (NumericFieldData<float>)f.GetValue(null);
+                data.threshold = fVal;
+                data.stringBuffer = null;
+                f.SetValue(null, data);
+            }
+            else if (f.FieldType == typeof(NumericFieldData<int>) && defaultInts.TryGetValue(f.Name, out int iVal))
+            {
+                var data = (NumericFieldData<int>)f.GetValue(null);
+                data.threshold = iVal;
+                data.stringBuffer = null;
+                f.SetValue(null, data);
+            }
+        }
     }
 
     public struct NumericFieldData<T> 

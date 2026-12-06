@@ -32,12 +32,17 @@ namespace RimRound.UI
             comp.IsPowerSpot = !comp.IsPowerSpot;
             if (comp.IsPowerSpot)
             {
-                IntVec3 parentPos = new IntVec3(comp.parent.Position.x, comp.parent.Position.y, comp.parent.Position.z);
-                parentPos.z += 1;
+                Map map = comp.parent?.Map;
+                IntVec3 parentPos = new IntVec3(comp.parent.Position.x, comp.parent.Position.y, comp.parent.Position.z + 1);
+                if (map == null || !parentPos.InBounds(map))
+                {
+                    Reset();
+                    return;
+                }
 
                 ThingDef generatorToSpawn;
 
-                switch (fndComp?.perkLevels?.PerkToLevels?["RR_PaunchPower_Title"] ?? 4)
+                switch (fndComp?.GetPerkLevel("RR_PaunchPower_Title") ?? 4)
                 {
                     case 0:
                         generatorToSpawn = null;
@@ -54,7 +59,13 @@ namespace RimRound.UI
                         break;
                 }
 
-                comp.generatorSpot = GenSpawn.Spawn(generatorToSpawn, parentPos, comp.parent.Map);
+                if (generatorToSpawn == null)
+                {
+                    Reset();
+                    return;
+                }
+
+                comp.generatorSpot = GenSpawn.Spawn(generatorToSpawn, parentPos, map);
 
                 comp.generatorSpot.SetFaction(Faction.OfPlayer, null);
                 Utilities.HediffUtility.AddHediffSeverity(Defs.HediffDefOf.RimRound_BlobBed_III, comp.parent.AsPawn(), 1.0f, true);
@@ -71,7 +82,8 @@ namespace RimRound.UI
             Utilities.HediffUtility.RemoveHediffOfDefFrom(Defs.HediffDefOf.RimRound_BlobBed_III, comp.parent.AsPawn());
             if (GeneralUtility.IsNotNull(comp.generatorSpot))
             {
-                comp.generatorSpot.DeSpawn();
+                if (comp.generatorSpot.Spawned)
+                    comp.generatorSpot.DeSpawn();
                 comp.generatorSpot = null;
             }
 

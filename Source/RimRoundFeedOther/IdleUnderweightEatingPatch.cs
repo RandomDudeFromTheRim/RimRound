@@ -24,6 +24,11 @@ namespace RimRound.FeedOther
         private static readonly Dictionary<int, int> NextIdleMealAttemptTickByPawn =
             new Dictionary<int, int>();
 
+        internal static void ClearCache()
+        {
+            NextIdleMealAttemptTickByPawn.Clear();
+        }
+
         [HarmonyPrefix]
         public static bool Prefix(Pawn __0, ref Job __result)
         {
@@ -113,7 +118,7 @@ namespace RimRound.FeedOther
                     Building_FoodFaucet;
             }
 
-            if (faucet != null)
+            if (faucet != null && FeedOtherMod.Settings.foodNetworkV2Enabled)
             {
                 job.SetTarget(TargetIndex.C, faucet);
                 yield return Toils_Goto.GotoThing(

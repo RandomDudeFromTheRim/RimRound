@@ -47,7 +47,7 @@ namespace RimRound.Facility
             quest.Letter(LetterDefOf.NeutralEvent, generated, null, null, null, useColonistsFromCaravanArg: false, QuestPart.SignalListenMode.OngoingOnly,
                 label: "Derelict feedee facility",
                 text: "The facility's walls are slick with dried slurry, and something heavy is sliding around behind them.\n\nIts feeding reactor still runs on a gravcore, and still leaks: a void surge hangs over the whole site - anyone outdoors swells slowly. Hack the reactor or burst it to take the gravcore and end the surge.\n\nThe gorge constrictors the facility once kept have bred. Their broods nest in its rooms, slow and swollen with slurry: keep your people together and tear off anything that latches on. Destroy the nests to stop them hatching more. Meld hunter drones still guard the halls.",
-                lookTargets: Gen.YieldSingle(site.Map));
+                lookTargets: new object[] { site });
             quest.End(QuestEndOutcome.Success, 0, null, generated);
             quest.End(QuestEndOutcome.Unknown, 0, null, removed);
         }

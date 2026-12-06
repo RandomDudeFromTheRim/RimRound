@@ -143,16 +143,6 @@
       </statFactors>
     </stuffProps>
     <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
-    <recipeMaker>
-      <researchPrerequisite>Machining</researchPrerequisite>
-      <recipeUsers>
-        <li>TableStonecutter</li>
-      </recipeUsers>
-      <soundWorking>Recipe_Machining</soundWorking>
-    </recipeMaker>
-    <costList>
-      <RR_Gluttonium>3</RR_Gluttonium>
-    </costList>
   </ThingDef>
 
   <RecipeDef>

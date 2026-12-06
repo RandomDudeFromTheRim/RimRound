@@ -78,7 +78,15 @@ namespace RimRound.FeedOther
     {
         private const float ChargeEpsilon = 0.00001f;
         private static ThingDef cachedMilkDef;
+        private static ThingDef cachedWeirdMilkDef;
         private static HediffDef cachedLactatingDef;
+        private static HediffDef cachedGlutExposureDef;
+        private static HediffDef cachedMeldOvergrowthDef;
+        private static bool lookedExpansion;
+        private static Type expansionCompType;
+        private static System.Reflection.FieldInfo expansionStoredField;
+        private static System.Reflection.FieldInfo expansionMaxField;
+        private static System.Reflection.MethodInfo expansionRecacheMethod;
 
         public static AutoMilkExpressionGameComponent Settings
         {
@@ -101,6 +109,62 @@ namespace RimRound.FeedOther
 
                 return cachedMilkDef;
             }
+        }
+
+        private static ThingDef WeirdMilkDef =>
+            cachedWeirdMilkDef ?? (cachedWeirdMilkDef = DefDatabase<ThingDef>.GetNamedSilentFail("RR_WeirdMilk"));
+
+        private static void EnsureExpansionLooked()
+        {
+            if (lookedExpansion)
+                return;
+            lookedExpansion = true;
+            expansionCompType = AccessTools.TypeByName("EuterpeMilkyTitfuck.HediffComp_Lactation");
+            if (expansionCompType == null)
+                return;
+            expansionStoredField = AccessTools.Field(expansionCompType, "currentNutritionStored");
+            expansionMaxField = AccessTools.Field(expansionCompType, "maximumNutritionStored");
+            expansionRecacheMethod = AccessTools.Method(expansionCompType, "RecacheStats");
+        }
+
+        private static HediffComp GetExpansionLactationComp(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null)
+                return null;
+            EnsureExpansionLooked();
+            if (expansionCompType == null || expansionStoredField == null || expansionMaxField == null)
+                return null;
+
+            if (cachedLactatingDef == null)
+                cachedLactatingDef = DefDatabase<HediffDef>.GetNamedSilentFail("Lactating");
+            if (cachedLactatingDef == null)
+                return null;
+
+            HediffWithComps lactating = pawn.health.hediffSet.GetFirstHediffOfDef(cachedLactatingDef) as HediffWithComps;
+            if (lactating?.comps == null)
+                return null;
+            for (int i = 0; i < lactating.comps.Count; i++)
+            {
+                if (expansionCompType.IsInstanceOfType(lactating.comps[i]))
+                    return lactating.comps[i];
+            }
+            return null;
+        }
+
+        private static bool HasContaminationCondition(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null)
+                return false;
+            if (cachedGlutExposureDef == null)
+                cachedGlutExposureDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_GluttoniumExposure");
+            if (cachedMeldOvergrowthDef == null)
+                cachedMeldOvergrowthDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_MeldOvergrowth");
+
+            bool hasGlut = cachedGlutExposureDef != null &&
+                (pawn.health.hediffSet.GetFirstHediffOfDef(cachedGlutExposureDef)?.Severity ?? 0f) > 0.01f;
+            bool hasMeld = cachedMeldOvergrowthDef != null &&
+                pawn.health.hediffSet.GetFirstHediffOfDef(cachedMeldOvergrowthDef) != null;
+            return hasGlut || hasMeld;
         }
 
         public static HediffComp_Lactating GetLactatingComp(Pawn pawn)
@@ -130,37 +194,75 @@ namespace RimRound.FeedOther
             return FeedOtherMod.Settings.automaticMilkExpressionEnabled &&
                 pawn != null && !pawn.Dead && pawn.Spawned && pawn.IsPlayerControlled &&
                 pawn.RaceProps.Humanlike && pawn.gender == Gender.Female && MilkDef != null &&
-                GetLactatingComp(pawn) != null && Settings != null;
+                (GetLactatingComp(pawn) != null || GetExpansionLactationComp(pawn) != null) &&
+                Settings != null;
         }
 
         public static bool TryExpressMilk(HediffComp_Lactating lactating)
         {
             Pawn pawn = lactating?.parent?.pawn;
-            AutoMilkExpressionGameComponent settings = Settings;
-            ThingDef milkDef = MilkDef;
-            if (pawn == null || settings == null || !settings.IsEnabled(pawn) ||
-                !ShouldShowToggle(pawn) || milkDef == null || pawn.Map == null ||
-                lactating.Props == null ||
+            if (pawn == null || lactating.Props == null ||
                 lactating.Charge + ChargeEpsilon < lactating.Props.fullChargeAmount)
             {
                 return false;
             }
 
-            float nutritionPerMilk = milkDef.GetStatValueAbstract(StatDefOf.Nutrition, null);
+            return TryExpressAmount(pawn, lactating.Charge, consumed => lactating.GreedyConsume(consumed));
+        }
+
+        public static bool TryExpressForPawn(Pawn pawn)
+        {
+            if (pawn == null || Settings == null || !Settings.IsEnabled(pawn))
+                return false;
+
+            HediffComp expansion = GetExpansionLactationComp(pawn);
+            if (expansion != null)
+            {
+                expansionRecacheMethod?.Invoke(expansion, null);
+                float stored = (float)expansionStoredField.GetValue(expansion);
+                float max = (float)expansionMaxField.GetValue(expansion);
+                if (max > ChargeEpsilon && stored + ChargeEpsilon >= max)
+                {
+                    return TryExpressAmount(pawn, stored, consumed =>
+                    {
+                        float current = (float)expansionStoredField.GetValue(expansion);
+                        expansionStoredField.SetValue(expansion, Mathf.Max(0f, current - consumed));
+                    });
+                }
+                return false;
+            }
+
+            HediffComp_Lactating vanilla = GetLactatingComp(pawn);
+            return vanilla != null && TryExpressMilk(vanilla);
+        }
+
+        private static bool TryExpressAmount(Pawn pawn, float availableNutrition, Action<float> consumeAction)
+        {
+            AutoMilkExpressionGameComponent settings = Settings;
+            ThingDef spawnDef = HasContaminationCondition(pawn) && WeirdMilkDef != null
+                ? WeirdMilkDef
+                : MilkDef;
+            if (pawn == null || settings == null || !settings.IsEnabled(pawn) ||
+                !ShouldShowToggle(pawn) || spawnDef == null || pawn.Map == null)
+            {
+                return false;
+            }
+
+            float nutritionPerMilk = spawnDef.GetStatValueAbstract(StatDefOf.Nutrition, null);
             if (nutritionPerMilk <= ChargeEpsilon)
             {
                 return false;
             }
 
             int milkCount = Mathf.FloorToInt(
-                (lactating.Charge + ChargeEpsilon) / nutritionPerMilk);
-            milkCount = Math.Min(milkCount, milkDef.stackLimit);
+                (availableNutrition + ChargeEpsilon) / nutritionPerMilk);
+            milkCount = Math.Min(milkCount, spawnDef.stackLimit);
             if (milkCount <= 0)
             {
                 return false;
             }
 
-            Thing milk = ThingMaker.MakeThing(milkDef, null);
+            Thing milk = ThingMaker.MakeThing(spawnDef, null);
             milk.stackCount = milkCount;
             if (!GenPlace.TryPlaceThing(
                 milk,
@@ -176,7 +278,7 @@ namespace RimRound.FeedOther
                 return false;
             }
 
-            lactating.GreedyConsume(milkCount * nutritionPerMilk);
+            consumeAction?.Invoke(milkCount * nutritionPerMilk);
             return true;
         }
     }
@@ -215,7 +317,7 @@ namespace RimRound.FeedOther
                     settings.SetEnabled(__instance, enabled);
                     if (enabled)
                     {
-                        AutoMilkExpressionUtility.TryExpressMilk(lactating);
+                        AutoMilkExpressionUtility.TryExpressForPawn(__instance);
                     }
                 }
             };
@@ -230,6 +332,15 @@ namespace RimRound.FeedOther
         public static void Postfix(HediffComp_Lactating __instance)
         {
             AutoMilkExpressionUtility.TryExpressMilk(__instance);
+        }
+    }
+
+    [HarmonyPatch(typeof(Pawn), nameof(Pawn.TickRare))]
+    public static class Pawn_TickRare_AutoMilkExpressionPatch
+    {
+        public static void Postfix(Pawn __instance)
+        {
+            AutoMilkExpressionUtility.TryExpressForPawn(__instance);
         }
     }
 }

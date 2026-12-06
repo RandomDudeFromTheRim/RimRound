@@ -8,7 +8,8 @@
     <order>70</order>
     <validWithoutMap>true</validWithoutMap>
     <minimized>true</minimized>
-    <!-- the FeedOther port never shipped its own icon; reuse RimRound's until one is drawn -->
+    <buttonVisible>false</buttonVisible>
+    <!-- FeedOther settings are now hosted directly inside the unified RimRound settings hub -->
     <iconPath>UI/Buttons/MainButtons/RRGlobalSettingsButton</iconPath>
   </MainButtonDef>
 </Defs>

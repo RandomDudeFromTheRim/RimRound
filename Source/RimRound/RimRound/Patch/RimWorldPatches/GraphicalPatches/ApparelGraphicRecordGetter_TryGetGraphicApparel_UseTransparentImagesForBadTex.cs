@@ -2,6 +2,7 @@
 using RimRound.Utilities;
 using RimWorld;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -74,19 +75,21 @@ namespace RimRound.Patch
         private static bool ReplaceVanillaGraphicDatabaseGetMethodWithMine(List<CodeInstruction> codeInstructions)
         {
             bool foundPatchLoc = false;
+            MethodInfo targetMI = AccessTools.Method(typeof(GraphicDatabase), nameof(GraphicDatabase.Get), new[] { typeof(string), typeof(Shader), typeof(Vector2), typeof(Color) });
+            MethodInfo replacementMI = typeof(ApparelGraphicRecordGetter_TryGetGraphicApparel_UseTransparentImagesForBadTex).GetMethod(
+                nameof(GetApparelGraphic),
+                BindingFlags.Public | BindingFlags.Static);
 
             for (int jndex = 1; jndex < codeInstructions.Count; jndex++)
             {
                 int currentIndex = codeInstructions.Count - jndex;
-                if (codeInstructions[currentIndex].opcode == OpCodes.Call) // Replace the final Call (which should be the GrahpicDatabase.Get)
+                if (codeInstructions[currentIndex].opcode == OpCodes.Call &&
+                    codeInstructions[currentIndex].operand is MethodInfo mi &&
+                    ((targetMI != null && mi.IsGenericMethod && mi.GetGenericMethodDefinition() == targetMI) ||
+                     (mi.DeclaringType == typeof(GraphicDatabase) && mi.Name == nameof(GraphicDatabase.Get))))
                 {
                     foundPatchLoc = true;
-
-                    codeInstructions[currentIndex].operand =
-                        typeof(ApparelGraphicRecordGetter_TryGetGraphicApparel_UseTransparentImagesForBadTex).GetMethod(
-                            nameof(GetApparelGraphic),
-                            BindingFlags.Public | BindingFlags.Static);
-
+                    codeInstructions[currentIndex].operand = replacementMI;
                     break;
                 }
             }
@@ -94,19 +97,41 @@ namespace RimRound.Patch
             return foundPatchLoc;
         }
 
+        private static bool IsNonBodyFittedApparel(Apparel apparel)
+        {
+            if (apparel?.def?.apparel == null)
+                return true;
+
+            var ap = apparel.def.apparel;
+            if (ap.LastLayer == ApparelLayerDefOf.Overhead ||
+                ap.LastLayer == ApparelLayerDefOf.EyeCover ||
+                apparel.RenderAsPack() ||
+                apparel.WornGraphicPath == BaseContent.PlaceholderImagePath ||
+                apparel.WornGraphicPath == BaseContent.PlaceholderGearImagePath ||
+                ap.LastLayer?.defName == "OnHead" ||
+                ap.LastLayer?.defName == "StrappedHead")
+            {
+                return true;
+            }
+
+            if (ap.tags != null)
+            {
+                for (int i = 0; i < ap.tags.Count; i++)
+                {
+                    if (ap.tags[i] != null && ap.tags[i].Contains("Warcasket"))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// Replacement method for normal texture getter. Can't figure out when last two arguments end up on stack, but they sure do :^>
         /// </summary>
         public static Graphic GetApparelGraphic(string graphicPath, Shader shader, Vector2 vector, Color color, Apparel apparel, BodyTypeDef bodyType)
         {
-            if (apparel.def.apparel.LastLayer == ApparelLayerDefOf.Overhead ||
-                apparel.def.apparel.LastLayer == ApparelLayerDefOf.EyeCover ||
-                apparel.RenderAsPack() ||
-                apparel.WornGraphicPath == BaseContent.PlaceholderImagePath ||
-                apparel.WornGraphicPath == BaseContent.PlaceholderGearImagePath ||
-                apparel.def.apparel.LastLayer.defName == "OnHead" ||
-                apparel.def.apparel.LastLayer.defName == "StrappedHead" ||
-                (from tag in apparel.def.apparel.tags where tag.Contains("Warcasket") select tag).Count() > 0)
+            if (IsNonBodyFittedApparel(apparel))
             {
                 graphicPath = apparel.WornGraphicPath;
             }
@@ -115,11 +140,13 @@ namespace RimRound.Patch
                 graphicPath = apparel.WornGraphicPath + "_" + BodyTypeUtility.ConvertBodyTypeDefDefnameAccordingToSettings(RacialBodyTypeInfoUtility.GetEquivalentBodyTypeDef(bodyType).defName);
             }
 
-            if (!graphicPathResultIsNull.ContainsKey(graphicPath))
+            if (!graphicPathResultIsNull.TryGetValue(graphicPath, out bool isNull))
             {
-                Log.Error($"Graphic path was not in null dict and should have been! Graphic path: {graphicPath}");
+                AddGraphicPathToDictionaryIfNecessary(graphicPath);
+                graphicPathResultIsNull.TryGetValue(graphicPath, out isNull);
             }
-            else if (GlobalSettings.preferDefaultOutfitOverNaked && graphicPathResultIsNull[graphicPath])
+
+            if (GlobalSettings.preferDefaultOutfitOverNaked && isNull)
             {
                 graphicPath = Values.defaultClothingSetGraphicPath + "_" + BodyTypeUtility.ConvertBodyTypeDefDefnameAccordingToSettings(RacialBodyTypeInfoUtility.GetEquivalentBodyTypeDef(bodyType).defName);
             }
@@ -137,19 +164,12 @@ namespace RimRound.Patch
             AddGraphicPathToDictionaryIfNecessary(apparelGraphicPath);
             apparelGraphicPath = AlterApparelGraphicPathIfPathIsNullAndPreferDefaultOverNaked(bodyType, apparelGraphicPath);
 
-            return graphicPathResultIsNull[apparelGraphicPath];
+            return graphicPathResultIsNull.TryGetValue(apparelGraphicPath, out bool isNull) && isNull;
         }
 
         private static string AlterGraphicPathIfLastLayerIsOuter(Apparel apparel, string apparelGraphicPath)
         {
-            if (apparel.def.apparel.LastLayer == ApparelLayerDefOf.Overhead ||
-                apparel.def.apparel.LastLayer == ApparelLayerDefOf.EyeCover ||
-                apparel.RenderAsPack() ||
-                apparel.WornGraphicPath == BaseContent.PlaceholderImagePath ||
-                apparel.WornGraphicPath == BaseContent.PlaceholderGearImagePath ||
-                apparel.def.apparel.LastLayer.defName == "OnHead" ||
-                apparel.def.apparel.LastLayer.defName == "StrappedHead" ||
-                (from tag in apparel.def.apparel.tags where tag.Contains("Warcasket") select tag).Count() > 0)
+            if (IsNonBodyFittedApparel(apparel))
             {
                 apparelGraphicPath = apparel.WornGraphicPath;
             }
@@ -159,21 +179,16 @@ namespace RimRound.Patch
 
         private static void AddGraphicPathToDictionaryIfNecessary(string apparelGraphicPath)
         {
-            if (!graphicPathResultIsNull.ContainsKey(apparelGraphicPath))
-            {
-                bool result =
-                    ContentFinder<Texture2D>.Get(apparelGraphicPath + "_north", false).NullOrBad() &&
-                    ContentFinder<Texture2D>.Get(apparelGraphicPath + "_east", false).NullOrBad() &&
-                    ContentFinder<Texture2D>.Get(apparelGraphicPath + "_south", false).NullOrBad() &&
-                    ContentFinder<Texture2D>.Get(apparelGraphicPath + "_west", false).NullOrBad();
-
-                graphicPathResultIsNull.Add(apparelGraphicPath, result);
-            }
+            graphicPathResultIsNull.GetOrAdd(apparelGraphicPath, static path =>
+                ContentFinder<Texture2D>.Get(path + "_north", false).NullOrBad() &&
+                ContentFinder<Texture2D>.Get(path + "_east", false).NullOrBad() &&
+                ContentFinder<Texture2D>.Get(path + "_south", false).NullOrBad() &&
+                ContentFinder<Texture2D>.Get(path + "_west", false).NullOrBad());
         }
 
         private static string AlterApparelGraphicPathIfPathIsNullAndPreferDefaultOverNaked(BodyTypeDef bodyType, string apparelGraphicPath)
         {
-            if (GlobalSettings.preferDefaultOutfitOverNaked && graphicPathResultIsNull[apparelGraphicPath])
+            if (GlobalSettings.preferDefaultOutfitOverNaked && graphicPathResultIsNull.TryGetValue(apparelGraphicPath, out bool isNull) && isNull)
             {
                 apparelGraphicPath = Values.defaultClothingSetGraphicPath + "_" + BodyTypeUtility.ConvertBodyTypeDefDefnameAccordingToSettings(RacialBodyTypeInfoUtility.GetEquivalentBodyTypeDef(bodyType).defName);
                 AddGraphicPathToDictionaryIfNecessary(apparelGraphicPath);
@@ -183,7 +198,7 @@ namespace RimRound.Patch
         }
 
         //False means the graphic IS valid. 
-        public static Dictionary<string, bool> graphicPathResultIsNull = new Dictionary<string, bool>();
+        public static ConcurrentDictionary<string, bool> graphicPathResultIsNull = new ConcurrentDictionary<string, bool>();
 
         public static void InvalidateCache()
         {

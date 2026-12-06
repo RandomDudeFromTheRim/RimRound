@@ -30,23 +30,25 @@ namespace RimRound.FeedingTube.Comps
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
-            if (!respawningAfterLoad)
+            if (!respawningAfterLoad && this.parent?.Map != null)
             {
-                FoodTransmitter_NetManager.For(this.parent.Map).Notify_ConnectorAdded(this);
+                FoodTransmitter_NetManager.For(this.parent.Map)?.Notify_ConnectorAdded(this);
             }
         }
 
         public override void PostDeSpawn(Map map, DestroyMode mode)
         {
             base.PostDeSpawn(map, mode);
-            FoodTransmitter_NetManager.For(map).Notify_ConnectorRemoved();
+            if (map != null)
+                FoodTransmitter_NetManager.For(map)?.Notify_ConnectorRemoved();
         }
 
         public override string CompInspectStringExtra()
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine(base.CompInspectStringExtra());
-            sb.AppendLine(FoodNet.NetInfo);
+            if (FoodNet != null)
+                sb.AppendLine(FoodNet.NetInfo);
 
             return sb.ToString().Trim();
         }

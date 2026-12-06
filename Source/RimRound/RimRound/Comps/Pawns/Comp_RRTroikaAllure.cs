@@ -35,7 +35,7 @@ namespace RimRound.Comps
         {
             base.CompTick();
             Pawn troika = Troika;
-            if (troika == null || !troika.Spawned || !troika.IsHashIntervalTick(CheckInterval) || troika.Downed || troika.Dead)
+            if (troika == null || !troika.Spawned || !troika.IsHashIntervalTick(CheckInterval) || troika.Downed || troika.Dead || troika.IsOnHoldingPlatform)
                 return;
             if (troika.TryGetComp<Comp_RRConstrictorHunt>()?.Spent == true)
                 return;
@@ -97,7 +97,7 @@ namespace RimRound.AI
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
-            this.FailOn(() => Troika.Dead || Troika.Downed || pawn.Drafted);
+            this.FailOn(() => Troika.Dead || Troika.Downed || Troika.IsOnHoldingPlatform || pawn.Drafted);
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
             Toil wait = Toils_General.Wait(900, TargetIndex.A);
             wait.tickAction = delegate

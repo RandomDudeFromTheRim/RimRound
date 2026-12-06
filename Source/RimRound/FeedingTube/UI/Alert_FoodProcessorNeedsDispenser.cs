@@ -17,12 +17,12 @@ namespace RimRound.FeedingTube.UI
 			this.defaultPriority = AlertPriority.High;
 		}
 
+		private readonly List<Thing> badProcessors = new List<Thing>();
+
 		private List<Thing> FoodProcessorsWithoutHoppers
 		{
 			get
 			{
-				List<Thing> badProcessors = new List<Thing>();
-
 				badProcessors.Clear();
 				List<Map> maps = Find.Maps;
 				for (int i = 0; i < maps.Count; i++)

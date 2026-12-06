@@ -101,7 +101,7 @@ namespace RimRound.FeedOther
 
         public static bool EnsureTraitCategories(Pawn pawn)
         {
-            if (!IsEligible(pawn))
+            if (!RimRoundTraitGenerationBeta.IsEligible(pawn))
             {
                 return false;
             }
@@ -129,10 +129,11 @@ namespace RimRound.FeedOther
             return changed;
         }
 
-        private static bool IsEligible(Pawn pawn)
+        internal static bool IsEligible(Pawn pawn)
         {
             return pawn != null && !pawn.Destroyed && pawn.RaceProps != null &&
-                pawn.RaceProps.Humanlike && pawn.story?.traits != null &&
+                pawn.RaceProps.Humanlike && !pawn.DevelopmentalStage.Juvenile() &&
+                pawn.story?.traits != null &&
                 pawn.TryGetComp<FullnessAndDietStats_ThingComp>() != null;
         }
 
@@ -144,26 +145,29 @@ namespace RimRound.FeedOther
             System.Func<TraitDef> roller)
         {
             HashSet<string> knownNames = new HashSet<string>(knownDefNames);
-            List<Trait> existing = pawn.story.traits.allTraits
+            TraitSet traits = pawn.story.traits;
+            List<Trait> existing = traits.allTraits
                 .Where(trait => IsCategoryTrait(trait, exclusionTag, knownNames))
                 .ToList();
 
             if (existing.Count > 0)
             {
-                // A pawn editor may add a deliberate specific trait after this
-                // beta already generated the neutral marker. Prefer the newest
-                // non-average entry; otherwise preserve the newest entry. This
-                // keeps player/editor choices while still repairing duplicates.
-                Trait keep = existing.LastOrDefault(trait =>
-                    trait.def.defName != averageDefName) ?? existing.Last();
-                foreach (Trait trait in existing)
+                // Removing a gene-backed trait can delete its gene. Suppressed traits
+                // can become active later and RemoveTrait refuses to remove them.
+                List<Trait> active = existing.Where(trait => !trait.Suppressed).ToList();
+                Trait keep = active.LastOrDefault(trait => trait.sourceGene != null)
+                    ?? active.LastOrDefault(trait => trait.def.defName != averageDefName)
+                    ?? active.LastOrDefault();
+                bool removed = false;
+                foreach (Trait trait in active)
                 {
-                    if (trait != keep)
+                    if (trait != keep && trait.sourceGene == null && !trait.Suppressed && traits.allTraits.Contains(trait))
                     {
-                        pawn.story.traits.RemoveTrait(trait);
+                        traits.RemoveTrait(trait);
+                        removed |= !traits.allTraits.Contains(trait);
                     }
                 }
-                return existing.Count > 1;
+                return removed;
             }
 
             TraitDef selected = roller();
@@ -286,10 +290,15 @@ namespace RimRound.FeedOther
                 return false;
             }
 
+            if (!RimRoundTraitGenerationBeta.IsEligible(pawn))
+            {
+                return false;
+            }
+
             List<Trait> recognised = pawn.story.traits.allTraits
-                .Where(trait => trait?.def != null &&
-                    WeightOpinionUtility.traitAndCommonalityPair.ContainsKey(
-                        trait.def))
+                .Where(trait => trait?.def != null && !trait.Suppressed &&
+                    (WeightOpinionUtility.TraitDefToWeightOpinion(trait.def) != WeightOpinion.None ||
+                     WeightOpinionUtility.traitAndCommonalityPair.ContainsKey(trait.def)))
                 .ToList();
 
             TraitDef selected;
@@ -297,11 +306,12 @@ namespace RimRound.FeedOther
             {
                 // The newest recognised trait is most likely the selection made
                 // by a pawn editor. Remove any accidental older duplicates.
-                Trait keep = recognised.Last();
+                Trait keep = recognised.LastOrDefault(trait => trait.sourceGene != null)
+                    ?? recognised.Last();
                 selected = keep.def;
                 foreach (Trait trait in recognised)
                 {
-                    if (trait != keep)
+                    if (trait != keep && trait.sourceGene == null && !trait.Suppressed)
                     {
                         pawn.story.traits.RemoveTrait(trait);
                     }
@@ -376,12 +386,20 @@ namespace RimRound.FeedOther
 
         public override void StartedNewGame()
         {
+            IdleUnderweightEatingPatch.ClearCache();
+            FeedOtherUtility.ClearCaches();
+            PrisonerFatteningFoodPatch.ClearCaches();
+            FoodNetworkV2AutoFeederUtility.ClearCaches();
             FeedOtherMod.ApplyRuntimeSettings(false);
             RimRoundTraitGenerationBeta.EnsureAllExistingPawns();
         }
 
         public override void LoadedGame()
         {
+            IdleUnderweightEatingPatch.ClearCache();
+            FeedOtherUtility.ClearCaches();
+            PrisonerFatteningFoodPatch.ClearCaches();
+            FoodNetworkV2AutoFeederUtility.ClearCaches();
             FeedOtherMod.ApplyRuntimeSettings(false);
             RimRoundTraitGenerationBeta.EnsureAllExistingPawns();
         }

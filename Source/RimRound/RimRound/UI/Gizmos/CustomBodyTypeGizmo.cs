@@ -20,7 +20,7 @@ namespace RimRound.UI
             this.comp = comp;
             defaultLabel = "Custom body type set for pawn";
             defaultDesc = "Whether this pawn personally should use a custom body set. When on, you are to select the bodytype set that the pawn will use. This will override race/gender specific settings. Toggle again to reset.";
-            icon = Utilities.Resources.FILLER_TEXTURE;
+            icon = Utilities.Resources.SWITCH_PAWN_BODY_TYPE_STANDARD_ICON;
             isActive = () => { return comp.CustomBodyTypeDict != null; };
             toggleAction = () => { ToggleAction(); };
             Order = 404;

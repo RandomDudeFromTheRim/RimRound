@@ -3,12 +3,11 @@ using RimRound.Utilities;
 using RimWorld;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
 using Verse;
 using Verse.Sound;
+using Resources = RimRound.Utilities.Resources;
 using static RimRound.Utilities.Perks;
 
 namespace RimRound.UI
@@ -16,8 +15,37 @@ namespace RimRound.UI
     [StaticConstructorOnStartup]
     public class ITab_Perks : ITab
     {
-        
-        public ITab_Perks() 
+        private enum PerkFilterMode : byte
+        {
+            All,
+            Available,
+            Unlocked
+        }
+
+        private const float OuterMargin = 10f;
+        private const float HeaderHeight = 106f;
+        private const float CardHeight = 104f;
+        private const float CardGap = 6f;
+        private const float IconSize = 54f;
+        private const int Columns = 3;
+
+        private static readonly Color CardBgNormal = new Color(0.16f, 0.17f, 0.20f, 0.85f);
+        private static readonly Color CardBgAvailable = new Color(0.17f, 0.23f, 0.20f, 0.90f);
+        private static readonly Color CardBgMaxed = new Color(0.24f, 0.22f, 0.14f, 0.90f);
+        private static readonly Color CardBorderAvailable = new Color(0.40f, 0.72f, 0.45f, 0.9f);
+        private static readonly Color CardBorderMaxed = new Color(0.88f, 0.72f, 0.28f, 0.9f);
+        private static readonly Color CardBorderBlocked = new Color(0.32f, 0.32f, 0.36f, 0.6f);
+        private static readonly Color BadgePointsReadyColor = new Color(0.35f, 0.85f, 0.45f);
+        private static readonly Color MaxBadgeTextColor = new Color(1.0f, 0.84f, 0.30f);
+
+        private Vector2 scrollbarPos = Vector2.zero;
+        private float lastContentHeight = 420f;
+        private int lastPawnThingId = -1;
+        private PerkFilterMode filterMode = PerkFilterMode.All;
+
+        public static Vector2 basePawnCardSize = new Vector2(520f, 540f);
+
+        public ITab_Perks()
         {
             this.labelKey = "RR_PerkTabLabel";
         }
@@ -27,8 +55,10 @@ namespace RimRound.UI
             get
             {
                 Pawn pawn = PawnToShowInfoAbout;
-                // only for pawns that can gain weight: androids, mechs and anyone else without the weight hediff just get clutter
-                return GlobalSettings.showPerkTab && pawn != null && pawn.Faction == Faction.OfPlayer && pawn.RaceProps.Humanlike
+                return GlobalSettings.showPerkTab
+                    && pawn != null
+                    && (pawn.Faction == Faction.OfPlayer || pawn.IsPrisonerOfColony)
+                    && pawn.RaceProps.Humanlike
                     && RimRound.Utilities.HediffUtility.WeightHediff(pawn) != null;
             }
         }
@@ -37,25 +67,13 @@ namespace RimRound.UI
         {
             get
             {
-                Pawn pawn = null;
                 if (base.SelPawn != null)
-                {
-                    pawn = base.SelPawn;
-                }
-                else
-                {
-                    Corpse corpse = base.SelThing as Corpse;
-                    if (corpse != null)
-                    {
-                        pawn = corpse.InnerPawn;
-                    }
-                }
-                if (pawn == null)
-                {
-                    Log.Error("CharacterDesc tab found no selected pawn to display.");
-                    return null;
-                }
-                return pawn;
+                    return base.SelPawn;
+
+                if (base.SelThing is Corpse corpse)
+                    return corpse.InnerPawn;
+
+                return null;
             }
         }
 
@@ -67,240 +85,333 @@ namespace RimRound.UI
 
         protected override void FillTab()
         {
-            float heightOfTitleRect = 100;
-
-            Rect titleRect = DrawUpperSection(new Rect(0, 0, basePawnCardSize.x, heightOfTitleRect).ContractedBy(10f));
-            Rect descriptionRect = new Rect(titleRect.x, titleRect.yMax, basePawnCardSize.x, basePawnCardSize.y - heightOfTitleRect);
-
-
-            Rect containingRectOfPerkIcons = CalculateSizeOfPerksContainingRect(
-                descriptionRect,
-                Perks.basicPerks.Count + Perks.advancedPerks.Count + Perks.elitePerks.Count + Perks.ultimatePerks.Count + Perks.abilities.Count + 30, 
-                new Vector2(100, 150));
-
-            Widgets.BeginScrollView(descriptionRect, ref scrollbarPos, containingRectOfPerkIcons, true);
-            DrawPerks(containingRectOfPerkIcons);
-            Widgets.EndScrollView();
-            
-        }
-
-
-        private Rect DrawUpperSection(Rect titleRect) 
-        {
-            titleRect.y -= 7;
-
-            Vector2 barOffset = new Vector2(0, 35);
-            Vector2 barSize = new Vector2(230, 20);
-            Rect fillableBarRect = new Rect(titleRect.x + barOffset.x, titleRect.y + barOffset.y, barSize.x, barSize.y);
-
-            var fdsComp = PawnToShowInfoAbout.TryGetComp<FullnessAndDietStats_ThingComp>();
-            if (fdsComp is null)
-                return titleRect;
-
-            float heightOffsets = 23;
-
-            Text.Font = GameFont.Small;
-            Widgets.FillableBar(fillableBarRect, (fdsComp.ConsumedNutrition % GlobalSettings.nutritionPerPerkLevel.threshold) / GlobalSettings.nutritionPerPerkLevel.threshold);
-            Rect barLabelRect = new Rect(fillableBarRect);
-            barLabelRect.y += -heightOffsets;
-            Widgets.Label(barLabelRect, $"Points Available: {fdsComp.perkLevels.availablePoints}");
-            Widgets.DrawLineHorizontal(0f, titleRect.yMax - 8, titleRect.width);
-
-            Rect currentLevelRect = new Rect(barLabelRect);
-            currentLevelRect.x += 250;
-            Widgets.Label(currentLevelRect, $"Current Level: {fdsComp.perkLevels.currentLevel}");
-
-            Rect currentNutritionRect = new Rect(currentLevelRect);
-            currentNutritionRect.y += heightOffsets;
-            Widgets.Label(currentNutritionRect, $"Nutrition Consumed: {fdsComp.ConsumedNutrition:f1}");
-
-
-            return titleRect;
-        }
-
-
-        private void DrawPerks(Rect drawRect) 
-        {
-            float verticalSpaceBetweenIcons = 100;
-            int perkIndex = 0;
-            int titleOffset = -72 + (int)Values.debugPos;
-
-            perkIndex += 3;
-
-            Text.Font = GameFont.Medium;
-            Rect basictitleRect = new Rect(drawRect.x, drawRect.y + titleOffset + Mathf.FloorToInt(perkIndex/3) * verticalSpaceBetweenIcons, drawRect.width, Text.CalcSize("RR_Basic_Perks_Title".Translate().Truncate(drawRect.width)).y);
-            Text.Font = GameFont.Small;
-
-
-            FullnessAndDietStats_ThingComp fdsComp = PawnToShowInfoAbout.TryGetComp<FullnessAndDietStats_ThingComp>();
-
-            if (fdsComp is null) 
-            {
-                Log.Error("FullnessAndDietStats_ThingComp was null in DrawPerks()");
+            Pawn pawn = PawnToShowInfoAbout;
+            if (pawn == null)
                 return;
+
+            if (pawn.thingIDNumber != lastPawnThingId)
+            {
+                lastPawnThingId = pawn.thingIDNumber;
+                scrollbarPos = Vector2.zero;
             }
 
+            FullnessAndDietStats_ThingComp fdsComp = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+            if (fdsComp == null)
+                return;
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(basictitleRect, "RR_Basic_Perks_Title".Translate().Truncate(basictitleRect.width)); 
-            Text.Font = GameFont.Small;
-            Widgets.DrawLineHorizontal(0f, basictitleRect.yMax + 2, basictitleRect.width);
+            GameFont prevFont = Text.Font;
+            TextAnchor prevAnchor = Text.Anchor;
+            Color prevColor = GUI.color;
 
-            foreach (Perk perk in Perks.basicPerks)
-                if (perk.showPerkInMenu is null || perk.showPerkInMenu(fdsComp) || GlobalSettings.showAllPerks)
-                    DrawSinglePerk(perk, perkIndex++, drawRect, fdsComp);
+            try
+            {
+                Rect innerRect = new Rect(0f, 0f, size.x, size.y).ContractedBy(OuterMargin);
+                Rect headerRect = new Rect(innerRect.x, innerRect.y, innerRect.width, HeaderHeight);
+                DrawUpperSection(headerRect, pawn, fdsComp);
 
-            //Adds a line of space
-            int basicPerkRemainders = Perks.basicPerks.Count % 3;
-            perkIndex += (6 - basicPerkRemainders);
+                Rect scrollOutRect = new Rect(
+                    innerRect.x,
+                    headerRect.yMax + 4f,
+                    innerRect.width,
+                    innerRect.yMax - (headerRect.yMax + 4f));
 
-            Text.Font = GameFont.Medium;
-            Rect advancedTitleRect = new Rect(drawRect.x, drawRect.y + titleOffset + Mathf.FloorToInt(perkIndex/3) * verticalSpaceBetweenIcons, drawRect.width, Text.CalcSize("RR_Basic_Perks_Title".Translate().Truncate(drawRect.width)).y);
-            Text.Font = GameFont.Small;
+                float viewWidth = scrollOutRect.width - 16f;
+                Rect scrollViewRect = new Rect(0f, 0f, viewWidth, Mathf.Max(scrollOutRect.height, lastContentHeight));
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(advancedTitleRect, "RR_Advanced_Perks_Title".Translate());
-            Text.Font = GameFont.Small;
-            Widgets.DrawLineHorizontal(0f, advancedTitleRect.yMax + 2, advancedTitleRect.width);
-            
-            foreach (Perk perk in Perks.advancedPerks)
-                if (perk.showPerkInMenu is null || perk.showPerkInMenu(fdsComp) || GlobalSettings.showAllPerks)
-                    DrawSinglePerk(perk, perkIndex++, drawRect, fdsComp);
-
-            int advancedPerkRemainders = Perks.advancedPerks.Count % 3;
-            perkIndex += (6 - advancedPerkRemainders);
-
-            Text.Font = GameFont.Medium;
-            Rect eliteTitleRect = new Rect(drawRect.x, drawRect.y + titleOffset + Mathf.FloorToInt(perkIndex/3) * verticalSpaceBetweenIcons, drawRect.width, Text.CalcSize("RR_Basic_Perks_Title".Translate().Truncate(drawRect.width)).y);
-            Text.Font = GameFont.Small;
-
-            Text.Font = GameFont.Medium;
-            Widgets.Label(eliteTitleRect, "RR_Elite_Perks_Title".Translate());
-            Text.Font = GameFont.Small;
-            Widgets.DrawLineHorizontal(0f, eliteTitleRect.yMax + 2, eliteTitleRect.width);
-
-            foreach (Perk perk in Perks.elitePerks)
-                if (perk.showPerkInMenu is null || perk.showPerkInMenu(fdsComp) || GlobalSettings.showAllPerks)
-                    DrawSinglePerk(perk, perkIndex++, drawRect, fdsComp);
-
-            int elitePerkRemainders = Perks.elitePerks.Count % 3;
-            perkIndex += (6 - elitePerkRemainders);
-
-
-            Text.Font = GameFont.Medium;
-            Rect ultraTitleRect = new Rect(drawRect.x, drawRect.y + titleOffset + Mathf.FloorToInt(perkIndex/3) * verticalSpaceBetweenIcons, drawRect.width, Text.CalcSize("RR_Basic_Perks_Title".Translate().Truncate(drawRect.width)).y);
-            Text.Font = GameFont.Small;
-
-            Text.Font = GameFont.Medium;
-            Widgets.Label(ultraTitleRect, "RR_Ultimate_Perks_Title".Translate());
-            Text.Font = GameFont.Small;
-            Widgets.DrawLineHorizontal(0f, ultraTitleRect.yMax + 2, ultraTitleRect.width);
-
-            foreach (Perk perk in Perks.ultimatePerks)
-                if (perk.showPerkInMenu is null || perk.showPerkInMenu(fdsComp) || GlobalSettings.showAllPerks)
-                    DrawSinglePerk(perk, perkIndex++, drawRect, fdsComp);
-
-            int ultimatePerkRemainders = Perks.ultimatePerks.Count % 3;
-            perkIndex += (6 - ultimatePerkRemainders);
-
-            Text.Font = GameFont.Medium;
-            Rect abilitiesTitleRect = new Rect(drawRect.x, drawRect.y + titleOffset + Mathf.FloorToInt(perkIndex/3) * verticalSpaceBetweenIcons, drawRect.width, Text.CalcSize("RR_Basic_Perks_Title".Translate().Truncate(drawRect.width)).y);
-            Text.Font = GameFont.Small;
-
-            Text.Font = GameFont.Medium;
-            //Widgets.Label(abilitiesTitleRect, "RR_Abilities_Title".Translate());
-            //Text.Font = GameFont.Small;
-            //Widgets.DrawLineHorizontal(0f, abilitiesTitleRect.yMax + 2, abilitiesTitleRect.width);
+                Widgets.BeginScrollView(scrollOutRect, ref scrollbarPos, scrollViewRect, true);
+                try
+                {
+                    lastContentHeight = DrawPerks(scrollViewRect, pawn, fdsComp);
+                }
+                finally
+                {
+                    Widgets.EndScrollView();
+                }
+            }
+            finally
+            {
+                Text.Font = prevFont;
+                Text.Anchor = prevAnchor;
+                GUI.color = prevColor;
+            }
         }
 
-        private void DrawSinglePerk(Perk perk, int entryIndex, Rect drawInRect, FullnessAndDietStats_ThingComp comp) 
+        private void DrawUpperSection(Rect headerRect, Pawn pawn, FullnessAndDietStats_ThingComp fdsComp)
         {
-            float rightwardOffset = 32;
-            float totalWidthForEntry = 145;
-            float totalHeightForEntry = 100;
-            float textOffset = 20f;
-            float imageWidth = 75;
-            float imageheight = 75;
+            // Row 1: Pawn Name + Level & Available Points
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Rect nameRect = new Rect(headerRect.x, headerRect.y, headerRect.width * 0.45f, 24f);
+            Widgets.Label(nameRect, $"{pawn.LabelShortCap} - {"RR_PerkTab_Title".Translate()}");
 
-            int possibleEntriesPerRow = Mathf.FloorToInt(drawInRect.width / totalWidthForEntry);
+            Text.Anchor = TextAnchor.MiddleRight;
+            Rect levelRect = new Rect(nameRect.xMax, headerRect.y, headerRect.width * 0.25f, 24f);
+            Widgets.Label(levelRect, $"Lv. {fdsComp.perkLevels.currentLevel}");
 
-            string textTitle = perk.perkName.Translate().Truncate(totalWidthForEntry);
-            float textLength = Text.CalcSize(textTitle).x;
+            Rect pointsRect = new Rect(levelRect.xMax, headerRect.y, headerRect.width * 0.30f, 24f);
+            GUI.color = fdsComp.perkLevels.availablePoints > 0 ? BadgePointsReadyColor : Color.white;
+            Widgets.Label(pointsRect, $"{"RR_Perks_PointsAvailable".Translate()}: {fdsComp.perkLevels.availablePoints}");
+            GUI.color = Color.white;
 
+            // Row 2: Nutrition progress bar toward next perk point
+            float barY = headerRect.y + 28f;
+            float threshold = GlobalSettings.nutritionPerPerkLevel.threshold;
+            float progress;
+            string barText;
 
-            Rect drawRect = new Rect(
-                drawInRect.xMin + entryIndex % possibleEntriesPerRow * totalWidthForEntry + rightwardOffset, 
-                drawInRect.yMin + (Mathf.FloorToInt(entryIndex / possibleEntriesPerRow) * totalHeightForEntry), 
-                imageWidth, 
-                imageheight);
-
-            Rect labelRect = new Rect(drawRect.x - (textLength - imageWidth) / 2, drawRect.y - textOffset, totalWidthForEntry, Text.CalcSize(textTitle).y);
-            Widgets.Label(labelRect , textTitle);
-
-            Perks.SuccessReport shouldBeAvailable = perk.eligibilityValidator(comp, perk);
-            if (!shouldBeAvailable)
+            if (threshold > 0.0001f)
             {
-                //To make it click first
-                if (Widgets.ButtonImage(drawRect, blockedTexture)) 
+                float remainder = fdsComp.ConsumedNutrition % threshold;
+                progress = Mathf.Clamp01(remainder / threshold);
+                barText = $"{remainder:F1} / {threshold:F1} {"RR_Perks_NutritionUnit".Translate()} (Total: {fdsComp.ConsumedNutrition:F1})";
+            }
+            else
+            {
+                progress = 0f;
+                barText = $"Total: {fdsComp.ConsumedNutrition:F1}";
+            }
+
+            Rect barRect = new Rect(headerRect.x, barY, headerRect.width, 22f);
+            Widgets.FillableBar(barRect, progress, Resources.weightProgressBarTex, BaseContent.BlackTex, true);
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            Widgets.Label(barRect, barText);
+
+            // Row 3: Filter pills (All / Available / Unlocked)
+            float filterY = barRect.yMax + 8f;
+            float pillWidth = (headerRect.width - 12f) / 3f;
+            Text.Font = GameFont.Small;
+
+            DrawFilterButton(new Rect(headerRect.x, filterY, pillWidth, 26f), "RR_Perks_FilterAll".Translate(), PerkFilterMode.All);
+            DrawFilterButton(new Rect(headerRect.x + pillWidth + 6f, filterY, pillWidth, 26f), "RR_Perks_FilterAvailable".Translate(), PerkFilterMode.Available);
+            DrawFilterButton(new Rect(headerRect.x + (pillWidth + 6f) * 2f, filterY, pillWidth, 26f), "RR_Perks_FilterUnlocked".Translate(), PerkFilterMode.Unlocked);
+
+            Text.Anchor = TextAnchor.UpperLeft;
+            GUI.color = new Color(1f, 1f, 1f, 0.25f);
+            Widgets.DrawLineHorizontal(headerRect.x, headerRect.yMax - 2f, headerRect.width);
+            GUI.color = Color.white;
+        }
+
+        private void DrawFilterButton(Rect rect, string label, PerkFilterMode mode)
+        {
+            bool selected = filterMode == mode;
+            if (selected)
+            {
+                Widgets.DrawBoxSolid(rect, new Color(0.32f, 0.45f, 0.62f, 0.85f));
+                Widgets.DrawBox(rect, 1);
+            }
+
+            if (Widgets.ButtonText(rect, label, !selected, true, true))
+            {
+                if (filterMode != mode)
+                {
+                    filterMode = mode;
+                    scrollbarPos = Vector2.zero;
+                    SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(null);
+                }
+            }
+        }
+
+        private float DrawPerks(Rect viewRect, Pawn pawn, FullnessAndDietStats_ThingComp fdsComp)
+        {
+            float curY = 4f;
+            int visibleCount = 0;
+
+            curY = DrawTierSection("RR_Basic_Perks_Title".Translate(), Perks.basicPerks, viewRect, curY, pawn, fdsComp, ref visibleCount);
+            curY = DrawTierSection("RR_Advanced_Perks_Title".Translate(), Perks.advancedPerks, viewRect, curY, pawn, fdsComp, ref visibleCount);
+            curY = DrawTierSection("RR_Elite_Perks_Title".Translate(), Perks.elitePerks, viewRect, curY, pawn, fdsComp, ref visibleCount);
+            curY = DrawTierSection("RR_Ultimate_Perks_Title".Translate(), Perks.ultimatePerks, viewRect, curY, pawn, fdsComp, ref visibleCount);
+
+            if (Perks.abilities != null && Perks.abilities.Count > 0)
+                curY = DrawTierSection("RR_Abilities_Title".Translate(), Perks.abilities, viewRect, curY, pawn, fdsComp, ref visibleCount);
+
+            if (visibleCount == 0)
+            {
+                Text.Font = GameFont.Small;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = Color.gray;
+                Widgets.Label(new Rect(viewRect.x, curY + 24f, viewRect.width, 32f), "RR_Perks_NoneMatchFilter".Translate());
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft;
+                curY += 80f;
+            }
+
+            return curY + 8f;
+        }
+
+        private float DrawTierSection(
+            string tierTitle,
+            List<Perk> sourcePerks,
+            Rect viewRect,
+            float curY,
+            Pawn pawn,
+            FullnessAndDietStats_ThingComp fdsComp,
+            ref int totalVisibleCount)
+        {
+            if (sourcePerks == null || sourcePerks.Count == 0)
+                return curY;
+
+            List<Perk> visiblePerks = new List<Perk>(sourcePerks.Count);
+            for (int i = 0; i < sourcePerks.Count; i++)
+            {
+                Perk perk = sourcePerks[i];
+                if (!(perk.showPerkInMenu is null || perk.showPerkInMenu(fdsComp) || GlobalSettings.showAllPerks))
+                    continue;
+
+                int currentLevel = fdsComp.GetPerkLevel(perk.perkName);
+                if (filterMode == PerkFilterMode.Unlocked && currentLevel <= 0)
+                    continue;
+
+                if (filterMode == PerkFilterMode.Available)
+                {
+                    SuccessReport report = perk.eligibilityValidator(fdsComp, perk);
+                    if (!report)
+                        continue;
+                }
+
+                visiblePerks.Add(perk);
+            }
+
+            if (visiblePerks.Count == 0)
+                return curY;
+
+            totalVisibleCount += visiblePerks.Count;
+
+            // Section heading
+            Text.Font = GameFont.Medium;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Rect headerRect = new Rect(viewRect.x, curY, viewRect.width, 28f);
+            Widgets.Label(headerRect, tierTitle.Truncate(viewRect.width));
+            GUI.color = new Color(1f, 1f, 1f, 0.30f);
+            Widgets.DrawLineHorizontal(viewRect.x, headerRect.yMax + 1f, viewRect.width);
+            GUI.color = Color.white;
+            curY = headerRect.yMax + 8f;
+
+            float cardWidth = (viewRect.width - CardGap * (Columns - 1)) / Columns;
+
+            for (int i = 0; i < visiblePerks.Count; i++)
+            {
+                int col = i % Columns;
+                int row = i / Columns;
+                Rect cardRect = new Rect(
+                    viewRect.x + col * (cardWidth + CardGap),
+                    curY + row * (CardHeight + CardGap),
+                    cardWidth,
+                    CardHeight);
+
+                DrawSinglePerkCard(visiblePerks[i], cardRect, pawn, fdsComp);
+            }
+
+            int totalRows = Mathf.CeilToInt(visiblePerks.Count / (float)Columns);
+            return curY + totalRows * (CardHeight + CardGap) + 10f;
+        }
+
+        private void DrawSinglePerkCard(Perk perk, Rect cardRect, Pawn pawn, FullnessAndDietStats_ThingComp comp)
+        {
+            int currentLevel = comp.GetPerkLevel(perk.perkName);
+            bool isMaxed = currentLevel >= perk.numberOfLevels && perk.numberOfLevels < 999;
+            SuccessReport eligibility = perk.eligibilityValidator(comp, perk);
+            bool canPurchase = (pawn.Faction == Faction.OfPlayer || Prefs.DevMode) && eligibility;
+
+            Color bgColor = isMaxed ? CardBgMaxed : (canPurchase ? CardBgAvailable : CardBgNormal);
+            Color borderColor = isMaxed ? CardBorderMaxed : (canPurchase ? CardBorderAvailable : CardBorderBlocked);
+
+            Widgets.DrawBoxSolid(cardRect, bgColor);
+            if (Mouse.IsOver(cardRect))
+                Widgets.DrawHighlight(cardRect);
+
+            GUI.color = borderColor;
+            Widgets.DrawBox(cardRect, 1);
+            GUI.color = Color.white;
+
+            // Top title
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            Rect titleRect = new Rect(cardRect.x + 4f, cardRect.y + 3f, cardRect.width - 8f, 22f);
+            string translatedTitle = perk.perkName.Translate();
+            Widgets.Label(titleRect, translatedTitle.Truncate(titleRect.width));
+
+            // Centered icon
+            Rect iconRect = new Rect(
+                cardRect.x + (cardRect.width - IconSize) * 0.5f,
+                titleRect.yMax + 2f,
+                IconSize,
+                IconSize);
+
+            if (!eligibility && !isMaxed)
+                GUI.color = new Color(0.55f, 0.55f, 0.55f, 0.85f);
+            GUI.DrawTexture(iconRect, perk.perkIcon);
+            GUI.color = Color.white;
+
+            if (!eligibility && !isMaxed)
+            {
+                Rect lockBadgeRect = new Rect(iconRect.xMax - 18f, iconRect.y, 18f, 18f);
+                GUI.DrawTexture(lockBadgeRect, Perks.blockedTexture);
+            }
+
+            // Bottom level & cost row
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Rect levelRect = new Rect(cardRect.x + 6f, cardRect.yMax - 20f, cardRect.width * 0.55f, 18f);
+            if (isMaxed)
+            {
+                GUI.color = MaxBadgeTextColor;
+                Widgets.Label(levelRect, $"MAX ({currentLevel})");
+            }
+            else
+            {
+                Widgets.Label(levelRect, $"{currentLevel}/{perk.numberOfLevels}");
+            }
+            GUI.color = Color.white;
+
+            Text.Anchor = TextAnchor.MiddleRight;
+            Rect costRect = new Rect(cardRect.x + cardRect.width * 0.45f, cardRect.yMax - 20f, cardRect.width * 0.55f - 6f, 18f);
+            if (!isMaxed)
+            {
+                GUI.color = comp.perkLevels.availablePoints >= perk.cost ? BadgePointsReadyColor : Color.gray;
+                Widgets.Label(costRect, $"{perk.cost}pt");
+                GUI.color = Color.white;
+            }
+
+            Text.Anchor = TextAnchor.UpperLeft;
+
+            TooltipHandler.TipRegion(cardRect, () =>
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine(translatedTitle);
+                if (!eligibility)
+                {
+                    sb.AppendLine();
+                    sb.AppendLine(eligibility.reason.ToUpperInvariant());
+                }
+
+                if (pawn.Faction != Faction.OfPlayer && !Prefs.DevMode)
+                {
+                    sb.AppendLine();
+                    sb.AppendLine("RR_Perks_ReadOnlyNonColonist".Translate());
+                }
+
+                sb.AppendLine();
+                sb.AppendLine(perk.description.Translate(pawn));
+                sb.AppendLine();
+                sb.AppendLine($"{"RR_Perks_CostPerLevel".Translate()}: {perk.cost}");
+                sb.AppendLine($"{"RR_Perks_CurrentLevel".Translate()}: {currentLevel}/{perk.numberOfLevels}");
+                return sb.ToString().TrimEnd();
+            }, GenText.StableStringHash("RR_Perk_" + perk.perkName));
+
+            MouseoverSounds.DoRegion(cardRect);
+            if (Widgets.ButtonInvisible(cardRect, true))
+            {
+                if (canPurchase)
+                {
+                    SoundDefOf.Click.PlayOneShotOnCamera(null);
+                    perk.onClickEvent?.Invoke(comp, perk);
+                }
+                else
                 {
                     SoundDefOf.Designate_Failed.PlayOneShotOnCamera(null);
-                    //Put anything that needs to happen on click of prohibited button here
                 }
             }
-
-            TooltipHandler.TipRegion(drawRect, () => 
-            {
-                StringBuilder stringBuilder = new StringBuilder();
-                if (!shouldBeAvailable)
-                {
-                    stringBuilder.AppendLine(shouldBeAvailable.reason.ToUpper());
-                    stringBuilder.AppendLine();
-                }
-
-                stringBuilder.AppendLine(perk.description.Translate(PawnToShowInfoAbout));
-                stringBuilder.AppendLine();
-                stringBuilder.AppendLine($"Point cost per level: {perk.cost}");
-                stringBuilder.AppendLine();
-                stringBuilder.AppendLine("Current Level: " + comp.perkLevels.PerkToLevels[perk.perkName] + "/" + perk.numberOfLevels);
-
-                return  stringBuilder.ToString();
-            }, 
-            426911630 + entryIndex);
-
-            if (Widgets.ButtonImage(drawRect, perk.perkIcon))
-            {
-                SoundDefOf.Click.PlayOneShotOnCamera(null);
-                perk.onClickEvent(comp, perk);
-            }
-
-            if (!shouldBeAvailable)
-            {
-                //Put no behavior here
-                Widgets.ButtonImage(drawRect, blockedTexture);
-            }
         }
-
-        private Rect CalculateSizeOfPerksContainingRect(Rect containingRect, int numberOfPerkIcons, Vector2 sizeOfEachIconArea) 
-        {
-            int numberOfIconsPerRow = (int)(containingRect.width / sizeOfEachIconArea.x);
-            
-            int numberOfRows = (int)(Mathf.CeilToInt(numberOfPerkIcons / numberOfIconsPerRow));
-
-            Rect resultRect = new Rect(containingRect);
-            resultRect.height = Mathf.Max(resultRect.height, numberOfRows * sizeOfEachIconArea.y);
-
-            return resultRect;
-        }
-
-
-        private Vector2 scrollbarPos = new Vector2();
-
-        public static Vector2 basePawnCardSize = new Vector2(480f, 455f);
-
-
     }
-
-
-
-
 }

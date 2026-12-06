@@ -23,41 +23,19 @@ namespace RimRound.UI
 
 		public WeightGizmo_NutritionBar(Pawn pawn)
 		{
-			needFood = pawn.needs.food;
+			needFood = pawn?.needs?.food;
 		}
 
 
 		public void DrawOnGUI(Rect inRect, float yPos, float customMargin = -1f, bool drawArrows = false, bool doTooltip = true, Rect? rectForTooltip = null)
 		{
-			List<float> threshPercentCopy = Traverse.Create(needFood).Field("threshPercent").GetValue() as List<float>;
+			if (needFood == null || needFood.MaxLevel <= 0f)
+				return;
 
-			if (threshPercentCopy == null)
-			{
-				threshPercentCopy = new List<float>();
-			}
-			threshPercentCopy.Clear();
-		 	threshPercentCopy.Add(needFood.PercentageThreshHungry);
-			threshPercentCopy.Add(needFood.PercentageThreshUrgentlyHungry);
-
+			float hungryThresh = needFood.PercentageThreshHungry;
+			float urgentlyHungryThresh = needFood.PercentageThreshUrgentlyHungry;
 
 			Rect containingRect = rectForTooltip ?? inRect;
-
-			if (Mouse.IsOver(containingRect))
-			{
-				Widgets.DrawHighlight(containingRect);
-			}
-
-			/*
-			if (doTooltip && Mouse.IsOver(containingRect))
-			{
-				TooltipHandler.TipRegion(containingRect, new TipSignal(() => needFood.GetTipString(), containingRect.GetHashCode()));
-			}
-			*/
-
-
-
-
-
 
 			float maxFoodValue = 1f;
 			if (needFood.def.scaleBar && needFood.MaxLevel < 1f)
@@ -78,6 +56,13 @@ namespace RimRound.UI
 
 			yPosition = backgroundBar.y;
 
+			if (Mouse.IsOver(backgroundBar))
+			{
+				Widgets.DrawHighlight(backgroundBar);
+				if (doTooltip)
+					TooltipHandler.TipRegion(backgroundBar, new TipSignal(() => needFood.GetTipString(), backgroundBar.GetHashCode()));
+			}
+
 			Rect barRect;
 			
 			if (enabled)
@@ -91,14 +76,8 @@ namespace RimRound.UI
 				Widgets.FillableBarChangeArrows(backgroundBar, needFood.GUIChangeArrow);
 			}
 
-			//Adds the little dashes every threshPercentCopy[i]
-			if (threshPercentCopy != null)
-			{
-				for (int i = 0; i < threshPercentCopy.Count; i++)
-				{
-					DrawBarThreshold(barRect, threshPercentCopy[i] * maxFoodValue);
-				}
-			}
+			DrawBarThreshold(barRect, hungryThresh * maxFoodValue);
+			DrawBarThreshold(barRect, urgentlyHungryThresh * maxFoodValue);
 
 			//If the food maxvalue is more than num5 (in this case 1) draw an extra divider.
 			if (needFood.def.scaleBar)
@@ -249,7 +228,7 @@ namespace RimRound.UI
 				//If the max isn't null but the threshold is
 				else if (thresholdSlider == null)
 				{
-					maxSlider.BarPercentage = first;
+					maxSlider.BarPercentage = second;
 				}
 				else
 				{
