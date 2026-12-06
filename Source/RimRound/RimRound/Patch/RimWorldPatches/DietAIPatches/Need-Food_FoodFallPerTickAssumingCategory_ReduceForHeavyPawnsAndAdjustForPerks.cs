@@ -51,11 +51,11 @@ namespace RimRound.Patch
                 case HungerCategory.Fed:
                     return 1;
                 case HungerCategory.Hungry:
-                    return 1 / (0.3f * Utilities.HediffUtility.KilosToSeverityWithBaseWeight(p.Weight()) + 1);
+                    return Utilities.HediffUtility.WeightRateMultiplier(p, 0.3f);
                 case HungerCategory.UrgentlyHungry:
-                    return 1 / (Utilities.HediffUtility.KilosToSeverityWithBaseWeight(p.Weight()) + 1);
+                    return Utilities.HediffUtility.WeightRateMultiplier(p, 1f);
                 case HungerCategory.Starving:
-                    return 0f;
+                    return p.WeightHediff() == null ? 1f : 0f;
                 default:
                     return 0f;
             }

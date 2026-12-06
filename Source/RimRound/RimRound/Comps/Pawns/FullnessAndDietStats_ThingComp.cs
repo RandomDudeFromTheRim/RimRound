@@ -72,56 +72,32 @@ namespace RimRound.Comps
 
             ExposeStatBonuses();
             ExposePerkLevels();
-            ExposeWeightRequests();
+            ExposeWeightRequests(activeWeightGainRequests, "rrPendingWeightGains");
+            ExposeWeightRequests(activeWeightLossRequests, "rrPendingWeightReversals");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
                 InitValuesOnLoad();
         }
 
-        private void ExposeWeightRequests()
+        private static void ExposeWeightRequests(Queue<WeightGainRequest> queue, string label)
         {
-            List<ScribedWeightRequest> gainList = null;
-            List<ScribedWeightRequest> lossList = null;
-
             if (Scribe.mode == LoadSaveMode.Saving)
             {
-                if (activeWeightGainRequests != null && activeWeightGainRequests.Count > 0)
-                {
-                    gainList = new List<ScribedWeightRequest>(activeWeightGainRequests.Count);
-                    foreach (var req in activeWeightGainRequests)
-                        gainList.Add(new ScribedWeightRequest(req));
-                }
-                if (activeWeightLossRequests != null && activeWeightLossRequests.Count > 0)
-                {
-                    lossList = new List<ScribedWeightRequest>(activeWeightLossRequests.Count);
-                    foreach (var req in activeWeightLossRequests)
-                        lossList.Add(new ScribedWeightRequest(req));
-                }
+                if (queue == null || queue.Count == 0)
+                    return;
+                var entries = queue.Select(request => new SavedWeightRequest(request)).ToList();
+                Scribe_Collections.Look(ref entries, label, LookMode.Deep);
             }
-
-            Scribe_Collections.Look(ref gainList, "activeWeightGainRequests", LookMode.Deep);
-            Scribe_Collections.Look(ref lossList, "activeWeightLossRequests", LookMode.Deep);
-
-            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            else if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
-                activeWeightGainRequests = new Queue<WeightGainRequest>();
-                if (gainList != null)
-                {
-                    for (int i = 0; i < gainList.Count; i++)
-                    {
-                        if (gainList[i] != null)
-                            activeWeightGainRequests.Enqueue(gainList[i].ToStruct());
-                    }
-                }
-
-                activeWeightLossRequests = new Queue<WeightGainRequest>();
-                if (lossList != null)
-                {
-                    for (int i = 0; i < lossList.Count; i++)
-                    {
-                        if (lossList[i] != null)
-                            activeWeightLossRequests.Enqueue(lossList[i].ToStruct());
-                    }
-                }
+                List<SavedWeightRequest> entries = null;
+                Scribe_Collections.Look(ref entries, label, LookMode.Deep);
+                queue.Clear();
+                // Older saves have no pending-request nodes.
+                if (entries == null)
+                    return;
+                foreach (var entry in entries)
+                    if (entry != null)
+                        queue.Enqueue(entry.Request);
             }
         }
 
@@ -477,45 +453,58 @@ namespace RimRound.Comps
 
         public void ProcessWeightLossRequests(int ticksBetweenChecks)
         {
-            if (!parent.IsHashIntervalTick(ticksBetweenChecks))
-                return;
-
-            if (this.activeWeightLossRequests.Count > 0)
-            {
-                int currentTick = Find.TickManager.TicksGame;
-                if (this.activeWeightLossRequests.Peek().tickToApplyOn > currentTick)
-                    return;
-
-                WeightGainRequest gainRequest = this.activeWeightLossRequests.Dequeue();
-
-                ChangeWeightAndUpdateSprite(gainRequest);
-            }
-
-
+            if (activeWeightLossRequests.Count > 0 && parent.IsHashIntervalTick(ticksBetweenChecks)
+                && TryTakeDueWeightRequest(activeWeightLossRequests, Find.TickManager.TicksGame, out var request))
+                ChangeWeightAndUpdateSprite(request);
         }
 
         public void ProcessWeightGainRequests(int ticksBetweenChecks)
         {
-            if (!parent.IsHashIntervalTick(ticksBetweenChecks))
+            if (activeWeightGainRequests.Count == 0 || !parent.IsHashIntervalTick(ticksBetweenChecks))
                 return;
 
-            if (this.activeWeightGainRequests.Count > 0)
+            int currentTick = Find.TickManager.TicksGame;
+            if (TryTakeDueWeightRequest(activeWeightGainRequests, currentTick, out var request))
             {
-                int currentTick = Find.TickManager.TicksGame;
-                if (this.activeWeightGainRequests.Peek().tickToApplyOn > currentTick)
-                    return;
-
-                WeightGainRequest gainRequest = this.activeWeightGainRequests.Dequeue();
-
-
-                float gainedSeverity = ChangeWeightAndUpdateSprite(gainRequest);
-                CreateWLRequestIfNonZeroDuration(currentTick, gainRequest, gainedSeverity);
-
+                float appliedSeverity = ChangeWeightAndUpdateSprite(request);
+                CreateWLRequestIfNonZeroDuration(currentTick, request, appliedSeverity);
             }
-
-            return;
         }
 
+        private static bool TryTakeDueWeightRequest(Queue<WeightGainRequest> queue, int currentTick, out WeightGainRequest request)
+        {
+            // Callers can enqueue out of order. Pick the earliest due tick, keeping FIFO for ties.
+            request = default;
+            int index = 0;
+            int selected = -1;
+            foreach (var candidate in queue)
+            {
+                if (candidate.tickToApplyOn <= currentTick
+                    && (selected < 0 || candidate.tickToApplyOn < request.tickToApplyOn))
+                {
+                    request = candidate;
+                    selected = index;
+                }
+                index++;
+            }
+
+            if (selected < 0)
+                return false;
+            if (selected == 0)
+            {
+                queue.Dequeue();
+                return true;
+            }
+
+            // Preserve the order of every request that stays queued.
+            for (int i = 0; i < index; i++)
+            {
+                var candidate = queue.Dequeue();
+                if (i != selected)
+                    queue.Enqueue(candidate);
+            }
+            return true;
+        }
 
         /// <summary>
         /// Actually applies weight gain request to pawn and updates sprite.
@@ -524,13 +513,21 @@ namespace RimRound.Comps
         /// <returns>Change in severity</returns>
         private float ChangeWeightAndUpdateSprite(WeightGainRequest gainRequest)
         {
-            float actualGainedSeverity = Utilities.HediffUtility.AddHediffSeverity(
+            Pawn pawn = this.parent.AsPawn();
+            var weight = pawn.WeightHediff();
+            if (weight == null)
+                return 0f;
+
+            // AddHediffSeverity reports the requested change, even when caps or perks block it.
+            float previousSeverity = weight.Severity;
+            Utilities.HediffUtility.AddHediffSeverity(
                  Defs.HediffDefOf.RimRound_Weight,
-                 this.parent.AsPawn(),
+                 pawn,
                  Utilities.HediffUtility.KilosToSeverityWithoutBaseWeight(gainRequest.amountToGain),
                  false,
                  false,
                  gainRequest.useMultipliers);
+            float actualGainedSeverity = weight.Severity - previousSeverity;
 
             var pbtThingComp = parent.TryGetComp<PawnBodyType_ThingComp>();
             if (pbtThingComp != null) 
@@ -553,7 +550,8 @@ namespace RimRound.Comps
 
         private void CreateWLRequestIfNonZeroDuration(int currentTick, WeightGainRequest gainRequest, float severityChangeFromPriorGain)
         {
-            if (gainRequest.duration > 0)
+            if (gainRequest.duration > 0 && severityChangeFromPriorGain != 0f
+                && !float.IsNaN(severityChangeFromPriorGain) && !float.IsInfinity(severityChangeFromPriorGain))
             {
                 this.activeWeightLossRequests.Enqueue(
                     new WeightGainRequest(
@@ -1154,6 +1152,30 @@ namespace RimRound.Comps
         public Dictionary<string, int> PerkToLevels;
     }
 
+    internal sealed class SavedWeightRequest : IExposable
+    {
+        public SavedWeightRequest() { }
+        public SavedWeightRequest(WeightGainRequest request) { Request = request; }
+
+        public WeightGainRequest Request;
+
+        public void ExposeData()
+        {
+            // Write invariant decimal text so a different locale cannot change the dose.
+            string kilograms = Scribe.mode == LoadSaveMode.Saving
+                ? Request.amountToGain.ToString("R", System.Globalization.CultureInfo.InvariantCulture)
+                : null;
+            Scribe_Values.Look(ref kilograms, "kilograms");
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+                float.TryParse(kilograms, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out Request.amountToGain);
+            Scribe_Values.Look(ref Request.tickToApplyOn, "dueTick");
+            Scribe_Values.Look(ref Request.duration, "duration");
+            Scribe_Values.Look(ref Request.triggerMessages, "triggerMessages");
+            Scribe_Values.Look(ref Request.useMultipliers, "useMultipliers", true);
+        }
+    }
+
     public struct WeightGainRequest
     {
         /// <param name="amountToGain">Amount of weight to gain in kilograms.</param>
@@ -1174,38 +1196,6 @@ namespace RimRound.Comps
         public bool triggerMessages;
         public bool useMultipliers;
     }
-
-    public class ScribedWeightRequest : IExposable
-    {
-        public float amountToGain;
-        public int tickToApplyOn;
-        public int duration;
-        public bool triggerMessages;
-        public bool useMultipliers;
-
-        public ScribedWeightRequest() { }
-
-        public ScribedWeightRequest(WeightGainRequest req)
-        {
-            amountToGain = req.amountToGain;
-            tickToApplyOn = req.tickToApplyOn;
-            duration = req.duration;
-            triggerMessages = req.triggerMessages;
-            useMultipliers = req.useMultipliers;
-        }
-
-        public WeightGainRequest ToStruct() => new WeightGainRequest(amountToGain, tickToApplyOn, duration, triggerMessages, useMultipliers);
-
-        public void ExposeData()
-        {
-            Scribe_Values.Look(ref amountToGain, "amountToGain", 0f);
-            Scribe_Values.Look(ref tickToApplyOn, "tickToApplyOn", 0);
-            Scribe_Values.Look(ref duration, "duration", 0);
-            Scribe_Values.Look(ref triggerMessages, "triggerMessages", false);
-            Scribe_Values.Look(ref useMultipliers, "useMultipliers", true);
-        }
-    }
-
 
     public enum DietMode
     {
