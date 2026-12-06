@@ -200,7 +200,8 @@ namespace RimRound.Comps
 
             if (Disabled) { return; }
 
-            if (!parent.Spawned && !parent.AsPawn().IsCaravanMember())
+            bool onFatteningPlatform = parent.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform;
+            if (!parent.Spawned && !parent.AsPawn().IsCaravanMember() && !onFatteningPlatform)
                 return;
 
             ProcessWeightGainRequests(GlobalSettings.ticksBetweenWeightGainRequestProcess.threshold);
@@ -537,9 +538,9 @@ namespace RimRound.Comps
                 if (bodyUpdated)
                 {
                     SoundDef bwomfSound = Utilities.SoundUtility.GetBwomfSoundByWeight(parent.AsPawn());
-                    if (SoundUtility.PawnShouldPlaySound(parent.AsPawn())) 
+                    if (bwomfSound != null && SoundUtility.PawnShouldPlaySound(parent.AsPawn()) && parent.MapHeld != null && parent.PositionHeld.IsValid) 
                     {
-                        bwomfSound.PlayOneShot(SoundInfo.InMap(new TargetInfo(this.parent)));
+                        bwomfSound.PlayOneShot(SoundInfo.InMap(new TargetInfo(parent.PositionHeld, parent.MapHeld)));
                     }
                 }
             }
@@ -601,9 +602,18 @@ namespace RimRound.Comps
                 return;
 
             Pawn pawn = (Pawn)parent;
+            float strainDampening = 1f;
+            if (parent.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform platform)
+            {
+                float stab = platform.GetActiveStabilizationFactor();
+                strainDampening = Mathf.Clamp(1f - stab * 0.65f, 0.15f, 1f);
+                // Safe/Stretch modes with active stabilizers dampen strain buildup during digestion ticks too.
+                over *= strainDampening;
+            }
+
             int ticks = GlobalSettings.ticksPerHungerCheck.threshold;
             float strain = Hediffs.Hediff_RROverfilled.StrainStomach(pawn, over, ticks);
-            if (strain < 1f && !Rand.Chance(Hediffs.Hediff_RROverfilled.RuptureChancePerCheck(strain, ticks)))
+            if (strain < 1f && !Rand.Chance(Hediffs.Hediff_RROverfilled.RuptureChancePerCheck(strain, ticks) * strainDampening))
                 return;
 
             if (pawn.Spawned && Rand.Chance(0.5f))

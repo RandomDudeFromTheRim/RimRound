@@ -10,5 +10,10 @@ namespace RimRound.FeedingTube.Comps
     public class FoodTransmitter_CompProperties : CompProperties
     {
         public bool isOneWay = false;
+
+        public FoodTransmitter_CompProperties()
+        {
+            compClass = typeof(FoodTransmitter_ThingComp);
+        }
     }
 }

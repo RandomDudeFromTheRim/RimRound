@@ -1,73 +1,34 @@
 using RimRound.FeedingTube.Comps;
 using RimWorld;
-using System;
-using System.Collections;
-using System.Reflection;
 using System.Text;
-using UnityEngine;
 using Verse;
 
 namespace RimRound.FeedingTube
 {
     /// <summary>
-    /// Bridge building that taps Vanilla Nutrient Paste Expanded's PipeSystem network
-    /// (VNPE_NutrientPasteNet) via reflection and pumps paste directly into RimRound's
-    /// liquid Food Network (FoodNet or Food Network v2 via FoodNetworkAccess.Current).
+    /// Legacy save-compat bridge building (retired from build menus in favor of RR_FoodConverter).
+    /// Uses PipeSystem.CompResource directly (matching Building_FoodConverter) so existing saves
+    /// containing an RR_VNPEPasteInlet continue running with zero errors.
     /// </summary>
     public class Building_VNPEPasteInlet : Building
     {
         private CompPowerTrader powerComp;
-        private ThingComp vnpeResourceComp;
+        private PipeSystem.CompResource vnpeComp;
+        private FoodNetTrader_ThingComp foodTrader;
 
         private const int TransferInterval = 60;
-        private const float PasteUnitsPerPulse = 1f;       // 1 VNPE paste unit = 0.9 nutrition
+        private const float PasteUnitsPerPulse = 1f;
         private const float NutritionPerPasteUnit = 0.9f;
-        private const float PasteFullnessRatio = 0.9f;
-
-        private static bool reflectionInit;
-        private static Type compResourceType;
-        private static PropertyInfo pipeNetProp;
-        private static PropertyInfo storedProp;
-        private static FieldInfo storagesField;
-        private static MethodInfo drawAmongStorageMethod;
+        private const float PasteFullnessRatio = 1f;
 
         private bool transferringNow;
-
-        private static void EnsureReflection()
-        {
-            if (reflectionInit)
-                return;
-            reflectionInit = true;
-            compResourceType = GenTypes.GetTypeInAnyAssembly("PipeSystem.CompResource");
-            if (compResourceType == null)
-                return;
-
-            pipeNetProp = compResourceType.GetProperty("PipeNet", BindingFlags.Public | BindingFlags.Instance);
-            Type pipeNetType = pipeNetProp?.PropertyType;
-            if (pipeNetType == null)
-                return;
-
-            storedProp = pipeNetType.GetProperty("Stored", BindingFlags.Public | BindingFlags.Instance);
-            storagesField = pipeNetType.GetField("storages", BindingFlags.Public | BindingFlags.Instance);
-            drawAmongStorageMethod = pipeNetType.GetMethod("DrawAmongStorage", BindingFlags.Public | BindingFlags.Instance);
-        }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
             powerComp = GetComp<CompPowerTrader>();
-            EnsureReflection();
-            if (compResourceType != null && AllComps != null)
-            {
-                for (int i = 0; i < AllComps.Count; i++)
-                {
-                    if (compResourceType.IsInstanceOfType(AllComps[i]))
-                    {
-                        vnpeResourceComp = AllComps[i];
-                        break;
-                    }
-                }
-            }
+            vnpeComp = GetComp<PipeSystem.CompResource>();
+            foodTrader = GetComp<FoodNetTrader_ThingComp>();
         }
 
         public override bool IsWorking() => (powerComp == null || powerComp.PowerOn) && transferringNow;
@@ -88,43 +49,26 @@ namespace RimRound.FeedingTube
 
         private bool TryTransferFromVNPE()
         {
-            if (vnpeResourceComp == null || pipeNetProp == null || storedProp == null || drawAmongStorageMethod == null)
+            PipeSystem.PipeNet pasteNet = vnpeComp?.PipeNet;
+            IFoodNetworkAccess access = FoodNetworkAccess.Current;
+            if (pasteNet == null || foodTrader == null || access == null)
                 return false;
 
-            var access = FoodNetworkAccess.Current;
-            if (access == null)
+            float fullnessNeeded = PasteUnitsPerPulse * NutritionPerPasteUnit * PasteFullnessRatio;
+            if (pasteNet.Stored < PasteUnitsPerPulse || access.FreeCapacity(this) < fullnessNeeded)
                 return false;
 
-            float freeFullness = access.FreeCapacity(this);
-            float fullnessPerUnit = NutritionPerPasteUnit * PasteFullnessRatio;
-            if (freeFullness < fullnessPerUnit)
+            pasteNet.DrawAmongStorage(PasteUnitsPerPulse, out float drawnMeals, null, drawFromOverflow: true);
+            if (drawnMeals <= 0f)
                 return false;
 
-            try
+            if (!access.TryStore(this, drawnMeals * NutritionPerPasteUnit, PasteFullnessRatio))
             {
-                object pipeNet = pipeNetProp.GetValue(vnpeResourceComp);
-                if (pipeNet == null)
-                    return false;
-
-                float stored = Convert.ToSingle(storedProp.GetValue(pipeNet));
-                if (stored < PasteUnitsPerPulse)
-                    return false;
-
-                object storages = storagesField?.GetValue(pipeNet);
-                if (storages == null)
-                    return false;
-
-                if (!access.TryStore(this, PasteUnitsPerPulse * NutritionPerPasteUnit, PasteFullnessRatio))
-                    return false;
-
-                drawAmongStorageMethod.Invoke(pipeNet, new object[] { PasteUnitsPerPulse, storages });
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Log.WarningOnce($"[RimRound] VNPE Paste Inlet transfer failed: {ex.Message}", thingIDNumber ^ 0x4E50);
+                pasteNet.DistributeAmongStorage(drawnMeals, out _);
                 return false;
             }
+
+            return true;
         }
 
         public override string GetInspectString()
@@ -132,8 +76,8 @@ namespace RimRound.FeedingTube
             StringBuilder sb = new StringBuilder(base.GetInspectString());
             if (sb.Length > 0) sb.AppendLine();
             sb.Append(transferringNow
-                ? "Bridging VNPE nutrient paste into RimRound Food Network."
-                : "Idle (waiting for VNPE paste supply or RimRound tank space).");
+                ? "Bridging VNPE nutrient paste into RimRound Food Network (superseded by Food Converter)."
+                : "Idle (superseded by Food Converter — safe to deconstruct).");
             return sb.ToString();
         }
     }

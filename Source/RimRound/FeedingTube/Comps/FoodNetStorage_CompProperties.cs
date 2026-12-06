@@ -9,5 +9,10 @@ namespace RimRound.FeedingTube.Comps
     public class FoodNetStorage_CompProperties : FoodTransmitter_CompProperties
     {
         public float capacity = 5f;
+
+        public FoodNetStorage_CompProperties()
+        {
+            compClass = typeof(FoodNetStorage_ThingComp);
+        }
     }
 }

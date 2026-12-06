@@ -8,6 +8,9 @@ namespace RimRound.FeedingTube.Comps
 {
     public class FoodNetTrader_CompProperties : FoodTransmitter_CompProperties
     {
-
+        public FoodNetTrader_CompProperties()
+        {
+            compClass = typeof(FoodNetTrader_ThingComp);
+        }
     }
 }

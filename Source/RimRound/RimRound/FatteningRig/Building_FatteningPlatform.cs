@@ -104,6 +104,9 @@ namespace RimRound.FatteningRig
 
             heldStartTick = Find.TickManager?.TicksGame ?? 0;
             cachedPadScale = CurrentPadScale;
+            var fnd = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+            if (fnd != null)
+                fnd.IsConnectedToFeedingMachine = true;
             NotifyLinkedModulesChanged();
             SoundDefOf.Tick_High.PlayOneShotOnCamera(null);
             return true;
@@ -129,6 +132,10 @@ namespace RimRound.FatteningRig
 
             if (released != null && !released.Dead)
             {
+                var fnd = released.TryGetComp<FullnessAndDietStats_ThingComp>();
+                if (fnd != null)
+                    fnd.IsConnectedToFeedingMachine = false;
+
                 Hediff stab = released.health?.hediffSet?.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamedSilentFail("RR_PlatformStabilized"));
                 if (stab != null)
                     released.health.RemoveHediff(stab);
@@ -189,6 +196,13 @@ namespace RimRound.FatteningRig
                 // Keep rest topped slightly since they are strapped onto a cushioned hydraulic pad.
                 if (held.needs?.rest != null && held.needs.rest.CurLevel < 0.7f)
                     held.needs.rest.CurLevel = Mathf.Min(0.7f, held.needs.rest.CurLevel + 0.008f);
+
+                // Refresh body sprite live as weight climbs on the expanding pad (CompTickRare may not fire inside ThingOwner).
+                if (held.TryGetComp<PawnBodyType_ThingComp>() is PawnBodyType_ThingComp pbt)
+                {
+                    if (BodyTypeUtility.UpdatePawnSprite(held, pbt.PersonallyExempt, pbt.CategoricallyExempt, false, true))
+                        held.Drawer?.renderer?.SetAllGraphicsDirty();
+                }
             }
         }
 

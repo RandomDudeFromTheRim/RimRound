@@ -21,7 +21,11 @@
     <thingCategories>
       <li>BuildingsProduction</li>
     </thingCategories>
-    <designationCategory>Production</designationCategory>
+    <!-- Retired from build menu: RR_FoodConverter already bridges VNPE paste <-> RimRound FoodNet bidirectionally. Kept for save compatibility. -->
+    <placeWorkers>
+      <li>RimRound.FeedingTube.FoodTransmitter_PlaceWorker</li>
+    </placeWorkers>
+    <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
     <statBases>
       <MaxHitPoints>150</MaxHitPoints>
       <WorkToBuild>1800</WorkToBuild>
@@ -41,7 +45,9 @@
       <li Class="PipeSystem.CompProperties_Resource">
         <pipeNet>VNPE_NutrientPasteNet</pipeNet>
       </li>
-      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties" />
+      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
+        <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
+      </li>
     </comps>
   </ThingDef>
 </Defs>

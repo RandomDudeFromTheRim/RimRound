@@ -278,13 +278,15 @@ namespace RimRound.Utilities
 
         public static void ThrowValueText(Pawn pawn, float value, int precision = 1, float minimumDisplayMagnitude = 0.01f)
         {
-            Vector3 position = pawn.Position.ToVector3();
             Map map = pawn.MapHeld;
+            IntVec3 pos = pawn.PositionHeld;
 
             // Caravan members, pawns held inside another pawn and anything else off the map
             // have no map to throw text on - the weight itself still changes.
-            if (map == null)
+            if (map == null || !pos.IsValid)
                 return;
+
+            Vector3 position = pos.ToVector3();
 
             if (Mathf.Abs(value) < minimumDisplayMagnitude)
                 return;

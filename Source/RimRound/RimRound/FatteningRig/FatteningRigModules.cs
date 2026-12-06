@@ -214,11 +214,48 @@ namespace RimRound.FatteningRig
             };
         }
 
+        private bool IsLinkedToFoodPipe()
+        {
+            var trader = GetComp<RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp>();
+            if (trader?.FoodNet != null)
+                return true;
+            if (Map == null)
+                return false;
+            CellRect rect = this.OccupiedRect();
+            foreach (IntVec3 cell in rect)
+            {
+                if (HasOtherFoodTransmitterAt(cell))
+                    return true;
+                for (int d = 0; d < 4; d++)
+                {
+                    IntVec3 adj = cell + GenAdj.CardinalDirections[d];
+                    if (!rect.Contains(adj) && HasOtherFoodTransmitterAt(adj))
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        private bool HasOtherFoodTransmitterAt(IntVec3 cell)
+        {
+            if (!cell.InBounds(Map))
+                return false;
+            List<Thing> list = Map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] != this && list[i].TryGetComp<RimRound.FeedingTube.Comps.FoodTransmitter_ThingComp>() != null)
+                    return true;
+            }
+            return false;
+        }
+
         public override string GetInspectString()
         {
             StringBuilder sb = new StringBuilder(base.GetInspectString());
             if (sb.Length > 0) sb.AppendLine();
             sb.Append($"Pump throughput: {SpeedMultiplier:F0}x ({BaseNutritionPerPulse * SpeedMultiplier:F2} nut/sec) | Linked platforms: {LinkedBuildings?.Count ?? 0}");
+            sb.AppendLine();
+            sb.Append(IsLinkedToFoodPipe() ? "Food pipe: Connected" : "Food pipe: Not connected (internal tank only)");
             return sb.ToString();
         }
 
@@ -486,7 +523,8 @@ namespace RimRound.FatteningRig
             int normalCount = Mathf.FloorToInt(storedNormalMilk);
             if (normalCount > 0)
             {
-                ThingDef milkDef = DefDatabase<ThingDef>.GetNamedSilentFail("HumanMilk")
+                ThingDef milkDef = DefDatabase<ThingDef>.GetNamedSilentFail("SEX_BreastMilk")
+                    ?? DefDatabase<ThingDef>.GetNamedSilentFail("HumanMilk")
                     ?? DefDatabase<ThingDef>.GetNamedSilentFail("Milk");
                 if (milkDef != null)
                 {

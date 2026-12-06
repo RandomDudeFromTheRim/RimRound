@@ -9,7 +9,7 @@
     <thingClass>RimRound.FeedingTube.Building_FoodConverter</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
-      <texPath>Things/Building/Production/FoodRefiner</texPath>
+      <texPath>Things/Building/Production/RR_VNPEPasteInlet</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2, 2)</drawSize>
       <damageData>
