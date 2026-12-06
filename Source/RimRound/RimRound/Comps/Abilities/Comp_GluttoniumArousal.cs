@@ -22,7 +22,7 @@ namespace RimRound.Comps
 
         static void Postfix_NeedInterval(Pawn ___pawn)
         {
-            if (___pawn is null || !___pawn.RaceProps.Humanlike)
+            if (___pawn is null || !___pawn.RaceProps.Humanlike || !Hediffs.Hediff_GluttoniumExposure.SupportsGluttoniumWeightGain(___pawn))
                 return;
 
             var exposure = ___pawn.health?.hediffSet?.GetFirstHediffOfDef(Defs.HediffDefOf.RR_GluttoniumExposure);

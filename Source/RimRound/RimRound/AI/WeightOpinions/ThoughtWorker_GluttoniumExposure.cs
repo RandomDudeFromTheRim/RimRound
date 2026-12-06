@@ -34,7 +34,7 @@ namespace RimRound.AI
 
         protected override ThoughtState CurrentStateInternal(Pawn p)
         {
-            if (!p.RaceProps.Humanlike || p.Dead)
+            if (!p.RaceProps.Humanlike || p.Dead || !Hediffs.Hediff_GluttoniumExposure.SupportsGluttoniumWeightGain(p))
                 return false;
 
             var attitude = p.TryGetComp<ThingComp_PawnAttitude>();
