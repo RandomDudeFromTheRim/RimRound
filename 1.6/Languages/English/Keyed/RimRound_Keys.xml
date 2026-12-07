@@ -752,4 +752,6 @@ VatgrownHumanRace,defaultSet</RR_RaceData>
 	<RR_Hub_GenderNone>None</RR_Hub_GenderNone>
 	<RR_Hub_NoAlienRaces>No Humanoid Alien Races species detected or matched by filter.</RR_Hub_NoAlienRaces>
 	<RR_Hub_NoMap>Load a colony map to view edible nutrition statistics.</RR_Hub_NoMap>
+  <RR_PlatformSelectOccupant>Select {0}</RR_PlatformSelectOccupant>
+  <RR_PlatformSelectOccupantDesc>Open the occupant's normal pawn tabs without releasing them.</RR_PlatformSelectOccupantDesc>
 </LanguageData>

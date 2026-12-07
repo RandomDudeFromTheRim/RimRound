@@ -447,14 +447,39 @@ namespace RimRound.FatteningRig
                     action = EjectContents
                 };
 
+                if (CanSelectOccupant(held))
+                {
+                    yield return new Command_Action
+                    {
+                        defaultLabel = "RR_PlatformSelectOccupant".Translate(held.LabelShort),
+                        defaultDesc = "RR_PlatformSelectOccupantDesc".Translate(),
+                        icon = TexCommand.SelectCarriedPawn,
+                        action = () => SelectOccupant(held)
+                    };
+                }
+
                 yield return new Command_Action
                 {
-                    defaultLabel = $"Inspect {held.LabelShort}",
+                    defaultLabel = $"Info card: {held.LabelShort}",
                     defaultDesc = $"Open {held.LabelShort}'s info card.",
                     icon = TexCommand.DesirePower,
                     action = () => Find.WindowStack.Add(new Dialog_InfoCard(held))
                 };
             }
+        }
+
+        private bool CanSelectOccupant(Pawn pawn) =>
+            pawn != null && ReferenceEquals(HeldPawn, pawn) && !pawn.Destroyed && !pawn.Dead;
+
+        private void SelectOccupant(Pawn pawn)
+        {
+            if (!Spawned || !CanSelectOccupant(pawn))
+                return;
+
+            // Use the same map selection as the Subcore Scanner for a pawn
+            // in its holder; this exposes the real pawn tabs without release.
+            Find.Selector.ClearSelection();
+            Find.Selector.Select(pawn, playSound: false);
         }
 
         public override string GetInspectString()
