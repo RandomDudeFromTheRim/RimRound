@@ -100,18 +100,16 @@ namespace RimRound.FatteningRig
     }
 
     // -------------------------------------------------------------------------
-    // MODULE 1: High-Capacity Industrial Slurry Pump (500 nutrition tank + FoodNet link)
+    // MODULE 1: Industrial Slurry Pump (on-demand FoodNet draw)
     // -------------------------------------------------------------------------
     public class Building_IndustrialSlurryPump : Building_FatteningRigModuleBase
     {
         public int pumpSpeedTier = 1; // 1 = 1x, 2 = 3x, 3 = 6x
-        private CompRefuelable refuelComp;
         private bool pumpingNow;
+        private bool needsPipeSupply;
 
         private const int PulseInterval = 60;
         private const float BaseNutritionPerPulse = 0.25f;
-
-        public CompRefuelable RefuelComp => refuelComp ?? (refuelComp = GetComp<CompRefuelable>());
 
         public float SpeedMultiplier
         {
@@ -141,58 +139,31 @@ namespace RimRound.FatteningRig
                 return;
 
             pumpingNow = false;
+            needsPipeSupply = false;
             float wantedPerPawn = BaseNutritionPerPulse * SpeedMultiplier;
+            IFoodNetworkAccess access = FoodNetworkAccess.Current;
 
             foreach (Building_FatteningPlatform platform in ActivePlatforms())
             {
-                float ratio = 1.15f; // Rich industrial slurry concentration
-                float available = DrawNutrition(wantedPerPawn, out float netRatio);
-                if (available <= 0.001f)
+                if (!platform.Powered)
+                    continue;
+
+                // Slurry is delivered at the existing standardized 1:1
+                // fullness-to-nutrition ratio, regardless of its pipe source.
+                const float slurryRatio = 1f;
+                float requested = Mathf.Min(wantedPerPawn, platform.PumpNutritionRoom(slurryRatio));
+                if (requested <= 0.0001f)
+                    continue;
+
+                float drawn = access?.DrawNutrition(this, requested) ?? 0f;
+                if (drawn <= 0f)
+                {
+                    needsPipeSupply = true;
                     break;
-                if (netRatio > 0.05f)
-                    ratio = netRatio;
-
-                float consumed = platform.PumpNutrition(available, ratio, fromConstrictorBioRig: false);
-                if (consumed > 0.001f)
-                {
-                    pumpingNow = true;
-                    // Return any unused fraction back to our internal tank.
-                    float leftover = available - consumed;
-                    if (leftover > 0.001f && RefuelComp != null)
-                        RefuelComp.Refuel(leftover);
                 }
-                else if (RefuelComp != null)
-                {
-                    RefuelComp.Refuel(available);
-                }
+
+                pumpingNow |= platform.PumpNutrition(drawn, slurryRatio) > 0f;
             }
-        }
-
-        private float DrawNutrition(float requested, out float ratio)
-        {
-            ratio = 1.15f;
-
-            // 1. Prefer internal high-capacity tank (500 nutrition).
-            if (RefuelComp != null && RefuelComp.Fuel > 0.001f)
-            {
-                float take = Mathf.Min(requested, RefuelComp.Fuel);
-                RefuelComp.ConsumeFuel(take);
-                return take;
-            }
-
-            // 2. Fallback: pull directly from RimRound Food Network (legacy or Food Network v2).
-            var access = FoodNetworkAccess.Current;
-            if (access != null)
-            {
-                float drawn = access.DrawNutrition(this, requested);
-                if (drawn > 0.0001f)
-                {
-                    ratio = 1.0f;
-                    return drawn;
-                }
-            }
-
-            return 0f;
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
@@ -214,48 +185,14 @@ namespace RimRound.FatteningRig
             };
         }
 
-        private bool IsLinkedToFoodPipe()
-        {
-            var trader = GetComp<RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp>();
-            if (trader?.FoodNet != null)
-                return true;
-            if (Map == null)
-                return false;
-            CellRect rect = this.OccupiedRect();
-            foreach (IntVec3 cell in rect)
-            {
-                if (HasOtherFoodTransmitterAt(cell))
-                    return true;
-                for (int d = 0; d < 4; d++)
-                {
-                    IntVec3 adj = cell + GenAdj.CardinalDirections[d];
-                    if (!rect.Contains(adj) && HasOtherFoodTransmitterAt(adj))
-                        return true;
-                }
-            }
-            return false;
-        }
-
-        private bool HasOtherFoodTransmitterAt(IntVec3 cell)
-        {
-            if (!cell.InBounds(Map))
-                return false;
-            List<Thing> list = Map.thingGrid.ThingsListAtFast(cell);
-            for (int i = 0; i < list.Count; i++)
-            {
-                if (list[i] != this && list[i].TryGetComp<RimRound.FeedingTube.Comps.FoodTransmitter_ThingComp>() != null)
-                    return true;
-            }
-            return false;
-        }
-
         public override string GetInspectString()
         {
             StringBuilder sb = new StringBuilder(base.GetInspectString());
             if (sb.Length > 0) sb.AppendLine();
             sb.Append($"Pump throughput: {SpeedMultiplier:F0}x ({BaseNutritionPerPulse * SpeedMultiplier:F2} nut/sec) | Linked platforms: {LinkedBuildings?.Count ?? 0}");
             sb.AppendLine();
-            sb.Append(IsLinkedToFoodPipe() ? "Food pipe: Connected" : "Food pipe: Not connected (internal tank only)");
+            sb.Append(!HasPower ? "Food pipe: Pump offline" : pumpingNow ? "Food pipe: Feeding" :
+                needsPipeSupply ? "Food pipe: No nutrition available" : "Food pipe: Waiting for demand");
             return sb.ToString();
         }
 

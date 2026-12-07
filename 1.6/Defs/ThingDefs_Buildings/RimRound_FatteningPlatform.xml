@@ -151,11 +151,11 @@
     </comps>
   </ThingDef>
 
-  <!-- Module 1: High-Capacity Slurry Pump (500 nutrition + FoodNet v2 compatible) -->
+  <!-- Module 1: Pipe-fed Slurry Pump (FoodNet v2 compatible) -->
   <ThingDef ParentName="BuildingBase">
     <defName>RR_IndustrialSlurryPump</defName>
     <label>industrial slurry pump</label>
-    <description>An oversized 2x2 pressurized nutrient vat and hose manifold holding up to 500 nutrition of concentrated slurry (or drawing directly from a connected RimRound Food Network). Links to nearby Industrial Fattening Platforms via flexible high-flow hoses.</description>
+    <description>A powered slurry pump that draws nutrition from connected RimRound Food Network pipes as linked Fattening Platforms need it. Cannot be hand-refueled.</description>
     <thingClass>RimRound.FatteningRig.Building_IndustrialSlurryPump</thingClass>
     <size>(2,2)</size>
     <graphicData>
@@ -202,21 +202,6 @@
       <li Class="CompProperties_Facility">
         <maxDistance>5.5</maxDistance>
         <maxSimultaneous>2</maxSimultaneous>
-      </li>
-      <li Class="CompProperties_Refuelable">
-        <fuelConsumptionRate>0</fuelConsumptionRate>
-        <fuelCapacity>500</fuelCapacity>
-        <fuelFilter>
-          <categories>
-            <li>FoodRaw</li>
-            <li>FoodMeals</li>
-          </categories>
-        </fuelFilter>
-        <fuelLabel>Slurry nutrition</fuelLabel>
-        <initialFuelPercent>0</initialFuelPercent>
-        <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
-        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
-        <factorByDifficulty>false</factorByDifficulty>
       </li>
       <li Class="CompProperties_AttachPoints">
         <points>

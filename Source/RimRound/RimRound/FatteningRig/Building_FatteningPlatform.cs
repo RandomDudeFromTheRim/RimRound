@@ -17,8 +17,32 @@ namespace RimRound.FatteningRig
     {
         Paused,
         Safe,       // targets 90% HardLimit
-        Stretch,    // targets 115% HardLimit (builds stretch with stabilizer safety)
+        Stretch,    // targets just below the pawn's hard limit
         Overload    // targets 140% HardLimit (extreme growth, real burst risk without stabilizers!)
+    }
+
+    internal static class FatteningPlatformFeedingPolicy
+    {
+        internal static float TargetFraction(FatteningPlatformMode mode)
+        {
+            switch (mode)
+            {
+                case FatteningPlatformMode.Safe: return 0.90f;
+                case FatteningPlatformMode.Stretch: return 0.99f;
+                case FatteningPlatformMode.Overload: return 1.40f;
+                default: return 0f;
+            }
+        }
+
+
+        internal static float CalculateNutritionRoom(float hardLimit, float targetFraction, float currentFullness, float volumePerNutrition)
+        {
+            if (!(hardLimit > 0f) || !(targetFraction > 0f) || !(volumePerNutrition > 0.0001f) ||
+                float.IsInfinity(hardLimit) || float.IsInfinity(volumePerNutrition) || float.IsNaN(currentFullness))
+                return 0f;
+
+            return Mathf.Max(0f, hardLimit * targetFraction - currentFullness) / volumePerNutrition;
+        }
     }
 
     /// <summary>
@@ -64,19 +88,7 @@ namespace RimRound.FatteningRig
         public void GetChildHolders(List<IThingHolder> outChildren) =>
             ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
 
-        public float TargetHardLimitFraction
-        {
-            get
-            {
-                switch (mode)
-                {
-                    case FatteningPlatformMode.Safe: return 0.90f;
-                    case FatteningPlatformMode.Stretch: return 1.15f;
-                    case FatteningPlatformMode.Overload: return 1.40f;
-                    default: return 0f;
-                }
-            }
-        }
+        public float TargetHardLimitFraction => FatteningPlatformFeedingPolicy.TargetFraction(mode);
 
         public float CurrentPadScale
         {
@@ -230,6 +242,34 @@ namespace RimRound.FatteningRig
             }
         }
 
+        internal const float DigestedWeightGainMultiplier = 1.25f;
+
+        internal bool CanBoostDigestion(Pawn pawn) =>
+            Powered && mode != FatteningPlatformMode.Paused && ReferenceEquals(HeldPawn, pawn);
+
+        private float NutritionRoom(FullnessAndDietStats_ThingComp fnd, float volumePerNutrition)
+        {
+            if (mode == FatteningPlatformMode.Paused || volumePerNutrition <= 0.0001f)
+                return 0f;
+
+            // Safety modes use the same real hard limit as the pawn's rupture
+            // check. Stabilizers can raise the target only in Overload.
+            float hardLimit = fnd.HardLimit;
+            if (mode == FatteningPlatformMode.Overload)
+                hardLimit *= 1f + GetActiveStabilizationFactor() * 0.55f;
+            return FatteningPlatformFeedingPolicy.CalculateNutritionRoom(hardLimit, TargetHardLimitFraction, fnd.CurrentFullness, volumePerNutrition);
+        }
+
+        internal float PumpNutritionRoom(float fullnessToNutritionRatio)
+        {
+            Pawn held = HeldPawn;
+            var fnd = held?.TryGetComp<FullnessAndDietStats_ThingComp>();
+            if (held == null || held.Dead || fnd == null || fnd.Disabled)
+                return 0f;
+
+            return NutritionRoom(fnd, Mathf.Max(0.1f, fullnessToNutritionRatio) * fnd.FullnessGainedMultiplier);
+        }
+
         /// <summary>
         /// Called by linked slurry pumps or Anomaly constrictor rigs to pump nutrition into the held pawn.
         /// Respects mode target limits and linked stabilizer damping.
@@ -244,22 +284,15 @@ namespace RimRound.FatteningRig
             if (fnd == null || fnd.Disabled)
                 return 0f;
 
-            float ratio = Mathf.Max(0.1f, fullnessToNutritionRatio);
-            float stabilization = GetActiveStabilizationFactor();
-            float effectiveHardLimit = fnd.HardLimit * (1f + stabilization * 0.55f);
-            float targetFullness = effectiveHardLimit * TargetHardLimitFraction;
-
-            float room = Mathf.Max(0f, targetFullness - fnd.CurrentFullness);
-            if (room <= 0.001f)
+            float volumePerNutrition = Mathf.Max(0.1f, fullnessToNutritionRatio) * fnd.FullnessGainedMultiplier;
+            float actualNutrition = Mathf.Min(nutrition, NutritionRoom(fnd, volumePerNutrition));
+            if (actualNutrition <= 0f)
                 return 0f;
 
-            float fullnessAdded = Mathf.Min(room, nutrition * ratio * fnd.FullnessGainedMultiplier);
-            float actualNutrition = fullnessAdded / Mathf.Max(0.01f, ratio * fnd.FullnessGainedMultiplier);
-            if (actualNutrition <= 0.0001f)
-                return 0f;
-
-            fnd.UpdateRatio(actualNutrition * fnd.FullnessGainedMultiplier, ratio);
-            fnd.CurrentFullness += fullnessAdded;
+            // Fullness modifiers change volume, not how much nutrition was
+            // received. Keep the digestion ledger equal to the amount drawn.
+            fnd.UpdateRatio(actualNutrition, volumePerNutrition);
+            fnd.CurrentFullness += actualNutrition * volumePerNutrition;
 
             // Keep food need full so the pawn converts everything into weight.
             if (held.needs?.food != null)
@@ -269,6 +302,7 @@ namespace RimRound.FatteningRig
             if (fnd.CurrentFullness > fnd.HardLimit)
             {
                 float overRatio = (fnd.CurrentFullness - fnd.HardLimit) / Mathf.Max(0.1f, fnd.HardLimit);
+                float stabilization = GetActiveStabilizationFactor();
                 float strainDampening = Mathf.Clamp(1f - stabilization * 0.65f, 0.15f, 1f);
                 float strain = Hediff_RROverfilled.StrainStomach(held, overRatio * strainDampening, 60);
 
@@ -427,7 +461,7 @@ namespace RimRound.FatteningRig
             yield return new Command_Action
             {
                 defaultLabel = $"Mode: {mode}",
-                defaultDesc = "Cycle platform feeding intensity:\n• Safe: fills to 90% hard limit.\n• Stretch: pushes to 115% hard limit to expand capacity.\n• Overload: pushes to 140% hard limit (burst risk without stabilizers!).\n• Paused: halts all linked pumps.",
+                defaultDesc = "Cycle platform feeding intensity:\n• Safe: fills to 90% hard limit.\n• Stretch: feeds to 99% of the hard limit.\n• Overload: pushes to 140% hard limit (burst risk without stabilizers!).\n• Paused: halts all linked pumps.\nPowered, active platforms grant +25% weight gain from digestion.",
                 icon = Utilities.Resources.FILL_STOMACH_ICON,
                 action = () =>
                 {

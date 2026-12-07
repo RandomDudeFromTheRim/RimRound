@@ -212,7 +212,10 @@ namespace RimRound.Comps
                 float digestedAmt = DigestionTick() / CurrentFullnessToNutritionRatio;
                 ((Pawn)parent).needs.food.CurLevel += digestedAmt;
                 ConsumedNutrition += digestedAmt;
-                ActiveWeightGainTick(digestedAmt);
+                float gainNutrition = digestedAmt;
+                if (parent.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform platform && platform.CanBoostDigestion((Pawn)parent))
+                    gainNutrition *= RimRound.FatteningRig.Building_FatteningPlatform.DigestedWeightGainMultiplier;
+                ActiveWeightGainTick(gainNutrition);
                 PassiveWeightLossTick();
                 FullnessCheckTick();
                 StomachGrowthTick();
