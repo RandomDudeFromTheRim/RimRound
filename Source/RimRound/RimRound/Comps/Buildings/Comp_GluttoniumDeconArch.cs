@@ -31,11 +31,13 @@ namespace RimRound.Comps
         CompProperties_GluttoniumDeconArch Props => (CompProperties_GluttoniumDeconArch)props;
         CompPowerTrader power;
         int scrubbedCountTotal;
+        HediffDef pressureDef;
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
             power = parent.TryGetComp<CompPowerTrader>();
+            pressureDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_GasPressure");
         }
 
         public override void CompTick()
@@ -45,58 +47,73 @@ namespace RimRound.Comps
                 return;
             if (power != null && !power.PowerOn)
                 return;
-            if (!parent.IsHashIntervalTick(Mathf.Max(10, Props.pulseIntervalTicks)))
-                return;
-
-            ScrubPawnsAndAir();
-        }
-
-        void ScrubPawnsAndAir()
-        {
             Map map = parent.Map;
-            float radiusSq = Props.radius * Props.radius;
-            HediffDef pressureDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_GasPressure");
-            bool sprayed = false;
+            IntVec3 archCell = parent.Position;
+            bool pulse = parent.IsHashIntervalTick(Mathf.Max(10, Props.pulseIntervalTicks));
 
-            IReadOnlyList<Pawn> humanlikes = map.mapPawns.AllHumanlikeSpawned;
-            for (int i = 0; i < humanlikes.Count; i++)
+            // The one-tile doorway is checked every tick so a pawn cannot
+            // walk through between pulses. Nearby cells keep the gradual
+            // scrub. Read only the local thing grid, not every pawn on the map.
+            bool sprayed = ScrubCell(map, archCell, pressureDef, true);
+            if (pulse)
             {
-                Pawn p = humanlikes[i];
-                if (p == null || p.Dead || p.health?.hediffSet == null)
-                    continue;
-                if (p.Position.DistanceToSquared(parent.Position) > radiusSq)
-                    continue;
-
-                bool hit = false;
-                Hediff exp = p.health.hediffSet.GetFirstHediffOfDef(Defs.HediffDefOf.RR_GluttoniumExposure);
-                if (exp != null && exp.Severity > 0f)
+                foreach (IntVec3 cell in GenRadial.RadialCellsAround(archCell, Props.radius, false))
                 {
-                    exp.Severity = Mathf.Max(0f, exp.Severity - Props.exposureScrubPerPulse);
-                    if (exp.Severity <= 0.001f)
-                        p.health.RemoveHediff(exp);
-                    hit = true;
+                    if (cell.InBounds(map))
+                        sprayed |= ScrubCell(map, cell, pressureDef, false);
                 }
-
-                if (pressureDef != null)
-                {
-                    Hediff gas = p.health.hediffSet.GetFirstHediffOfDef(pressureDef);
-                    if (gas != null && gas.Severity > 0f)
-                    {
-                        gas.Severity = Mathf.Max(0f, gas.Severity - Props.gasPressureScrubPerPulse);
-                        if (gas.Severity <= 0.001f)
-                            p.health.RemoveHediff(gas);
-                        hit = true;
-                    }
-                }
-
-                if (hit)
-                {
-                    sprayed = true;
-                    scrubbedCountTotal++;
-                    FleckMaker.ThrowDustPuffThick(p.DrawPos, map, 0.7f, new Color(0.65f, 0.92f, 1.0f, 0.45f));
-                }
+                sprayed |= ScrubAir(map);
             }
 
+            if (sprayed)
+                FleckMaker.ThrowAirPuffUp(parent.DrawPos, map);
+        }
+
+        bool ScrubCell(Map map, IntVec3 cell, HediffDef pressureDef, bool full)
+        {
+            bool scrubbed = false;
+            List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
+            for (int i = things.Count - 1; i >= 0; i--)
+            {
+                if (!(things[i] is Pawn pawn) || pawn.Dead || pawn.health?.hediffSet == null)
+                    continue;
+
+                bool hit = ScrubHediff(pawn, Defs.HediffDefOf.RR_GluttoniumExposure, Props.exposureScrubPerPulse, full);
+                hit |= ScrubHediff(pawn, pressureDef, Props.gasPressureScrubPerPulse, full);
+                if (!hit)
+                    continue;
+
+                scrubbed = true;
+                scrubbedCountTotal++;
+                FleckMaker.ThrowDustPuffThick(pawn.DrawPos, map, 0.7f, new Color(0.65f, 0.92f, 1.0f, 0.45f));
+            }
+
+            return scrubbed;
+        }
+
+        internal static bool ScrubHediff(Pawn pawn, HediffDef def, float amount, bool full)
+        {
+            if (def == null)
+                return false;
+
+            Hediff hediff = pawn.health.hediffSet.GetFirstHediffOfDef(def);
+            if (hediff == null || (!full && (hediff.Severity <= 0f || amount <= 0f)))
+                return false;
+
+            if (full)
+                pawn.health.RemoveHediff(hediff);
+            else
+            {
+                hediff.Severity = Mathf.Max(0f, hediff.Severity - amount);
+                if (hediff.Severity <= 0.001f)
+                    pawn.health.RemoveHediff(hediff);
+            }
+            return true;
+        }
+
+        bool ScrubAir(Map map)
+        {
+            bool sprayed = false;
             // Also scrub airborne RimRound gas around the arch.
             MapComp_RRGasGrid gasGrid = map.GetComponent<MapComp_RRGasGrid>();
             if (gasGrid != null && gasGrid.CalculateGasEffects && Props.clearGasRadius > 0)
@@ -113,10 +130,7 @@ namespace RimRound.Comps
                 }
             }
 
-            if (sprayed)
-            {
-                FleckMaker.ThrowAirPuffUp(parent.DrawPos, map);
-            }
+            return sprayed;
         }
 
         public override string CompInspectStringExtra()

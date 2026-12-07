@@ -20,6 +20,7 @@
   <!-- Platform Stabilizer Hediff -->
   <HediffDef>
     <defName>RR_PlatformStabilized</defName>
+    <hediffClass>HediffWithComps</hediffClass>
     <label>platform stabilizer infusion</label>
     <description>Intravenous mood-soothing and gastric-relaxant cocktail supplied by a linked Stabilizer Injector. Reduces discomfort and stomach rupture strain while restrained on a Fattening Platform.</description>
     <isBad>false</isBad>

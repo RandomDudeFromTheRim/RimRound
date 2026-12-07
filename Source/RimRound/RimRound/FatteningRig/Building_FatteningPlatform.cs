@@ -96,10 +96,7 @@ namespace RimRound.FatteningRig
             if (pawn == null || Occupied || pawn.Dead || !pawn.RaceProps.Humanlike)
                 return false;
 
-            if (pawn.Spawned)
-                pawn.DeSpawn(DestroyMode.Vanish);
-
-            if (!innerContainer.TryAdd(pawn))
+            if (!TryHoldPawn(innerContainer, pawn))
                 return false;
 
             heldStartTick = Find.TickManager?.TicksGame ?? 0;
@@ -110,6 +107,33 @@ namespace RimRound.FatteningRig
             NotifyLinkedModulesChanged();
             SoundDefOf.Tick_High.PlayOneShotOnCamera(null);
             return true;
+        }
+
+        internal static bool TryHoldPawn(ThingOwner container, Pawn pawn)
+        {
+            if (!container.CanAcceptAnyOf(pawn, false))
+                return false;
+
+            // Transfers from a carrier use Verse's rollback-aware owner transfer.
+            // A spawned pawn cannot be added until despawned, so retain its exact
+            // origin and put it back if the add fails after the preflight check.
+            Map originMap = pawn.Spawned ? pawn.Map : null;
+            IntVec3 originCell = pawn.Position;
+            Rot4 originRotation = pawn.Rotation;
+            bool accepted = false;
+            try
+            {
+                if (originMap != null)
+                    pawn.DeSpawn(DestroyMode.Vanish);
+
+                accepted = container.TryAddOrTransfer(pawn, false);
+            }
+            finally
+            {
+                if (!accepted && originMap != null && !pawn.Spawned && !pawn.Destroyed && pawn.holdingOwner == null)
+                    GenSpawn.Spawn(pawn, originCell, originMap, originRotation, WipeMode.VanishOrMoveAside);
+            }
+            return accepted;
         }
 
         public void EjectContents()
