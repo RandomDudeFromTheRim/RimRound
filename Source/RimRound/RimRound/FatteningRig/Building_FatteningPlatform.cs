@@ -390,11 +390,11 @@ namespace RimRound.FatteningRig
 
                 // Offer to carry any downed pawn or prisoner on the map onto the platform.
                 JobDef carryDef = DefDatabase<JobDef>.GetNamedSilentFail("RR_CarryToFatteningPlatform");
-                if (carryDef != null && Map != null && selPawn.CanReach(this, PathEndMode.Touch, Danger.Deadly))
+                if (carryDef != null && Map != null && selPawn.CanReserveAndReach(this, PathEndMode.InteractionCell, Danger.Deadly))
                 {
                     List<Pawn> candidates = Map.mapPawns.AllHumanlikeSpawned
                         .Where(p => p != selPawn && !p.Dead && (p.Downed || p.IsPrisonerOfColony || p.IsSlaveOfColony)
-                            && selPawn.CanReserveAndReach(p, PathEndMode.ClosestTouch, Danger.Deadly))
+                            && selPawn.CanReserveAndReach(p, PathEndMode.OnCell, Danger.Deadly))
                         .Take(8)
                         .ToList();
 

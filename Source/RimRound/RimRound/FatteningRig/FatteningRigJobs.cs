@@ -40,25 +40,31 @@ namespace RimRound.FatteningRig
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            this.FailOnDespawnedOrNull(TargetIndex.A);
-            this.FailOnDespawnedOrNull(TargetIndex.B);
-            this.FailOn(() => Platform == null || Platform.Occupied);
+            // StartCarryThing despawns the target pawn. Like the Subcore
+            // Ripscanner, only the destination must remain spawned throughout.
+            this.FailOnDestroyedOrNull(TargetIndex.A);
+            this.FailOnDespawnedNullOrForbidden(TargetIndex.B);
+            this.FailOn(() => Victim == null || Victim.Dead || Platform == null || Platform.Occupied);
 
-            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.ClosestTouch);
-            yield return Toils_Haul.StartCarryThing(TargetIndex.A);
-            yield return Toils_Goto.GotoThing(TargetIndex.B, PathEndMode.Touch);
-            yield return Toils_General.Wait(90).WithProgressBarToilDelay(TargetIndex.B);
+            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.OnCell)
+                .FailOnDespawnedOrNull(TargetIndex.A);
+            yield return Toils_Haul.StartCarryThing(TargetIndex.A)
+                .FailOnDespawnedOrNull(TargetIndex.A);
+            yield return Toils_Goto.GotoThing(TargetIndex.B, PathEndMode.InteractionCell)
+                .FailOn(() => !IsCarryingVictim());
+            yield return Toils_General.WaitWith(TargetIndex.B, 90, useProgressBar: true)
+                .FailOn(() => !IsCarryingVictim());
             yield return Toils_General.Do(() =>
             {
-                Pawn carried = pawn.carryTracker?.CarriedThing as Pawn ?? Victim;
-                if (carried != null)
-                {
-                    if (pawn.carryTracker?.CarriedThing == carried)
-                        pawn.carryTracker.innerContainer.Remove(carried);
-                    Platform?.TryAcceptPawn(carried);
-                }
+                // Leave the pawn in the carrier's ThingOwner until the
+                // platform accepts it. Verse handles a failed job's drop.
+                if (!IsCarryingVictim() || Platform == null || !Platform.TryAcceptPawn(Victim))
+                    EndJobWith(JobCondition.Incompletable);
             });
         }
+
+        private bool IsCarryingVictim() =>
+            Victim != null && pawn.carryTracker?.CarriedThing == Victim;
     }
 
     /// <summary>
