@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- The Ponderous Order: Lipomancer Cult Raiders, Wispflame & Caloric Gear -->
+  <!-- ====================================================================== -->
+
+  <FactionDef ParentName="PirateBandBase">
+    <defName>RR_PonderousOrder</defName>
+    <label>ponderous order</label>
+    <description>A secretive, militant order of Lipomancers and caloric mystics who treat adipose mass as a sacred reservoir of arcane energy. Their acolytes lob glowing Wispflame censers that ignite victims in fast-digesting fat-fire, while their heavy Lipomancers burn their own lipic reserves through caloric staffs to swell defenders into immobility.</description>
+    <pawnSingular>lipomancer</pawnSingular>
+    <pawnsPlural>lipomancers</pawnsPlural>
+    <listOrderPriority>10</listOrderPriority>
+    <settlementGenerationWeight>0.45</settlementGenerationWeight>
+    <requiredCountAtGameStart>1</requiredCountAtGameStart>
+    <leaderTitle>grand archon</leaderTitle>
+    <factionNameMaker>RR_NamerFactionPonderous</factionNameMaker>
+    <colorSpectrum Inherit="False">
+      <li>(0.76, 0.42, 0.92)</li>
+      <li>(0.98, 0.78, 0.36)</li>
+    </colorSpectrum>
+    <requiredMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">RR_FoodSupremacy</li>
+    </requiredMemes>
+    <allowedMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">RR_Feeder</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Raider</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Supremacist</li>
+    </allowedMemes>
+    <xenotypeSet Inherit="False">
+      <xenotypeChances>
+        <RR_Swellkin MayRequire="Ludeon.RimWorld.Biotech">0.55</RR_Swellkin>
+      </xenotypeChances>
+    </xenotypeSet>
+    <raidLootMaker>RR_PonderousRaidLootMaker</raidLootMaker>
+    <pawnGroupMakers Inherit="False">
+      <li>
+        <!-- Standard Lipomancer coven raid -->
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <RR_Ponderous_Acolyte>10</RR_Ponderous_Acolyte>
+          <RR_Ponderous_Lipomancer>6</RR_Ponderous_Lipomancer>
+          <RR_Ponderous_Archon>2</RR_Ponderous_Archon>
+        </options>
+      </li>
+      <li>
+        <!-- Wispflame purge -->
+        <kindDef>Combat</kindDef>
+        <commonality>35</commonality>
+        <options>
+          <RR_Ponderous_Acolyte>12</RR_Ponderous_Acolyte>
+          <RR_Ponderous_Lipomancer>4</RR_Ponderous_Lipomancer>
+        </options>
+      </li>
+      <li>
+        <kindDef>Settlement</kindDef>
+        <options>
+          <RR_Ponderous_Acolyte>10</RR_Ponderous_Acolyte>
+          <RR_Ponderous_Lipomancer>8</RR_Ponderous_Lipomancer>
+          <RR_Ponderous_Archon>5</RR_Ponderous_Archon>
+        </options>
+      </li>
+    </pawnGroupMakers>
+    <configurationListOrderPriority>62</configurationListOrderPriority>
+  </FactionDef>
+
+  <RulePackDef>
+    <defName>RR_NamerFactionPonderous</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name->The [pondAdj] [pondOrder]</li>
+        <li>r_name->[pondOrder] of the [pondNoun]</li>
+        <li>r_name->The [pondOrder] of [NamePerson]</li>
+        <li>pondAdj->Ponderous</li>
+        <li>pondAdj->Gilded</li>
+        <li>pondAdj->Abundant</li>
+        <li>pondAdj->Bountiful</li>
+        <li>pondAdj->Incandescent</li>
+        <li>pondAdj->Heavy</li>
+        <li>pondOrder->Order</li>
+        <li>pondOrder->Conclave</li>
+        <li>pondOrder->Covenant</li>
+        <li>pondOrder->Choir</li>
+        <li>pondOrder->Sanctum</li>
+        <li>pondNoun->Wispflame</li>
+        <li>pondNoun->Caloric Chalice</li>
+        <li>pondNoun->Endless Hearth</li>
+        <li>pondNoun->Lipic Flame</li>
+        <li>pondNoun->Golden Belly</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <ThingSetMakerDef>
+    <defName>RR_PonderousRaidLootMaker</defName>
+    <root Class="ThingSetMaker_MarketValue">
+      <fixedParams>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+            <li>Gold</li>
+            <li>RR_Gluttonium</li>
+            <li>RR_IrradiatedRation</li>
+            <li>RR_GluttoniumMeal</li>
+            <li>RR_StretchSerum</li>
+            <li>RR_RuptureSludge</li>
+          </thingDefs>
+        </filter>
+      </fixedParams>
+    </root>
+  </ThingSetMakerDef>
+
+  <!-- Ponderous Order PawnKinds -->
+  <PawnKindDef ParentName="PirateKindBase">
+    <defName>RR_Ponderous_Acolyte</defName>
+    <label>ponderous acolyte</label>
+    <defaultFactionDef>RR_PonderousOrder</defaultFactionDef>
+    <combatPower>75</combatPower>
+    <apparelTags>
+      <li>RR_GorgerPack</li>
+    </apparelTags>
+    <weaponMoney>9999~9999</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>RR_PonderousWispflame</li>
+    </weaponTags>
+    <modExtensions>
+      <li Class="RimRound.Things.RRPawnKindWeightExtension">
+        <kilos>130~220</kilos>
+        <minOpinion>Like</minOpinion>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MercenaryHeavyBase">
+    <defName>RR_Ponderous_Lipomancer</defName>
+    <label>lipomancer</label>
+    <defaultFactionDef>RR_PonderousOrder</defaultFactionDef>
+    <combatPower>145</combatPower>
+    <apparelTags>
+      <li>RR_GorgerPack</li>
+    </apparelTags>
+    <weaponMoney>9999~9999</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>RR_PonderousCaloricStaff</li>
+      <li>RR_PonderousWispflame</li>
+    </weaponTags>
+    <modExtensions>
+      <li Class="RimRound.Things.RRPawnKindWeightExtension">
+        <kilos>240~380</kilos>
+        <minOpinion>Love</minOpinion>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MercenaryEliteTierBase">
+    <defName>RR_Ponderous_Archon</defName>
+    <label>grand lipomancer archon</label>
+    <labelPlural>grand lipomancer archons</labelPlural>
+    <defaultFactionDef>RR_PonderousOrder</defaultFactionDef>
+    <factionLeader>true</factionLeader>
+    <combatPower>225</combatPower>
+    <apparelTags>
+      <li>RR_GorgerPack</li>
+    </apparelTags>
+    <apparelRequired>
+      <li>RR_Apparel_BloatpopPack</li>
+    </apparelRequired>
+    <weaponMoney>9999~9999</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>RR_PonderousCaloricStaff</li>
+    </weaponTags>
+    <initialResistanceRange>24~34</initialResistanceRange>
+    <modExtensions>
+      <li Class="RimRound.Things.RRPawnKindWeightExtension">
+        <kilos>380~550</kilos>
+        <minOpinion>Fanatical</minOpinion>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <!-- Wispflame Bloat Hediff -->
+  <HediffDef>
+    <defName>RR_Hediff_Wispflame</defName>
+    <label>wispflame bloat</label>
+    <description>Engulfed in arcane violet-amber "fat fire" conjured by the Ponderous Order. Rapidly swells the victim with fast-digesting caloric bloat and noisy belches. Stepping into water or normal rain extinguishes it—Gluttonium Rain fuels it.</description>
+    <hediffClass>RimRound.Incidents.Hediff_Wispflame</hediffClass>
+    <defaultLabelColor>(0.98, 0.48, 0.28)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.45</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-5.0</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>smoldering</label>
+        <painOffset>0.04</painOffset>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <label>ablaze with bloat</label>
+        <painOffset>0.10</painOffset>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.15</offset></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- DamageDefs -->
+  <DamageDef ParentName="Flame">
+    <defName>RR_WispflameDamage</defName>
+    <label>wispflame</label>
+    <workerClass>RimRound.Incidents.DamageWorker_Wispflame</workerClass>
+    <isRanged>true</isRanged>
+    <defaultDamage>4</defaultDamage>
+    <explosionHeatEnergyPerCell>4</explosionHeatEnergyPerCell>
+    <explosionColorCenter>(0.98, 0.48, 0.28)</explosionColorCenter>
+    <explosionColorEdge>(0.88, 0.34, 0.86)</explosionColorEdge>
+    <scaleDamageToBuildingsBasedOnFlammability>false</scaleDamageToBuildingsBasedOnFlammability>
+  </DamageDef>
+
+  <DamageDef ParentName="Bullet">
+    <defName>RR_CaloricStaffDamage</defName>
+    <label>caloric lipomancy</label>
+    <workerClass>RimRound.Incidents.DamageWorker_CaloricStaff</workerClass>
+    <hediff>Burn</hediff>
+    <armorCategory>Heat</armorCategory>
+    <makesBlood>false</makesBlood>
+    <defaultDamage>7</defaultDamage>
+    <defaultArmorPenetration>0.35</defaultArmorPenetration>
+  </DamageDef>
+
+  <!-- Wispflame Censer-Staff -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Proj_WispflameOrb</defName>
+    <label>wispflame orb</label>
+    <thingClass>Projectile_Explosive</thingClass>
+    <graphicData>
+      <texPath>Things/Projectile/Charge_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>1.3</drawSize>
+      <color>(0.98, 0.48, 0.26)</color>
+    </graphicData>
+    <projectile>
+      <damageDef>RR_WispflameDamage</damageDef>
+      <damageAmountBase>4</damageAmountBase>
+      <explosionRadius>1.5</explosionRadius>
+      <speed>42</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>RR_Weapon_WispflameStaff</defName>
+    <label>wispflame censer-staff</label>
+    <description>An ornate Gluttonium-brazier staff carried by acolytes of the Ponderous Order. Launches orbs of glowing Wispflame that burst in a localized puff of fast-digesting caloric fire.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Spear</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.98, 0.48, 0.26)</color>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <generateCommonality>0</generateCommonality>
+    <weaponClasses>
+      <li>RangedLight</li>
+    </weaponClasses>
+    <statBases>
+      <WorkToMake>18000</WorkToMake>
+      <Mass>2.8</Mass>
+      <AccuracyTouch>0.70</AccuracyTouch>
+      <AccuracyShort>0.74</AccuracyShort>
+      <AccuracyMedium>0.64</AccuracyMedium>
+      <AccuracyLong>0.48</AccuracyLong>
+      <RangedWeapon_Cooldown>2.5</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>40</Steel>
+      <Gold>10</Gold>
+      <RR_Gluttonium>30</RR_Gluttonium>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_ExperimentalWeapons</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+    <weaponTags Inherit="False">
+      <li>RR_PonderousWispflame</li>
+    </weaponTags>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>RR_Proj_WispflameOrb</defaultProjectile>
+        <warmupTime>1.3</warmupTime>
+        <range>22.9</range>
+        <forcedMissRadius>0.9</forcedMissRadius>
+        <soundCast>Shot_IncendiaryLauncher</soundCast>
+        <soundCastTail>GunTail_Light</soundCastTail>
+        <muzzleFlashScale>8</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>censer head</label>
+        <capacities><li>Blunt</li></capacities>
+        <power>11</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+  </ThingDef>
+
+  <!-- Lipomancer's Caloric Staff -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Proj_CaloricRay</defName>
+    <label>caloric lipomancy bolt</label>
+    <graphicData>
+      <texPath>Things/Projectile/ChargeLanceShot</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>1.35</drawSize>
+      <color>(0.94, 0.48, 0.96)</color>
+    </graphicData>
+    <projectile>
+      <damageDef>RR_CaloricStaffDamage</damageDef>
+      <damageAmountBase>7</damageAmountBase>
+      <armorPenetrationBase>0.35</armorPenetrationBase>
+      <stoppingPower>1.2</stoppingPower>
+      <speed>88</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>RR_Weapon_CaloricStaff</defName>
+    <label>lipomancer caloric staff</label>
+    <description>A gilded Gluttonium resonator staff wielded by Ponderous Order Lipomancers. Channels a tiny portion of the wielder's own adipose reserves (1.5 kg per cast when plump) into focused caloric bolts that rapidly swell and weigh down targets—growing deadlier the heavier the caster is.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Spear</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.92, 0.52, 0.95)</color>
+    </graphicData>
+    <soundInteract>Interact_ChargeLance</soundInteract>
+    <generateCommonality>0</generateCommonality>
+    <weaponClasses>
+      <li>RangedHeavy</li>
+    </weaponClasses>
+    <statBases>
+      <WorkToMake>36000</WorkToMake>
+      <Mass>3.4</Mass>
+      <AccuracyTouch>0.72</AccuracyTouch>
+      <AccuracyShort>0.82</AccuracyShort>
+      <AccuracyMedium>0.76</AccuracyMedium>
+      <AccuracyLong>0.64</AccuracyLong>
+      <RangedWeapon_Cooldown>2.6</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Plasteel>30</Plasteel>
+      <Gold>25</Gold>
+      <ComponentSpacer>1</ComponentSpacer>
+      <RR_Gluttonium>50</RR_Gluttonium>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_ExperimentalWeapons</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>7</Crafting>
+      </skillRequirements>
+      <recipeUsers Inherit="False">
+        <li>FabricationBench</li>
+      </recipeUsers>
+    </recipeMaker>
+    <weaponTags Inherit="False">
+      <li>RR_PonderousCaloricStaff</li>
+    </weaponTags>
+    <verbs>
+      <li>
+        <verbClass>RimRound.Incidents.Verb_ShootCaloricStaff</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>RR_Proj_CaloricRay</defaultProjectile>
+        <warmupTime>1.5</warmupTime>
+        <range>28.9</range>
+        <soundCast>ChargeLance_Fire</soundCast>
+        <soundCastTail>GunTail_Medium</soundCastTail>
+        <muzzleFlashScale>9</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>staff</label>
+        <capacities><li>Blunt</li></capacities>
+        <power>12</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+  </ThingDef>
+</Defs>

@@ -22,7 +22,8 @@ namespace RimRound.FatteningRig
         AnomalousInterface = 7,
         SpacerChassisRetrofit = 8,
         PharmaInfusionBus = 9,
-        DairyVacuumExtractor = 10
+        DairyVacuumExtractor = 10,
+        CaloriumExtractionUnit = 11
     }
 
     public enum IFPChassisTier : byte
@@ -208,6 +209,14 @@ namespace RimRound.FatteningRig
                 "Converts 35% of pumped nutrition via parenteral hyper-caloric saline directly into rapid weight gain bypassing stomach volume, adds +125% digestion speed, +35% weight conversion efficiency, +30% Hydro-Gel throughput, and reduces slurry usage by 25%.",
                 steel: 90, plasteel: 30, indComp: 4, spacerComp: 1, bioferrite: 0, workAmount: 600,
                 prereq: IFPModuleId.MetabolicAccelerator),
+
+            new IFPModuleSpec(
+                IFPModuleId.CaloriumExtractionUnit, "CaloriumExtractionUnit", "Reverse Calorium Extraction Unit", "Metabolism", 2,
+                "RR_Research_IFP_AdvancedDigestion",
+                "Reverse-mode adipose drain -> Liquid Calorium / 4x FoodNet",
+                "Installs a reversible high-pressure liposuction manifold on this IFP bay. Toggle 'Extract Calorium' mode to pump excess adipose mass OUT of occupants into 4x-density FoodNet slurry or bottled Liquid Calorium flasks (inflicting stacking Calorically Drained with rebound cravings).",
+                steel: 85, plasteel: 25, indComp: 4, spacerComp: 1, bioferrite: 0, workAmount: 540,
+                prereq: IFPModuleId.PrecisionSlurryRegulator),
 
             new IFPModuleSpec(
                 IFPModuleId.PharmaInfusionBus, "PharmaInfusionBus", "Precision Pharma Infusion Bus", "Metabolism", 1,

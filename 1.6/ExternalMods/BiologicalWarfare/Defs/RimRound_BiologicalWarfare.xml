@@ -90,6 +90,41 @@
       <Intellectual>4</Intellectual>
     </skillRequirements>
   </RecipeDef>
+  <RecipeDef>
+    <defName>RR_BW_Make_MeldConcentrateFromSludge</defName>
+    <label>refine rupture sludge into meld concentrate</label>
+    <description>Refine harvested living Rupture Sludge directly into high-yield meld concentrate for Biological Warfare munitions.</description>
+    <jobString>Refining rupture sludge.</jobString>
+    <workAmount>650</workAmount>
+    <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_CookMeal</soundWorking>
+    <recipeUsers>
+      <li>DrugLab</li>
+    </recipeUsers>
+    <researchPrerequisite>RR_BW_MeldAerosolOperationRes</researchPrerequisite>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>RR_RuptureSludge</li>
+          </thingDefs>
+        </filter>
+        <count>2</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>RR_RuptureSludge</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RR_BW_MeldConcentrate>8</RR_BW_MeldConcentrate>
+    </products>
+    <skillRequirements>
+      <Intellectual>4</Intellectual>
+    </skillRequirements>
+  </RecipeDef>
   <DamageDef ParentName="USH_BiologicalDamageBase">
     <defName>RR_BW_MeldAerosolDamage</defName>
   </DamageDef>

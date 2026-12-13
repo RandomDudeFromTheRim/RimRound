@@ -55,7 +55,10 @@ namespace RimRound.FatteningRig
         public float fluxOverdriveThrottle = 0.0f;   // 0.00..2.0 (Spacer Mk III / Flux Conduit)
         public float fluxOverpressure = 0.0f;        // 0.00..1.00 (crossing 1.0 fires MeldBurstUtility.BeginBurst!)
         public int salinePressureLevel = 1;          // 0 = Off, 1 = Steady, 2 = Surge (Hydro-Saline Mass Injector)
+        public DairyOutputRecipe dairyOutputRecipe = DairyOutputRecipe.AutoFromGenes;
+        public bool reverseCaloriumExtractionMode = false;
         private float integratedDairyBuffer = 0f;
+        private float caloriumExtractionBufferKg = 0f;
         private int lastPipedStabilizerTick = -9999;
         private float lastPipedStabilizerPower = 0f;
         private bool lastPipedStabilizerLuciferium = false;
@@ -897,37 +900,64 @@ namespace RimRound.FatteningRig
                     }
                 }
 
-                // Integrated Dairy Vacuum Extractor module (replaces legacy 1x2 RR_MilkExtractor!)
+                // Reverse Calorium Extraction Mode: drains excess adipose weight into FoodNet / Liquid Calorium flasks!
+                if (reverseCaloriumExtractionMode && HasModule(IFPModuleId.CaloriumExtractionUnit) && Powered && this.IsHashIntervalTick(90))
+                {
+                    float extracted = RimRound.Things.CaloriumUtility.ExtractWeightFromPawn(held, 4.0f, 75f);
+                    if (extracted > 0.01f)
+                    {
+                        bool preferPipe = FoodNetworkAccess.Current != null && FoodNetworkAccess.Current.FreeCapacity(this) >= 0.5f;
+                        RimRound.Things.CaloriumUtility.DepositExtractedCalorium(this, extracted, ref caloriumExtractionBufferKg, pipeToFoodNet: preferPipe);
+                    }
+                }
+
+                // Integrated Dairy Vacuum Extractor module (Multi-Tier: Milk / Chocolate Milk 2x / Honey-Gluttonium Cream 3x!)
                 if (HasModule(IFPModuleId.DairyVacuumExtractor) && Powered && this.IsHashIntervalTick(180))
                 {
                     float harvested = Building_MilkExtractor.TrySiphonMilkFrom(held);
                     if (harvested > 0.001f)
                     {
-                        PipeSystem.PipeNet dairyNet = GetPipeComp(ComplexLogistics.FluxLogisticsUtility.DairyNetDefName)?.PipeNet;
-                        if (dairyNet != null && dairyNet.AvailableCapacity >= 0.5f)
+                        DairyOutputRecipe activeTier = LactationTiersUtility.ResolveOutputTier(
+                            held,
+                            dairyOutputRecipe,
+                            hasPharmaInfusion: HasModule(IFPModuleId.PharmaInfusionBus),
+                            out float tierYieldMult);
+                        harvested *= tierYieldMult;
+
+                        // Standard milk routes into Refrigerated Dairy Tanks; higher-tier specialty milk
+                        // injects denser FoodNet slurry (2x/3x) or bottles directly as Chocolate Milk / Honey-Gluttonium Cream!
+                        if (activeTier == DairyOutputRecipe.StandardMilk)
                         {
-                            dairyNet.DistributeAmongStorage(harvested, out float pushed);
-                            harvested = Mathf.Max(0f, harvested - pushed);
+                            PipeSystem.PipeNet dairyNet = GetPipeComp(ComplexLogistics.FluxLogisticsUtility.DairyNetDefName)?.PipeNet;
+                            if (dairyNet != null && dairyNet.AvailableCapacity >= 0.5f)
+                            {
+                                dairyNet.DistributeAmongStorage(harvested, out float pushed);
+                                harvested = Mathf.Max(0f, harvested - pushed);
+                            }
                         }
+
                         if (harvested > 0.001f)
                         {
-                            // Fallback: feed directly into FoodNet if connected, otherwise buffer & bottle!
+                            float nutPerUnit = LactationTiersUtility.GetNutritionPerUnit(activeTier);
+                            float densityRatio = LactationTiersUtility.GetFoodNetDensityRatio(activeTier);
                             IFoodNetworkAccess fn = FoodNetworkAccess.Current;
-                            if (fn != null && fn.FreeCapacity(this) >= harvested * 0.08f && fn.TryStore(this, harvested * 0.10f, 0.55f))
+                            // Only divert standard milk into FoodNet automatically; specialty tiers bottle cleanly unless FoodNet has room & Auto isn't specialty-bottling
+                            if (activeTier == DairyOutputRecipe.StandardMilk
+                                && fn != null
+                                && fn.FreeCapacity(this) >= harvested * nutPerUnit * densityRatio
+                                && fn.TryStore(this, harvested * nutPerUnit, densityRatio))
                             {
                                 harvested = 0f;
                             }
                             else
                             {
                                 integratedDairyBuffer += harvested;
-                                if (integratedDairyBuffer >= 10f && Map != null)
+                                float dropThreshold = activeTier == DairyOutputRecipe.StandardMilk ? 10f : 5f;
+                                if (integratedDairyBuffer >= dropThreshold && Map != null)
                                 {
                                     int drop = Mathf.FloorToInt(integratedDairyBuffer);
                                     integratedDairyBuffer -= drop;
-                                    bool weird = Building_MilkExtractor.IsContaminated(held);
-                                    ThingDef mDef = weird
-                                        ? (DefDatabase<ThingDef>.GetNamedSilentFail("RR_WeirdMilk") ?? DefDatabase<ThingDef>.GetNamedSilentFail("Milk"))
-                                        : (DefDatabase<ThingDef>.GetNamedSilentFail("SEX_BreastMilk") ?? DefDatabase<ThingDef>.GetNamedSilentFail("HumanMilk") ?? DefDatabase<ThingDef>.GetNamedSilentFail("Milk"));
+                                    ThingDef mDef = LactationTiersUtility.GetMilkThingDef(activeTier, held);
                                     if (mDef != null)
                                     {
                                         Thing t = ThingMaker.MakeThing(mDef);
@@ -1170,6 +1200,8 @@ namespace RimRound.FatteningRig
         /// </summary>
         public float PumpNutritionRoom(float incomingFullnessToNutritionRatio)
         {
+            if (reverseCaloriumExtractionMode && HasModule(IFPModuleId.CaloriumExtractionUnit))
+                return 0f;
             Pawn held = HeldPawn;
             if (held == null || held.Dead || !Powered || mode == FatteningPlatformMode.Paused)
                 return 0f;
@@ -1214,6 +1246,8 @@ namespace RimRound.FatteningRig
         /// </summary>
         public float PumpNutrition(float nutrition, float fullnessToNutritionRatio, bool fromConstrictorBioRig = false)
         {
+            if (reverseCaloriumExtractionMode && HasModule(IFPModuleId.CaloriumExtractionUnit))
+                return 0f;
             Pawn held = HeldPawn;
             if (held == null || held.Dead || !Powered || mode == FatteningPlatformMode.Paused || nutrition <= 0f)
                 return 0f;
@@ -1698,6 +1732,37 @@ namespace RimRound.FatteningRig
                     };
                 }
             }
+
+            if (HasModule(IFPModuleId.DairyVacuumExtractor))
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = $"Dairy: {LactationTiersUtility.RecipeLabel(dairyOutputRecipe)}",
+                    defaultDesc = "Select Dairy Vacuum Extractor output tier:\n• Auto (Genes): outputs Milk, Chocolate Milk (2x), or Honey-Gluttonium Cream (3x) based on the occupant's Biotech lactation genes (+15% yield).\n• Selecting a higher tier without the matching gene requires the Precision Pharma Infusion Bus (75% synthetic yield).",
+                    icon = Utilities.Resources.FILL_STOMACH_ICON,
+                    action = () =>
+                    {
+                        dairyOutputRecipe = (DairyOutputRecipe)(((int)dairyOutputRecipe + 1) % 4);
+                        SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(null);
+                    }
+                };
+            }
+
+            if (HasModule(IFPModuleId.CaloriumExtractionUnit))
+            {
+                yield return new Command_Toggle
+                {
+                    defaultLabel = reverseCaloriumExtractionMode ? "Mode: Extract Calorium" : "Mode: Feed Occupant",
+                    defaultDesc = "Switch this IFP bay into reverse Calorium Extraction mode: pauses feeding and pumps excess adipose weight out of the occupant into 4x-density FoodNet slurry or bottled Liquid Calorium flasks.",
+                    icon = Utilities.Resources.EMPTY_STOMACH_ICON,
+                    isActive = () => reverseCaloriumExtractionMode,
+                    toggleAction = () =>
+                    {
+                        reverseCaloriumExtractionMode = !reverseCaloriumExtractionMode;
+                        SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(null);
+                    }
+                };
+            }
         }
 
         private bool CanSelectOccupant(Pawn pawn) =>
@@ -1768,7 +1833,10 @@ namespace RimRound.FatteningRig
             Scribe_Values.Look(ref fluxOverdriveThrottle, "fluxOverdriveThrottle", 0.0f);
             Scribe_Values.Look(ref fluxOverpressure, "fluxOverpressure", 0.0f);
             Scribe_Values.Look(ref salinePressureLevel, "salinePressureLevel", 1);
+            Scribe_Values.Look(ref dairyOutputRecipe, "dairyOutputRecipe", DairyOutputRecipe.AutoFromGenes);
+            Scribe_Values.Look(ref reverseCaloriumExtractionMode, "reverseCaloriumExtractionMode", false);
             Scribe_Values.Look(ref integratedDairyBuffer, "integratedDairyBuffer", 0f);
+            Scribe_Values.Look(ref caloriumExtractionBufferKg, "caloriumExtractionBufferKg", 0f);
 
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {

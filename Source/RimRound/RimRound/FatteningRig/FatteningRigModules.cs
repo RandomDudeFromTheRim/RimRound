@@ -1219,6 +1219,18 @@ namespace RimRound.FatteningRig
                 if (harvested <= 0.001f)
                     continue;
 
+                DairyOutputRecipe tier = LactationTiersUtility.GetGeneticTier(held);
+                if (tier != DairyOutputRecipe.StandardMilk)
+                {
+                    // Multi-tier gene milk bottles directly at full genetic flavor fidelity!
+                    ThingDef tierDef = LactationTiersUtility.GetMilkThingDef(tier, held);
+                    int units = Mathf.Max(1, Mathf.RoundToInt(harvested));
+                    if (tierDef != null && Map != null)
+                        SpawnStacks(tierDef, units);
+                    extractingNow = true;
+                    continue;
+                }
+
                 extractingNow = true;
                 // Spec §3.2 Dairy Return Line: route milk straight into connected RR_DairyPipeNet tanks if plumbed!
                 PipeSystem.PipeNet dairyNet = ComplexLogistics.FluxLogisticsUtility.GetPipeComp(this, ComplexLogistics.FluxLogisticsUtility.DairyNetDefName)?.PipeNet
@@ -1254,7 +1266,6 @@ namespace RimRound.FatteningRig
 
         internal static float TrySiphonMilkFrom(Pawn pawn)
         {
-            EnsureLactationReflection();
             float weightBonus = 1f;
             Hediff weight = pawn.WeightHediff();
             if (weight != null)
@@ -1271,39 +1282,10 @@ namespace RimRound.FatteningRig
                 weightBonus *= 1.20f + 0.10f * sal.Severity + 0.10f * purity;
             }
 
-            // 1. Vanilla Biotech Lactating hediff
-            if (RimWorld.HediffDefOf.Lactating != null)
-            {
-                HediffWithComps lact = pawn.health.hediffSet.GetFirstHediffOfDef(RimWorld.HediffDefOf.Lactating) as HediffWithComps;
-                if (lact != null)
-                {
-                    HediffComp_Chargeable charge = lact.TryGetComp<HediffComp_Chargeable>();
-                    if (charge != null && charge.Charge >= 0.10f)
-                    {
-                        float take = Mathf.Min(0.35f, charge.Charge);
-                        charge.GreedyConsume(take);
-                        return take * 6f * weightBonus;
-                    }
-
-                    // 2. Lactation Expansion comp on the same hediff
-                    if (extLactationCompType != null && extFullnessProp != null)
-                    {
-                        for (int i = 0; i < lact.comps.Count; i++)
-                        {
-                            if (extLactationCompType.IsInstanceOfType(lact.comps[i]))
-                            {
-                                float cur = Convert.ToSingle(extFullnessProp.GetValue(lact.comps[i]));
-                                if (cur >= 0.10f)
-                                {
-                                    float take = Mathf.Min(0.45f, cur);
-                                    extFullnessProp.SetValue(lact.comps[i], cur - take);
-                                    return take * 6f * weightBonus;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            // Unified drain across BOTH Lactation Expansion (currentNutritionStored) and vanilla Biotech (HediffComp_Chargeable)
+            float drained = RRLactationUtility.TryDrainStoredMilk(pawn, maxToDrain: 0.45f, minRequired: 0.08f);
+            if (drained > 0.001f)
+                return drained * 6f * weightBonus;
 
             return 0f;
         }

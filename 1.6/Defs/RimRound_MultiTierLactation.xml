@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- Multi-Tier Lactation Outputs, Biotech Gene Serums, Overflow & Mootagen -->
+  <!-- ====================================================================== -->
+
+  <!-- Tier 2 Dairy Output: Rich Chocolate Milk (2x density) -->
+  <ThingDef ParentName="OrganicProductBase">
+    <defName>RR_ChocolateMilk</defName>
+    <label>rich chocolate milk</label>
+    <description>Velvety, naturally cocoa-infused dairy produced by carriers of the Cocoa-Rich Lactation gene or pharma-infused IFP extractors. Packs twice the nutrition density of standard milk and lifts the drinker's mood.</description>
+    <graphicData>
+      <texPath>Things/Item/GluttoniumFood/WeirdMilk</texPath>
+      <drawSize>0.82</drawSize>
+      <color>(0.58, 0.36, 0.22)</color>
+    </graphicData>
+    <socialPropernessMatters>true</socialPropernessMatters>
+    <statBases>
+      <MarketValue>9</MarketValue>
+      <Mass>0.06</Mass>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Flammability>0.2</Flammability>
+      <Nutrition>0.10</Nutrition>
+      <FoodPoisonChanceFixedHuman>0</FoodPoisonChanceFixedHuman>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Rottable">
+        <daysToRotStart>18</daysToRotStart>
+        <rotDestroys>true</rotDestroys>
+      </li>
+      <li Class="RimRound.Comps.CompProperties_FoodItems_NutritionDensity">
+        <compClass>RimRound.Comps.ThingComp_FoodItems_NutritionDensity</compClass>
+        <fullnessToNutritionRatio>0.50</fullnessToNutritionRatio>
+      </li>
+    </comps>
+    <ingestible>
+      <preferability>RawTasty</preferability>
+      <foodType>AnimalProduct, Fluid</foodType>
+      <joy>0.10</joy>
+      <joyKind>Gluttonous</joyKind>
+      <tasteThought>RR_Thought_DrankChocolateMilk</tasteThought>
+    </ingestible>
+    <thingCategories>
+      <li>AnimalProductRaw</li>
+    </thingCategories>
+  </ThingDef>
+
+  <!-- Tier 3 Dairy Output: Honey-Gluttonium Cream (3x density) -->
+  <ThingDef ParentName="OrganicProductBase">
+    <defName>RR_GluttoniumCream</defName>
+    <label>honey-gluttonium cream</label>
+    <description>Thick, luminous amber-pink cream produced by carriers of the Honey-Gluttonium Lactation gene or high-tier IFP pharma infusions. Packs triple the caloric density of ordinary milk, triggers gentle permanent weight gain, and leaves drinkers blissfully sated.</description>
+    <graphicData>
+      <texPath>Things/Item/GluttoniumFood/WeirdMilk</texPath>
+      <drawSize>0.86</drawSize>
+      <color>(0.98, 0.80, 0.42)</color>
+    </graphicData>
+    <socialPropernessMatters>true</socialPropernessMatters>
+    <statBases>
+      <MarketValue>16</MarketValue>
+      <Mass>0.07</Mass>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Flammability>0.2</Flammability>
+      <Nutrition>0.15</Nutrition>
+      <FoodPoisonChanceFixedHuman>0</FoodPoisonChanceFixedHuman>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Rottable">
+        <daysToRotStart>24</daysToRotStart>
+        <rotDestroys>true</rotDestroys>
+      </li>
+      <li Class="RimRound.Comps.CompProperties_FoodItems_NutritionDensity">
+        <compClass>RimRound.Comps.ThingComp_FoodItems_NutritionDensity</compClass>
+        <fullnessToNutritionRatio>0.33</fullnessToNutritionRatio>
+      </li>
+    </comps>
+    <ingestible>
+      <preferability>RawTasty</preferability>
+      <foodType>AnimalProduct, Fluid</foodType>
+      <joy>0.16</joy>
+      <joyKind>Gluttonous</joyKind>
+      <tasteThought>RR_Thought_DrankGluttoniumCream</tasteThought>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RimRound_SuddenWeightGain</hediffDef>
+          <severity>0.025</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+    <thingCategories>
+      <li>AnimalProductRaw</li>
+    </thingCategories>
+  </ThingDef>
+
+  <!-- Involuntary Milk Overflow Puddle Filth -->
+  <ThingDef ParentName="BaseFilth">
+    <defName>RR_Filth_MilkPuddle</defName>
+    <label>milk puddle</label>
+    <statBases>
+      <Beauty>-6</Beauty>
+      <Cleanliness>-3</Cleanliness>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Filth/Spatter</texPath>
+      <color>(248, 244, 232, 185)</color>
+    </graphicData>
+    <filth>
+      <disappearsInDays>5~8</disappearsInDays>
+      <rainWashes>true</rainWashes>
+      <cleaningWorkToReduceThickness>35</cleaningWorkToReduceThickness>
+      <canFilthAttach>false</canFilthAttach>
+      <cleaningSound>Interact_CleanFilth_Fluid</cleaningSound>
+    </filth>
+  </ThingDef>
+
+  <!-- Biotech Lactation Flavor & Mootant Genes -->
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>RR_Gene_CocoaLactation</defName>
+    <label>cocoa-rich lactation</label>
+    <labelShortAdj>cocoa-milked</labelShortAdj>
+    <description>Alters mammary biochemistry to synthesize rich Chocolate Milk (2x caloric density) instead of plain milk whenever harvested by RimRound dairy extractors or IFP harnesses.</description>
+    <iconPath>UI/Icons/Genes/Gene_Fertile</iconPath>
+    <displayCategory>Reproduction</displayCategory>
+    <displayOrderInCategory>65</displayOrderInCategory>
+    <exclusionTags>
+      <li>RR_DairyFlavor</li>
+    </exclusionTags>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <statFactors>
+      <SEX_LactationPerDay MayRequire="euterpe.milkytitfuck">1.25</SEX_LactationPerDay>
+    </statFactors>
+    <customEffectDescriptions>
+      <li>Dairy Vacuum Extractors produce Rich Chocolate Milk (2x nutrition density, +15% yield).</li>
+    </customEffectDescriptions>
+  </GeneDef>
+
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>RR_Gene_HoneyCreamLactation</defName>
+    <label>honey-gluttonium lactation</label>
+    <labelShortAdj>cream-yielding</labelShortAdj>
+    <description>Alters mammary biochemistry with Gluttonium-sweetened lipid synthesis, producing dense Honey-Gluttonium Cream (3x caloric density) when harvested by RimRound dairy extractors or IFP harnesses.</description>
+    <iconPath>UI/Icons/Genes/Gene_Fertile</iconPath>
+    <displayCategory>Reproduction</displayCategory>
+    <displayOrderInCategory>66</displayOrderInCategory>
+    <exclusionTags>
+      <li>RR_DairyFlavor</li>
+    </exclusionTags>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <statFactors>
+      <SEX_LactationPerDay MayRequire="euterpe.milkytitfuck">1.50</SEX_LactationPerDay>
+    </statFactors>
+    <customEffectDescriptions>
+      <li>Dairy Vacuum Extractors produce Honey-Gluttonium Cream (3x nutrition density, +15% yield).</li>
+    </customEffectDescriptions>
+  </GeneDef>
+
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>RR_Gene_MootantPhysiology</defName>
+    <label>mootant dairy physiology</label>
+    <labelShortAdj>mootant</labelShortAdj>
+    <description>Bovine-inspired metabolic remodeling derived from sustained Mootagen dosing. Carriers continuously generate milk even without eating and hold vastly larger dairy reserves at the cost of a slightly slower, more placid stride.</description>
+    <geneClass>RimRound.Utilities.Gene_MootantPhysiology</geneClass>
+    <iconPath>UI/Icons/Genes/Gene_Fertile</iconPath>
+    <displayCategory>Reproduction</displayCategory>
+    <displayOrderInCategory>67</displayOrderInCategory>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <statOffsets>
+      <MoveSpeed>-0.10</MoveSpeed>
+    </statOffsets>
+    <statFactors>
+      <SEX_LactationPerDay MayRequire="euterpe.milkytitfuck">1.80</SEX_LactationPerDay>
+      <SEX_LactationCapacity MayRequire="euterpe.milkytitfuck">1.80</SEX_LactationCapacity>
+    </statFactors>
+    <customEffectDescriptions>
+      <li>Continuously generates stored milk passively, even while idle or fasting.</li>
+      <li>Stacks with Cocoa-Rich and Honey-Gluttonium Lactation flavor genes.</li>
+    </customEffectDescriptions>
+  </GeneDef>
+
+  <!-- Biotech Gene-Application Serums -->
+  <ThingDef ParentName="MakeableDrugBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>RR_Serum_CocoaLactation</defName>
+    <label>cocoa lactation gene serum</label>
+    <description>A targeted Biotech xenogene injector that installs the Cocoa-Rich Lactation gene (converting milk output into 2x-density Rich Chocolate Milk) and immediately stimulates lactation.</description>
+    <graphicData>
+      <texPath>Things/Item/Drug/RR_StretchSerum</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.62, 0.38, 0.22)</color>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <statBases>
+      <WorkToMake>1400</WorkToMake>
+      <MarketValue>140</MarketValue>
+      <Mass>0.12</Mass>
+    </statBases>
+    <techLevel>Industrial</techLevel>
+    <ingestible>
+      <foodType>Processed, Fluid</foodType>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>90</baseIngestTicks>
+      <ingestSound>Ingest_Inject</ingestSound>
+      <ingestCommandString>Inject {0}</ingestCommandString>
+      <ingestReportString>Injecting {0}.</ingestReportString>
+      <outcomeDoers>
+        <li Class="RimRound.Utilities.IngestionOutcomeDoer_ApplyLactationGene">
+          <geneDefName>RR_Gene_CocoaLactation</geneDefName>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_GlutoniumDrugs</researchPrerequisite>
+      <recipeUsers>
+        <li>DrugLab</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Intellectual>5</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <costList>
+      <Chocolate>15</Chocolate>
+      <Neutroamine>4</Neutroamine>
+      <RR_Gluttonium>4</RR_Gluttonium>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>1660</listOrder>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="MakeableDrugBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>RR_Serum_HoneyCreamLactation</defName>
+    <label>honey-cream lactation gene serum</label>
+    <description>An advanced Biotech xenogene injector that installs the Honey-Gluttonium Lactation gene (converting milk output into 3x-density Honey-Gluttonium Cream) and stimulates active lactation.</description>
+    <graphicData>
+      <texPath>Things/Item/Drug/RR_StretchSerum</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.98, 0.80, 0.38)</color>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <statBases>
+      <WorkToMake>2000</WorkToMake>
+      <MarketValue>240</MarketValue>
+      <Mass>0.12</Mass>
+    </statBases>
+    <techLevel>Spacer</techLevel>
+    <ingestible>
+      <foodType>Processed, Fluid</foodType>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>90</baseIngestTicks>
+      <ingestSound>Ingest_Inject</ingestSound>
+      <ingestCommandString>Inject {0}</ingestCommandString>
+      <ingestReportString>Injecting {0}.</ingestReportString>
+      <outcomeDoers>
+        <li Class="RimRound.Utilities.IngestionOutcomeDoer_ApplyLactationGene">
+          <geneDefName>RR_Gene_HoneyCreamLactation</geneDefName>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_ExperimentalGlutoniumDrugs</researchPrerequisite>
+      <recipeUsers>
+        <li>DrugLab</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Intellectual>7</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <costList>
+      <InsectJelly>10</InsectJelly>
+      <Neutroamine>6</Neutroamine>
+      <RR_Gluttonium>12</RR_Gluttonium>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>1661</listOrder>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Mootagenic Drug / Prisoner Protocol (works with or without Biotech; imprints xenogene with Biotech!) -->
+  <HediffDef>
+    <defName>RR_MootagenicProtocol</defName>
+    <label>mootagenic protocol</label>
+    <description>Bovine-hormone and Gluttonium conditioning agent. Induces continuous passive milk synthesis, placid docility, gentle weight gain, and reduced prisoner resistance. Sustained dosing (2+ doses with Biotech) permanently imprints the Mootant Dairy Physiology xenogene.</description>
+    <hediffClass>RimRound.Utilities.Hediff_MootagenicProtocol</hediffClass>
+    <defaultLabelColor>(0.98, 0.86, 0.72)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>0.50</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-0.18</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>primed</label>
+        <statFactors>
+          <SEX_LactationPerDay MayRequire="euterpe.milkytitfuck">1.60</SEX_LactationPerDay>
+          <SEX_LactationCapacity MayRequire="euterpe.milkytitfuck">1.40</SEX_LactationCapacity>
+        </statFactors>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <label>placid bovine</label>
+        <statOffsets>
+          <MentalBreakThreshold>-0.15</MentalBreakThreshold>
+        </statOffsets>
+        <statFactors>
+          <SEX_LactationPerDay MayRequire="euterpe.milkytitfuck">2.00</SEX_LactationPerDay>
+          <SEX_LactationCapacity MayRequire="euterpe.milkytitfuck">1.75</SEX_LactationCapacity>
+        </statFactors>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.10</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <label>full mootant</label>
+        <statOffsets>
+          <MentalBreakThreshold>-0.25</MentalBreakThreshold>
+        </statOffsets>
+        <statFactors>
+          <SEX_LactationPerDay MayRequire="euterpe.milkytitfuck">2.35</SEX_LactationPerDay>
+          <SEX_LactationCapacity MayRequire="euterpe.milkytitfuck">2.10</SEX_LactationCapacity>
+        </statFactors>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.18</offset></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <ThingDef ParentName="MakeableDrugBase">
+    <defName>RR_Serum_Mootagen</defName>
+    <label>mootagenic serum</label>
+    <description>A creamy, lightly glowing bovine-lactation conditioning drug used in colony dairy programs and prisoner protocols. Induces continuous milk generation, docile contentment, and gentle fattening; repeated doses permanently imprint the Mootant Dairy Physiology xenogene (with Biotech).</description>
+    <graphicData>
+      <texPath>Things/Item/Drug/RR_StretchSerum</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.96, 0.90, 0.80)</color>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <statBases>
+      <WorkToMake>1100</WorkToMake>
+      <MarketValue>115</MarketValue>
+      <Mass>0.12</Mass>
+    </statBases>
+    <techLevel>Industrial</techLevel>
+    <ingestible>
+      <foodType>Processed, Fluid</foodType>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>90</baseIngestTicks>
+      <ingestSound>Ingest_Inject</ingestSound>
+      <ingestCommandString>Administer {0}</ingestCommandString>
+      <ingestReportString>Administering {0}.</ingestReportString>
+      <outcomeDoers>
+        <li Class="RimRound.Utilities.IngestionOutcomeDoer_Mootagen">
+          <severity>0.50</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_GlutoniumDrugs</researchPrerequisite>
+      <recipeUsers>
+        <li>DrugLab</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Intellectual>4</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <costList>
+      <Milk>10</Milk>
+      <Neutroamine>3</Neutroamine>
+      <RR_Gluttonium>5</RR_Gluttonium>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>1662</listOrder>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Thoughts -->
+  <ThoughtDef>
+    <defName>RR_Thought_DrankChocolateMilk</defName>
+    <durationDays>0.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>rich chocolate milk</label>
+        <description>That creamy chocolate milk was deliciously thick and sweet.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_DrankGluttoniumCream</defName>
+    <durationDays>0.75</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>honey-gluttonium cream</label>
+        <description>Unbelievably rich, warm, and filling—I feel heavier already, and it's heavenly.</description>
+        <baseMoodEffect>7</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_MootagenPlacid</defName>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>RR_MootagenicProtocol</hediff>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>mootagen warmth</label>
+        <description>A cozy, heavy calm is settling over my mind and chest.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+      <li>
+        <label>placid dairy haze</label>
+        <description>No need to rush or worry... just eat, lounge, and keep producing.</description>
+        <baseMoodEffect>7</baseMoodEffect>
+      </li>
+      <li>
+        <label>blissful mootant state</label>
+        <description>So heavy, so full, so wonderfully serene.</description>
+        <baseMoodEffect>10</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_MilkOverflow_Pleased</defName>
+    <durationDays>0.25</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>overflowing milk</label>
+        <description>I'm producing so much I couldn't even hold it all in... feels oddly satisfying.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_MilkOverflow_Embarrassed</defName>
+    <durationDays>0.25</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>leaked milk</label>
+        <description>I leaked milk onto the floor because nobody relieved the pressure in time.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+</Defs>

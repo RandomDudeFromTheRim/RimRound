@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- Liquid Calorium, Calorically Drained, Extractor & Soaking Bath Vat     -->
+  <!-- ====================================================================== -->
+
+  <!-- Liquid Calorium Flask (4x dense FoodNet feed, Chemfuel/Gluttonium reagent, Bath Vat fuel) -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>RR_LiquidCalorium</defName>
+    <label>liquid calorium</label>
+    <description>A warm, luminous golden-pink concentrate of refined adipose lipids extracted from heavily fattened subjects.\n\nCan be poured into XL Hoppers as ultra-dense 4x FoodNet slurry, refined into Chemfuel or raw Gluttonium, or used to fill a Calorium Soaking Bath Vat for direct dermal weight absorption.</description>
+    <graphicData>
+      <texPath>Things/Item/GluttoniumFood/WeirdMilk</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.9</drawSize>
+      <color>(1.0, 0.72, 0.34)</color>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>28</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>70</MaxHitPoints>
+      <Flammability>0.8</Flammability>
+      <Nutrition>2.0</Nutrition>
+      <FoodPoisonChanceFixedHuman>0</FoodPoisonChanceFixedHuman>
+    </statBases>
+    <comps>
+      <li Class="RimRound.Comps.CompProperties_FoodItems_NutritionDensity">
+        <compClass>RimRound.Comps.ThingComp_FoodItems_NutritionDensity</compClass>
+        <fullnessToNutritionRatio>0.25</fullnessToNutritionRatio>
+      </li>
+    </comps>
+    <ingestible>
+      <preferability>RawBad</preferability>
+      <foodType>Processed, Fluid</foodType>
+      <ingestSound>Ingest_Drink</ingestSound>
+    </ingestible>
+    <thingCategories>
+      <li>Manufactured</li>
+      <li>Foods</li>
+    </thingCategories>
+    <tradeTags>
+      <li>ExoticMisc</li>
+    </tradeTags>
+  </ThingDef>
+
+  <!-- Stacking Calorically Drained Hediff (+hunger, -mobility, rebound craving) -->
+  <HediffDef>
+    <defName>RR_CaloricallyDrained</defName>
+    <label>calorically drained</label>
+    <description>Rapid liposuction of adipose tissue into Liquid Calorium leaves the body weak, ravenous, and primed for an intense caloric rebound (+15% to +45% weight gain from meals once extraction stops). Soaking in a Calorium Bath Vat accelerates recovery.</description>
+    <hediffClass>RimRound.Things.Hediff_CaloricallyDrained</hediffClass>
+    <defaultLabelColor>(0.96, 0.68, 0.34)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.10</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-1.2</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>light drain</label>
+        <hungerRateFactor>1.25</hungerRateFactor>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.08</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.25</minSeverity>
+        <label>hollow craving</label>
+        <hungerRateFactor>1.55</hungerRateFactor>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.16</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.55</minSeverity>
+        <label>deeply depleted</label>
+        <hungerRateFactor>1.90</hungerRateFactor>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.26</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.10</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.85</minSeverity>
+        <label>ravenous rebound</label>
+        <hungerRateFactor>2.35</hungerRateFactor>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.38</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.18</offset></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_CaloricallyDrained</defName>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>RR_CaloricallyDrained</hediff>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>calorically drained</label>
+        <description>My body feels weirdly empty and I suddenly want a huge meal.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+      <li>
+        <label>hollow caloric craving</label>
+        <description>Having my weight pumped out left a gnawing craving to fill right back up.</description>
+        <baseMoodEffect>-6</baseMoodEffect>
+      </li>
+      <li>
+        <label>deeply drained</label>
+        <description>Weak, aching, and starving—I desperately need calories right now.</description>
+        <baseMoodEffect>-10</baseMoodEffect>
+      </li>
+      <li>
+        <label>ravenous caloric rebound</label>
+        <description>Everything in my body is screaming to eat and swell back up immediately!</description>
+        <baseMoodEffect>-14</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- Spilled Liquid Calorium Puddle (absorbed straight through skin when stepped on!) -->
+  <ThingDef ParentName="BaseFilth">
+    <defName>RR_Filth_LiquidCalorium</defName>
+    <label>spilled liquid calorium</label>
+    <statBases>
+      <Beauty>-4</Beauty>
+      <Cleanliness>-4</Cleanliness>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Filth/Spatter</texPath>
+      <color>(255, 184, 92, 210)</color>
+    </graphicData>
+    <filth>
+      <disappearsInDays>15~20</disappearsInDays>
+      <rainWashes>true</rainWashes>
+      <cleaningWorkToReduceThickness>55</cleaningWorkToReduceThickness>
+      <canFilthAttach>false</canFilthAttach>
+      <cleaningSound>Interact_CleanFilth_Fluid</cleaningSound>
+    </filth>
+  </ThingDef>
+
+  <!-- Standalone 2x2 Calorium Extractor Building -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_CaloriumExtractor</defName>
+    <label>calorium extractor</label>
+    <description>An industrial liposuction and lipid-concentration unit that pumps excess adipose mass out of pawns into bottled Liquid Calorium flasks or directly into connected FoodNet slurry pipes (4x density).\n\nSupports both walk-up use and hose-tethering nearby bedridden colonists, Blob Beds, or prisoners within 4.5 cells. Inflicts stacking Calorically Drained (+hunger, -mobility, rebound craving).</description>
+    <thingClass>RimRound.Things.Building_CaloriumExtractor</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(2,2)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <graphicData>
+      <texPath>Things/Building/FatteningRig/RR_CaloriumExtractor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.1, 2.1)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.55</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>true</rotatable>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsProduction</li>
+    </thingCategories>
+    <statBases>
+      <Mass>65</Mass>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>3800</WorkToBuild>
+      <Flammability>0.4</Flammability>
+    </statBases>
+    <costList>
+      <Steel>110</Steel>
+      <Plasteel>15</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>280</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_Breakdownable"/>
+      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
+        <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>RimRound.FeedingTube.FoodTransmitter_PlaceWorker</li>
+    </placeWorkers>
+    <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_AutoFeeder</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <!-- 2x2 Calorium Soaking Bath Vat -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_CaloriumBathVat</defName>
+    <label>calorium soaking vat</label>
+    <description>A warm, softly glowing 2x2 soaking tub filled with refined Liquid Calorium (or topped up automatically from connected FoodNet pipes).\n\nColonists can soak inside to absorb permanent caloric mass directly through their skin—bypassing stomach fullness completely while gaining comfort, recreation, and rapidly relieving Calorically Drained.</description>
+    <thingClass>RimRound.Things.Building_CaloriumBathVat</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(2,2)</size>
+    <graphicData>
+      <texPath>Things/Building/FatteningRig/RR_CaloriumBathVat</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15, 2.15)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>25</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsJoy</li>
+    </thingCategories>
+    <statBases>
+      <Mass>55</Mass>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>3200</WorkToBuild>
+      <Flammability>0.3</Flammability>
+      <Beauty>6</Beauty>
+    </statBases>
+    <costList>
+      <Steel>95</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>120</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_Refuelable">
+        <fuelConsumptionRate>0.0</fuelConsumptionRate>
+        <fuelCapacity>40.0</fuelCapacity>
+        <fuelFilter>
+          <thingDefs>
+            <li>RR_LiquidCalorium</li>
+          </thingDefs>
+        </fuelFilter>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+        <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+      </li>
+      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
+        <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>RimRound.FeedingTube.FoodTransmitter_PlaceWorker</li>
+    </placeWorkers>
+    <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
+    <designationCategory>Joy</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_AutoFeeder</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <!-- Jobs & JoyGiver -->
+  <JobDef>
+    <defName>RR_UseCaloriumExtractor</defName>
+    <driverClass>RimRound.Things.JobDriver_UseCaloriumExtractor</driverClass>
+    <reportString>extracting Liquid Calorium at TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>RR_SoakInCaloriumVat</defName>
+    <driverClass>RimRound.Things.JobDriver_SoakInCaloriumVat</driverClass>
+    <reportString>soaking in TargetA.</reportString>
+    <joyDuration>1200</joyDuration>
+    <joyMaxParticipants>1</joyMaxParticipants>
+    <joyKind>Meditative</joyKind>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JoyGiverDef>
+    <defName>RR_JoyGiver_SoakInCaloriumVat</defName>
+    <giverClass>RimRound.Things.JoyGiver_SoakInCaloriumVat</giverClass>
+    <baseChance>1.4</baseChance>
+    <jobDef>RR_SoakInCaloriumVat</jobDef>
+    <joyKind>Meditative</joyKind>
+  </JoyGiverDef>
+
+  <!-- Calorium Alchemy & Interop Recipes -->
+  <RecipeDef>
+    <defName>RR_Recipe_CaloriumToChemfuel</defName>
+    <label>refine liquid calorium into chemfuel</label>
+    <description>Crack 5 flasks of dense Liquid Calorium into 25 units of industrial Chemfuel.</description>
+    <jobString>Refining liquid calorium into chemfuel.</jobString>
+    <workAmount>650</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Cremate</effectWorking>
+    <soundWorking>Recipe_Cremate</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>RR_LiquidCalorium</li></thingDefs></filter>
+        <count>5</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs><li>RR_LiquidCalorium</li></thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <Chemfuel>25</Chemfuel>
+    </products>
+    <recipeUsers>
+      <li>BiofuelRefinery</li>
+      <li>DrugLab</li>
+    </recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>RR_Recipe_CaloriumToGluttonium</defName>
+    <label>catalyze liquid calorium into gluttonium</label>
+    <description>Catalyze 10 flasks of Liquid Calorium with Neutroamine to crystallize 12 raw Gluttonium.</description>
+    <jobString>Catalyzing liquid calorium into gluttonium.</jobString>
+    <workAmount>1400</workAmount>
+    <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <researchPrerequisite>RR_Research_Glutonium</researchPrerequisite>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>RR_LiquidCalorium</li></thingDefs></filter>
+        <count>10</count>
+      </li>
+      <li>
+        <filter><thingDefs><li>Neutroamine</li></thingDefs></filter>
+        <count>2</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>RR_LiquidCalorium</li>
+        <li>Neutroamine</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RR_Gluttonium>12</RR_Gluttonium>
+    </products>
+    <recipeUsers>
+      <li>DrugLab</li>
+    </recipeUsers>
+    <skillRequirements>
+      <Intellectual>5</Intellectual>
+    </skillRequirements>
+  </RecipeDef>
+
+  <!-- FeedCorporation Compatibility Bridge: refine solid FC_Fat into Liquid Calorium! -->
+  <RecipeDef MayRequire="LostReason8.FeedCorporation">
+    <defName>RR_Recipe_FeedCorpFatToCalorium</defName>
+    <label>liquefy raw fat into liquid calorium</label>
+    <description>Liquefy and concentrate 15 units of Feed Corporation raw fat into 4 flasks of refined Liquid Calorium.</description>
+    <jobString>Refining raw fat into liquid calorium.</jobString>
+    <workAmount>700</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_CookMeal</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>FC_Fat</li></thingDefs></filter>
+        <count>15</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs><li>FC_Fat</li></thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RR_LiquidCalorium>4</RR_LiquidCalorium>
+    </products>
+    <recipeUsers>
+      <li>BiofuelRefinery</li>
+      <li>DrugLab</li>
+    </recipeUsers>
+  </RecipeDef>
+</Defs>

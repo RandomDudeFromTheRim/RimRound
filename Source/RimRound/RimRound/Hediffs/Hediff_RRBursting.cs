@@ -18,6 +18,8 @@ namespace RimRound.Hediffs
 
         public string message;
         public int bonusGluttonium;
+        public bool infectiousRupture;
+        public float splashRadius = 6.5f;
         int startTick = -1;
 
         public override void ExposeData()
@@ -25,6 +27,8 @@ namespace RimRound.Hediffs
             base.ExposeData();
             Scribe_Values.Look(ref message, "message");
             Scribe_Values.Look(ref bonusGluttonium, "bonusGluttonium");
+            Scribe_Values.Look(ref infectiousRupture, "infectiousRupture", false);
+            Scribe_Values.Look(ref splashRadius, "splashRadius", 6.5f);
             Scribe_Values.Look(ref startTick, "startTick", -1);
         }
 
@@ -54,16 +58,19 @@ namespace RimRound.Hediffs
             if (pawn.Spawned && elapsed % Mathf.RoundToInt(Mathf.Lerp(45, 12, t)) == 0)
             {
                 SoundDef.Named("RR_StomachGurgles_Heavy").PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
+                if (infectiousRupture && Defs.SoundDefOf.RR_Stretch_5 != null)
+                    Defs.SoundDefOf.RR_Stretch_5.PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
                 if (pawn.Map == Find.CurrentMap)
                     Find.CameraDriver.shaker.DoShake(0.15f + 0.6f * t);
-                FleckMaker.ThrowDustPuffThick(pawn.DrawPos, pawn.Map, 0.8f + 1.2f * t, new Color(0.7f, 0.42f, 0.45f));
+                Color puffColor = infectiousRupture ? new Color(0.88f, 0.28f, 0.56f) : new Color(0.7f, 0.42f, 0.45f);
+                FleckMaker.ThrowDustPuffThick(pawn.DrawPos, pawn.Map, 0.8f + 1.2f * t, puffColor);
             }
 
             if (elapsed >= BuildUpTicks)
             {
                 pawn.health.hediffSet.GetFirstHediff<Hediff_RRConstricted>()?.ConsumeBeast();
                 pawn.Drawer?.renderer?.SetAnimation(null);
-                MeldBurstUtility.Burst(pawn, message, bonusGluttonium);
+                MeldBurstUtility.Burst(pawn, message, bonusGluttonium, infectiousRupture, splashRadius);
             }
         }
 

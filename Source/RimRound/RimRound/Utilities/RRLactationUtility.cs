@@ -83,6 +83,82 @@ namespace RimRound.Utilities
         }
 
         /// <summary>
+        /// Reads current milk fullness fraction (0..1) across either Lactation Expansion
+        /// (currentNutritionStored / maximumNutritionStored) or vanilla Biotech (HediffComp_Chargeable).
+        /// </summary>
+        public static bool TryGetFillFraction(Pawn p, out float fillFrac, out float storedNutrition, out float maxNutrition)
+        {
+            fillFrac = 0f;
+            storedNutrition = 0f;
+            maxNutrition = 0f;
+            if (RimWorld.HediffDefOf.Lactating == null || p?.health?.hediffSet == null)
+                return false;
+
+            HediffWithComps hc = p.health.hediffSet.GetFirstHediffOfDef(RimWorld.HediffDefOf.Lactating) as HediffWithComps;
+            if (hc?.comps == null)
+                return false;
+
+            Look();
+            for (int i = 0; i < hc.comps.Count; i++)
+            {
+                HediffComp comp = hc.comps[i];
+                if (expansionComp != null && expansionComp.IsInstanceOfType(comp) && storedField != null && maxField != null)
+                {
+                    storedNutrition = Mathf.Max(0f, (float)storedField.GetValue(comp));
+                    maxNutrition = Mathf.Max(0.001f, (float)maxField.GetValue(comp));
+                    fillFrac = Mathf.Clamp01(storedNutrition / maxNutrition);
+                    return true;
+                }
+                if (comp is HediffComp_Chargeable charge)
+                {
+                    storedNutrition = Mathf.Max(0f, charge.Charge);
+                    maxNutrition = Mathf.Max(0.001f, charge.Props?.fullChargeAmount ?? 1f);
+                    fillFrac = Mathf.Clamp01(storedNutrition / maxNutrition);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Drains up to <paramref name="maxToDrain"/> nutrition of stored milk from either
+        /// Lactation Expansion or vanilla Biotech. Returns the nutrition actually drained.
+        /// </summary>
+        public static float TryDrainStoredMilk(Pawn p, float maxToDrain, float minRequired = 0.08f)
+        {
+            if (maxToDrain <= 0f || RimWorld.HediffDefOf.Lactating == null || p?.health?.hediffSet == null)
+                return 0f;
+
+            HediffWithComps hc = p.health.hediffSet.GetFirstHediffOfDef(RimWorld.HediffDefOf.Lactating) as HediffWithComps;
+            if (hc?.comps == null)
+                return 0f;
+
+            Look();
+            for (int i = 0; i < hc.comps.Count; i++)
+            {
+                HediffComp comp = hc.comps[i];
+                if (expansionComp != null && expansionComp.IsInstanceOfType(comp) && storedField != null)
+                {
+                    float stored = Mathf.Max(0f, (float)storedField.GetValue(comp));
+                    if (stored < minRequired)
+                        return 0f;
+                    float take = Mathf.Min(maxToDrain, stored);
+                    storedField.SetValue(comp, stored - take);
+                    return take;
+                }
+                if (comp is HediffComp_Chargeable charge)
+                {
+                    if (charge.Charge < minRequired)
+                        return 0f;
+                    float take = Mathf.Min(maxToDrain, charge.Charge);
+                    charge.GreedyConsume(take);
+                    return take;
+                }
+            }
+            return 0f;
+        }
+
+        /// <summary>
         /// How much more milk a body this heavy holds: RimRound's one milk-by-weight rule
         /// (BodyResourceUtility, tuned by the milk settings), shared with vanilla lactation
         /// and RJW milking.

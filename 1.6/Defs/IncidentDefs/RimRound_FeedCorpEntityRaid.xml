@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- Optional FeedCorporation Confection Entity Swarm Raid.
+       Loads ONLY when LostReason8.FeedCorporation is active! -->
+  <IncidentDef MayRequire="LostReason8.FeedCorporation">
+    <defName>RR_Incident_FeedCorpSwarm</defName>
+    <label>confection entity swarm</label>
+    <category>ThreatBig</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>RimRound.Incidents.IncidentWorker_FeedCorpSwarm</workerClass>
+    <baseChance>0.65</baseChance>
+    <pointsScaleable>true</pointsScaleable>
+    <earliestDay>22</earliestDay>
+    <minRefireDays>32</minRefireDays>
+  </IncidentDef>
+</Defs>

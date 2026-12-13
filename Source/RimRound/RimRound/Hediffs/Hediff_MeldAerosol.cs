@@ -40,6 +40,11 @@ namespace RimRound.Hediffs
             {
                 AddMeldGrowth();
                 AddDirectWeightGain();
+
+                if (Severity >= 0.72f && pawn.Spawned && pawn.Map != null && Rand.Chance(0.28f))
+                {
+                    Verse.Sound.SoundStarter.PlayOneShot(Defs.SoundDefOf.RR_Stretch_4, new TargetInfo(pawn.Position, pawn.Map));
+                }
             }
         }
 

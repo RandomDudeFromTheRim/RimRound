@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- Infectious Rupture & Rupture Sludge Alchemy                            -->
+  <!-- ====================================================================== -->
+
+  <HediffDef>
+    <defName>RR_InfectiousRupture</defName>
+    <label>infectious rupture</label>
+    <labelNoun>infectious rupture</labelNoun>
+    <description>A virulent self-amplifying caloric pathogen that floods the host with rapidly expanding liquid mass. Above mild exposure it accelerates along an exponential curve, causing audible stretching and creaking before violently rupturing—splashing the contagion onto nearby pawns and leaving behind living Rupture Sludge.</description>
+    <hediffClass>RimRound.Hediffs.Hediff_InfectiousRupture</hediffClass>
+    <defaultLabelColor>(0.92, 0.28, 0.56)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.24</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>churning</label>
+        <painOffset>0.04</painOffset>
+      </li>
+      <li>
+        <minSeverity>0.25</minSeverity>
+        <label>sloshing</label>
+        <painOffset>0.10</painOffset>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.12</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.55</minSeverity>
+        <label>taut and creaking</label>
+        <painOffset>0.20</painOffset>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.30</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.15</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <label>critical pressure</label>
+        <painOffset>0.35</painOffset>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.55</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.30</offset></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>RR_InfectiousRuptureImmunity</defName>
+    <label>rupture pathogen antibodies</label>
+    <description>Temporary resistance to Infectious Rupture splash exposure.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1.0</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-2.0</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Living Rupture Sludge reagent dropped on infectious / meld bursts -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>RR_RuptureSludge</defName>
+    <label>rupture sludge</label>
+    <description>What is left of someone who burst while infected. It is still warm, and it is still moving.\n\nCan be refined at a Drug Lab into Infectious Rupture Serums, Rupture Darts, Contagious Mortar Shells, or Biological Warfare meld concentrate.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_TallowLump</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.86, 0.24, 0.54)</color>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>18</MarketValue>
+      <Mass>0.4</Mass>
+      <Flammability>0.2</Flammability>
+      <DeteriorationRate>0.5</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+    <tradeTags>
+      <li>ExoticMisc</li>
+    </tradeTags>
+  </ThingDef>
+
+  <!-- Infectious Rupture Serum (prisoner administration or bio-alchemy weaponization) -->
+  <ThingDef ParentName="MakeableDrugBase">
+    <defName>RR_InfectiousRuptureSerum</defName>
+    <label>infectious rupture serum</label>
+    <description>A stabilized vial of living Rupture Sludge suspended in Gluttonium broth. Administering or ingesting it triggers Infectious Rupture, rapidly bloating the subject to a contagious burst that yields fresh Rupture Sludge.</description>
+    <graphicData>
+      <texPath>Things/Item/Drug/RR_StretchSerum</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.90, 0.24, 0.52)</color>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <statBases>
+      <WorkToMake>900</WorkToMake>
+      <MarketValue>85</MarketValue>
+      <Mass>0.12</Mass>
+    </statBases>
+    <techLevel>Industrial</techLevel>
+    <ingestible>
+      <foodType>Processed, Fluid</foodType>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>90</baseIngestTicks>
+      <ingestSound>Ingest_Inject</ingestSound>
+      <ingestCommandString>Inject {0}</ingestCommandString>
+      <ingestReportString>Injecting {0}.</ingestReportString>
+      <outcomeDoers>
+        <li Class="RimRound.Hediffs.IngestionOutcomeDoer_InfectiousRupture">
+          <severity>0.34</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_MeldAerosol</researchPrerequisite>
+      <recipeUsers>
+        <li>DrugLab</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Intellectual>4</Intellectual>
+      </skillRequirements>
+    </recipeMaker>
+    <costList>
+      <RR_RuptureSludge>3</RR_RuptureSludge>
+      <RR_Gluttonium>2</RR_Gluttonium>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>1650</listOrder>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- DamageDefs -->
+  <DamageDef>
+    <defName>RR_InfectiousRuptureDartDamage</defName>
+    <label>infectious rupture dart</label>
+    <workerClass>RimRound.Hediffs.DamageWorker_InfectiousRupture</workerClass>
+    <externalViolence>true</externalViolence>
+    <isRanged>true</isRanged>
+    <harmsHealth>false</harmsHealth>
+    <makesBlood>false</makesBlood>
+    <defaultDamage>1</defaultDamage>
+  </DamageDef>
+
+  <DamageDef>
+    <defName>RR_InfectiousRuptureBlastDamage</defName>
+    <label>infectious rupture blast</label>
+    <workerClass>RimRound.Hediffs.DamageWorker_InfectiousRupture</workerClass>
+    <externalViolence>true</externalViolence>
+    <isExplosive>true</isExplosive>
+    <harmsHealth>false</harmsHealth>
+    <makesBlood>false</makesBlood>
+    <defaultDamage>1</defaultDamage>
+    <soundExplosion>Explosion_Smoke</soundExplosion>
+  </DamageDef>
+
+  <!-- Rupture Dart Injector Pistol -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Proj_RuptureDart</defName>
+    <label>infectious rupture dart</label>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.94, 0.28, 0.56)</color>
+    </graphicData>
+    <projectile>
+      <damageDef>RR_InfectiousRuptureDartDamage</damageDef>
+      <damageAmountBase>1</damageAmountBase>
+      <speed>62</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>RR_Gun_RuptureDartPistol</defName>
+    <label>rupture dart injector</label>
+    <description>A precision pneumatic dart pistol loaded with living Rupture Sludge ampoules. Each silent dart injects Infectious Rupture directly into a target—turning advancing raiders into walking, creaking contagion bombs.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponRanged/RimRoundExperimentalGun</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.86, 0.30, 0.56)</color>
+    </graphicData>
+    <uiIconScale>1.3</uiIconScale>
+    <soundInteract>Interact_Revolver</soundInteract>
+    <generateCommonality>0</generateCommonality>
+    <weaponClasses>
+      <li>RangedLight</li>
+    </weaponClasses>
+    <statBases>
+      <WorkToMake>16000</WorkToMake>
+      <Mass>1.6</Mass>
+      <AccuracyTouch>0.84</AccuracyTouch>
+      <AccuracyShort>0.78</AccuracyShort>
+      <AccuracyMedium>0.64</AccuracyMedium>
+      <AccuracyLong>0.46</AccuracyLong>
+      <RangedWeapon_Cooldown>2.4</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>45</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+      <RR_RuptureSludge>8</RR_RuptureSludge>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_MeldAerosol</researchPrerequisite>
+      <recipeUsers>
+        <li>DrugLab</li>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+    <weaponTags Inherit="False">
+      <li>FatteningGun</li>
+    </weaponTags>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>RR_Proj_RuptureDart</defaultProjectile>
+        <warmupTime>0.7</warmupTime>
+        <range>28.9</range>
+        <soundCast>RR_EmbiggenerShootSound</soundCast>
+        <soundCastTail>GunTail_Light</soundCastTail>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>grip</label>
+        <capacities><li>Blunt</li></capacities>
+        <power>8</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+  </ThingDef>
+
+  <!-- Infectious Rupture Mortar Shell -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Proj_RuptureSludgeShell</defName>
+    <label>infectious rupture shell</label>
+    <thingClass>Projectile_Explosive</thingClass>
+    <graphicData>
+      <texPath>Things/Projectile/ShellHighExplosive</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.90, 0.25, 0.56)</color>
+    </graphicData>
+    <projectile>
+      <damageDef>RR_InfectiousRuptureBlastDamage</damageDef>
+      <damageAmountBase>1</damageAmountBase>
+      <speed>41</speed>
+      <explosionRadius>4.5</explosionRadius>
+      <flyOverhead>true</flyOverhead>
+      <soundHitThickRoof>Artillery_HitThickRoof</soundHitThickRoof>
+      <soundImpactAnticipate>MortarRound_PreImpact</soundImpactAnticipate>
+      <soundAmbient>MortarRound_Ambient</soundAmbient>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="MakeableShellBase">
+    <defName>RR_RuptureSludgeShell</defName>
+    <label>infectious rupture shell</label>
+    <description>A pressurized artillery shell brewed from living Rupture Sludge and Gluttonium. Detonates in a wide cloud of infectious sludge and meld spores, triggering chain-reaction bloating across clustered raiders.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Shell/Shell_Incendiary</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+      <color>(0.90, 0.26, 0.56)</color>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Explosive">
+        <explosiveRadius>4.5</explosiveRadius>
+        <explosiveDamageType>RR_InfectiousRuptureBlastDamage</explosiveDamageType>
+        <explosiveExpandPerStackcount>0.3</explosiveExpandPerStackcount>
+        <startWickHitPointsPercent>0.7</startWickHitPointsPercent>
+        <wickTicks>30~60</wickTicks>
+      </li>
+    </comps>
+    <projectileWhenLoaded>RR_Proj_RuptureSludgeShell</projectileWhenLoaded>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_MeldAerosol</researchPrerequisite>
+      <recipeUsers Inherit="False">
+        <li>DrugLab</li>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+    <costList>
+      <Steel>10</Steel>
+      <RR_RuptureSludge>6</RR_RuptureSludge>
+      <RR_Gluttonium>10</RR_Gluttonium>
+    </costList>
+  </ThingDef>
+</Defs>

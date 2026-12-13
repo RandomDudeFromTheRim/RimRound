@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- Gluttonium / Erchius Rain Weather, GameCondition & Incident            -->
+  <!-- ====================================================================== -->
+
+  <WeatherDef>
+    <defName>RR_GluttoniumRain</defName>
+    <label>gluttonium rain</label>
+    <description>Luminous pink rain saturated with vaporized Gluttonium isotope mist. Slowly bloats and fattens exposed outdoor pawns unless they shelter under a roof, wear protective hazmat/shield gear, or stay medicated.</description>
+    <isBad>true</isBad>
+    <temperatureRange>0~100</temperatureRange>
+    <windSpeedFactor>1.25</windSpeedFactor>
+    <accuracyMultiplier>0.75</accuracyMultiplier>
+    <favorability>Bad</favorability>
+    <perceivePriority>2</perceivePriority>
+    <weatherThought>RR_Thought_GluttoniumRain</weatherThought>
+    <rainRate>1</rainRate>
+    <moveSpeedMultiplier>0.88</moveSpeedMultiplier>
+    <ambientSounds>
+      <li>Ambient_Rain</li>
+    </ambientSounds>
+    <overlayClasses>
+      <li>RimRound.Incidents.WeatherOverlay_GluttoniumRain</li>
+    </overlayClasses>
+    <commonalityRainfallFactor>
+      <points>
+        <li>(0, 0)</li>
+        <li>(1400, 0.08)</li>
+        <li>(4000, 0.20)</li>
+      </points>
+    </commonalityRainfallFactor>
+    <skyColorsDay>
+      <sky>(0.96, 0.72, 0.88)</sky>
+      <shadow>(0.88, 0.76, 0.84)</shadow>
+      <overlay>(0.82, 0.45, 0.68)</overlay>
+      <saturation>0.95</saturation>
+    </skyColorsDay>
+    <skyColorsDusk>
+      <sky>(0.98, 0.65, 0.86)</sky>
+      <shadow>(0.86, 0.72, 0.82)</shadow>
+      <overlay>(0.78, 0.40, 0.66)</overlay>
+      <saturation>0.95</saturation>
+    </skyColorsDusk>
+    <skyColorsNightEdge>
+      <sky>(0.48, 0.30, 0.46)</sky>
+      <shadow>(0.75, 0.64, 0.74)</shadow>
+      <overlay>(0.62, 0.30, 0.54)</overlay>
+      <saturation>0.95</saturation>
+    </skyColorsNightEdge>
+    <skyColorsNightMid>
+      <sky>(0.45, 0.28, 0.44)</sky>
+      <shadow>(0.72, 0.62, 0.72)</shadow>
+      <overlay>(0.60, 0.28, 0.52)</overlay>
+      <saturation>0.95</saturation>
+    </skyColorsNightMid>
+  </WeatherDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_GluttoniumRain</defName>
+    <durationDays>0.1</durationDays>
+    <stackLimit>1</stackLimit>
+    <developmentalStageFilter>Baby, Child, Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>gluttonium rain</label>
+        <description>Warm, glowing pink rain is soaking right through my clothes and making me feel strangely bloated.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <GameConditionDef>
+    <defName>RR_GluttoniumRainCondition</defName>
+    <conditionClass>RimRound.Incidents.GameCondition_GluttoniumRain</conditionClass>
+    <label>gluttonium rainstorm</label>
+    <description>Glowing pink Gluttonium-charged rain is falling over the map. Exposed outdoor pawns steadily bloat and gain weight unless sheltered under a roof, protected by a shield belt or hazmat suit, or medicated.</description>
+    <weatherDef>RR_GluttoniumRain</weatherDef>
+    <letterText>Warm, glowing pink rain has begun falling across the sky!\n\nCharged with suspended Gluttonium mist, the downpour steadily bloats and fattens anyone caught outdoors. Keep colonists under a roof, or protect outdoor workers with energy shield belts, Gluttonium hazmat suits, or prophylactic drugs like Penoxycyline.</letterText>
+    <endMessage>The glowing pink Gluttonium rain is clearing up.</endMessage>
+    <letterDef>ThreatSmall</letterDef>
+    <canBePermanent>false</canBePermanent>
+    <allowUnderground>false</allowUnderground>
+    <pennedAnimalsSeekShelter>true</pennedAnimalsSeekShelter>
+  </GameConditionDef>
+
+  <IncidentDef>
+    <defName>RR_Incident_GluttoniumRain</defName>
+    <label>gluttonium rainstorm</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>IncidentWorker_MakeGameCondition</workerClass>
+    <gameCondition>RR_GluttoniumRainCondition</gameCondition>
+    <letterLabel>Gluttonium rainstorm</letterLabel>
+    <letterDef>ThreatSmall</letterDef>
+    <baseChance>0.35</baseChance>
+    <earliestDay>18</earliestDay>
+    <minRefireDays>30</minRefireDays>
+    <durationDays>0.6~1.3</durationDays>
+    <disabledWhen>
+      <extremeWeatherIncidentsDisabled>true</extremeWeatherIncidentsDisabled>
+    </disabledWhen>
+  </IncidentDef>
+</Defs>

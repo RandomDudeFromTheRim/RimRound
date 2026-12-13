@@ -499,6 +499,10 @@
     <Compile Include="RimRound\ComplexLogistics\FluxLogisticsBuildings.cs" />
     <Compile Include="RimRound\Rituals\FeederRituals.cs" />
     <Compile Include="RimRound\Hediffs\Hediff_RRGasPressure.cs" />
+    <Compile Include="RimRound\Hediffs\Hediff_InfectiousRupture.cs" />
+    <Compile Include="RimRound\Utilities\LactationTiersAndMootagen.cs" />
+    <Compile Include="RimRound\Incidents\GluttoniumRainAndPonderous.cs" />
+    <Compile Include="RimRound\Things\CaloriumSystems.cs" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

@@ -236,10 +236,19 @@ namespace RimRound.Comps
             if (parent.IsHashIntervalTick(240))
             {
                 RimRound.FatteningRig.WeightConditioningUtility.TickPrisonerFattenConditioning(parent.AsPawn());
+                RimRound.Incidents.GluttoniumRainUtility.TickOutdoorExposure(parent.AsPawn());
+            }
+
+            if (parent.IsHashIntervalTick(360))
+            {
+                LactationTiersUtility.TickPassiveOverflowLeak(parent.AsPawn());
             }
 
             if (parent.IsHashIntervalTick(60))
+            {
                 CumulativeSeverityKilosGained = Mathf.Max(0f, CumulativeSeverityKilosGained - immunitySeverityDecay);
+                RimRound.Things.CaloriumUtility.TickSpilledCaloriumAbsorption(parent.AsPawn());
+            }
 
 
             if (parent.Spawned) 
@@ -1111,12 +1120,18 @@ namespace RimRound.Comps
                     ? effPlat.GetConversionEfficiencyMultiplier()
                     : 1f;
 
+                float caloriumReboundBonus = 0f;
+                HediffDef drainedDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_CaloricallyDrained");
+                if (drainedDef != null && this.parent.AsPawn()?.health?.hediffSet?.GetFirstHediffOfDef(drainedDef) is RimRound.Things.Hediff_CaloricallyDrained drained)
+                    caloriumReboundBonus = drained.ReboundWeightGainBonus;
+
                 return Mathf.Clamp(((1 + statBonuses.weightGainMultiplier) *
                         GlobalSettings.weightGainMultiplier.threshold *
                         (this.parent.AsPawn().gender == Gender.Female ?
                             GlobalSettings.weightGainMultiplierFemale.threshold :
                             GlobalSettings.weightGainMultiplierMale.threshold) +
                         (statBonuses.weightGainMultBonus +
+                        caloriumReboundBonus +
                         0.1f * apexAbsorbtionLevel +
                         0.2f * wg4000Level +
                         0.5f * heavyRevianLevel +
