@@ -418,8 +418,8 @@ namespace RimRound.FatteningRig
                     float speed = pawn.GetStatValue(StatDefOf.ResearchSpeed) * c.GetResearchSpeedMultiplier();
                     if (FeederIdeologyUtility.IsMetabolicTechnician(pawn))
                         speed *= 1.25f;
-                    // Vanilla research baseline ~0.00825 * ResearchSpeed * 1.15 per tick (scaled comfortably for Complex R&D)
-                    float pts = speed * 0.0115f * delta;
+                    // Vanilla research baseline ~0.00825 * ResearchSpeed per tick (keeps solo Console paced across quadrums while IFP Data accelerates progress)
+                    float pts = speed * 0.00825f * delta;
                     res.AddBenchResearchProgress(activeTech.DefName, pts, pawn);
                     pawn.skills?.Learn(SkillDefOf.Intellectual, 0.10f * delta);
                 }
@@ -1019,7 +1019,7 @@ namespace RimRound.FatteningRig
             string prereqStr = node.Prerequisites.Length == 0
                 ? "None"
                 : string.Join(", ", node.Prerequisites.Select(GameComponent_IFPResearch.GetTechLabel));
-            TooltipHandler.TipRegion(nr, $"{node.ShortLabel} ({node.Subtitle})\n{node.Description}\n\nPrerequisites: {prereqStr}\nCost: {node.BaseResearchCost:F0} RP (or ~{node.DataToUnlockDirectly:F0} Data)");
+            TooltipHandler.TipRegion(nr, $"{node.ShortLabel} ({node.Subtitle})\n{node.Description}\n\nPrerequisites: {prereqStr}\nCost: {node.BaseResearchCost:F0} RP (~{Mathf.Ceil(node.BaseResearchCost / GameComponent_IFPResearch.PointsPerMetabolicData):F0} Data)\nClick [+Boost] to invest up to 100 Data (Shift+Click: invest all available).");
         }
 
         private static void TryBoostTech(GameComponent_IFPResearch res, string techId)
@@ -1027,7 +1027,8 @@ namespace RimRound.FatteningRig
             string why = null;
             if (res != null && res.CanInvestIntoTech(techId, out why))
             {
-                res.InvestDataIntoTech(techId);
+                bool investAll = Event.current != null && Event.current.shift;
+                res.InvestDataIntoTech(techId, investAll);
                 SoundDefOf.Tick_High.PlayOneShotOnCamera(null);
             }
             else if (!string.IsNullOrEmpty(why))
@@ -1298,7 +1299,7 @@ namespace RimRound.FatteningRig
                     "• SAFE (92% Hard Limit): Zero burst risk, zero strain, actively decompresses overfilled pawns. Steady 1.0x conversion — runs safely unattended.\n" +
                     "• STRETCH (98%–104% Hard Limit): Controlled stretching sweet spot! Conditions stomach stretch resilience, caps strain safely so it NEVER bursts, and grants +40% weight conversion & +30% digestion boost.\n" +
                     "• OVERLOAD (130%–144% Hard Limit): High-risk / high-reward! Grants +95% weight conversion, +60% digestion boost, and 2.4x Metabolic Data — WILL strain toward bursting without a Central Pharma Manifold and staffed Console!\n" +
-                    "• STRESS-LIMIT (Feeder Protocol): Deliberately pushes past burst point for a once-per-tier ~40% Metabolic Data spike (5% thereafter)."),
+                    "• STRESS-LIMIT (Feeder Protocol): Deliberately pushes past burst point for a once-per-tier ~25–38% Metabolic Data spike (4% thereafter)."),
 
                 ("4. 2x2 Piped Hydro-Gel Synthesizer (IV Saline & Nutri-Gel Polymer)", AccentBlue,
                     "• Unlocked by 'Metabolism & Pharma' in R&D Bench. Plumb its output directly into your existing Stabilizer & Gel IV lines — zero extra pipe types needed! Optionally connect a RimRound Food Pipe or VNPE Nutrient Paste pipe to its intake.\n" +

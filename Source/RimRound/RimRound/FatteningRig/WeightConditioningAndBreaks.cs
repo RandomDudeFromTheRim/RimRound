@@ -135,7 +135,7 @@ namespace RimRound.FatteningRig
                     : $"{pawn.LabelShort} has warmed up to growing heavier — weight opinion shifted from {prevOpinion} to {att.weightOpinion}!";
                 Messages.Message(verb, new LookTargets(pawn), MessageTypeDefOf.PositiveEvent);
 
-                GameComponent_IFPResearch.Instance?.AddData(8f, $"Psychological shift: {pawn.LabelShort} → {att.weightOpinion}", notify: false);
+                GameComponent_IFPResearch.Instance?.AddData(5f, $"Psychological shift: {pawn.LabelShort} → {att.weightOpinion}", notify: false);
             }
         }
 

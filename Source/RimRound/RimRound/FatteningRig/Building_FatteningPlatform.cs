@@ -223,7 +223,7 @@ namespace RimRound.FatteningRig
             }
             Messages.Message($"{UnitDisplayName}: installed {spec.Label} ({TierLabel}).", new LookTargets(this), MessageTypeDefOf.PositiveEvent);
 
-            float installData = installer != null && FeederIdeologyUtility.IsMetabolicTechnician(installer) ? 10f : 6f;
+            float installData = installer != null && FeederIdeologyUtility.IsMetabolicTechnician(installer) ? 8f : 4f;
             GameComponent_IFPResearch.Instance?.AddData(installData, $"Installed {spec.Label} on {UnitDisplayName}", notify: false);
         }
 
@@ -1144,7 +1144,7 @@ namespace RimRound.FatteningRig
                 float gainedChunk = curKg - sessionLastMilestoneKg;
                 sessionLastMilestoneKg = curKg;
                 research.AddTelemetryData(
-                    baseMassGained: gainedChunk * 0.28f,
+                    baseMassGained: gainedChunk * 0.10f,
                     strainFactor: strainF,
                     operatorFactor: opF,
                     hardwareMult: hwF,
@@ -1158,10 +1158,10 @@ namespace RimRound.FatteningRig
 
             // First-time physiological stage milestones per subject!
             float sev = held.WeightHediff()?.Severity ?? 0f;
-            if (sev >= 0.35f) research.RecordMilestoneOnce(held, "Obese threshold", 14f, combinedMult);
-            if (sev >= 0.85f) research.RecordMilestoneOnce(held, "Morbidly Obese threshold", 18f, combinedMult);
-            if (sev >= 1.45f) research.RecordMilestoneOnce(held, "Enormous / Gelatinous I threshold", 24f, combinedMult);
-            if (sev >= 3.00f) research.RecordMilestoneOnce(held, "Titanic / Gelatinous V+ threshold", 34f, combinedMult);
+            if (sev >= 0.35f) research.RecordMilestoneOnce(held, "Obese threshold", 6f, combinedMult);
+            if (sev >= 0.85f) research.RecordMilestoneOnce(held, "Morbidly Obese threshold", 10f, combinedMult);
+            if (sev >= 1.45f) research.RecordMilestoneOnce(held, "Enormous / Gelatinous I threshold", 16f, combinedMult);
+            if (sev >= 3.00f) research.RecordMilestoneOnce(held, "Titanic / Gelatinous V+ threshold", 26f, combinedMult);
         }
 
         /// <summary>

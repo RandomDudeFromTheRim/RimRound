@@ -479,7 +479,7 @@ namespace RimRound.ComplexLogistics
 
             if (scrubbed >= 0.4f && worker != null)
             {
-                float data = FeederIdeologyUtility.IsMetabolicTechnician(worker) ? 4f : 1.5f;
+                float data = FeederIdeologyUtility.IsMetabolicTechnician(worker) ? 2.5f : 1.0f;
                 GameComponent_IFPResearch.Instance?.AddData(data, null, notify: false);
             }
         }

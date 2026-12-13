@@ -243,7 +243,7 @@ namespace RimRound.FatteningRig
                 if (Platform == null || !Platform.Occupied)
                     return;
                 Platform.calibrationTicksRemaining = 15000; // 6 in-game hours of +20% digestion & +15% efficiency!
-                float baseData = isTech ? 16f : 10f;
+                float baseData = isTech ? 5f : 3f;
                 GameComponent_IFPResearch.Instance?.AddData(
                     baseData * Platform.GetExperimentalDataMultiplier(),
                     $"{pawn.LabelShort} calibrated {Platform.UnitDisplayName}",
@@ -362,7 +362,7 @@ namespace RimRound.FatteningRig
                 // Watching an active session yields a small trickle of observation data!
                 if (Platform != null && Platform.IsPumpingRecently)
                 {
-                    float obsData = FeederIdeologyUtility.IsMetabolicTechnician(pawn) ? 4f : 1.5f;
+                    float obsData = FeederIdeologyUtility.IsMetabolicTechnician(pawn) ? 1.5f : 0.5f;
                     GameComponent_IFPResearch.Instance?.AddData(obsData, null, notify: false);
                 }
             });

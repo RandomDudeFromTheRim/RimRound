@@ -171,8 +171,8 @@ namespace RimRoundRimatomics
             EmitCoreRadiationField(fieldRadius, fluxPower * leakMult, hasVoidRods: voidRods > 0);
 
             // 2. Stream passive Metabolic Data & Rimatomics live-core test telemetry!
-            if (Rand.Chance(0.35f))
-                GameComponent_IFPResearch.Instance?.AddData(0.6f * ReactorTier * FinalFlux, null, notify: false);
+            if (Rand.Chance(0.12f))
+                GameComponent_IFPResearch.Instance?.AddData(0.12f * ReactorTier * FinalFlux, null, notify: false);
 
             DubUtils.GetResearch()?.GatherData($"RR_FluxCoreT{ReactorTier}", FinalFlux * 6.5f);
 
@@ -314,7 +314,7 @@ namespace RimRoundRimatomics
                 ?? DefDatabase<ThingDef>.GetNamedSilentFail("RR_IrradiatedRation");
             Patch_PlutoniumProc_TakeOutFuel.SpawnMultiStack(slurryDef, slurryCount, Position, Map);
 
-            float data = (worker != null && FeederIdeologyUtility.IsMetabolicTechnician(worker)) ? 14f : 7f;
+            float data = (worker != null && FeederIdeologyUtility.IsMetabolicTechnician(worker)) ? 8f : 4f;
             GameComponent_IFPResearch.Instance?.AddData(data, $"Scrubbed Meld sludge from {LabelCap}", notify: false);
             Messages.Message($"Scrubbed Meld sludge from {LabelCap} cooling loop (+{slurryCount} ultra-dense slurry).", new LookTargets(this), MessageTypeDefOf.PositiveEvent, historical: false);
         }

@@ -76,7 +76,7 @@ namespace RimRound.Rituals
 
             if (outcome.Positive)
             {
-                float feastData = (outcome.BestPositiveOutcome(jobRitual) ? 28f : 14f) + fedCount * 2f;
+                float feastData = (outcome.BestPositiveOutcome(jobRitual) ? 16f : 8f) + fedCount * 1f;
                 GameComponent_IFPResearch.Instance?.AddData(feastData, $"Communal Feast metabolic observations ({fedCount} guests)", notify: false);
                 extraOutcomeDesc = $"Every guest ate to capacity (+{bonusKilos:F0} kg) and the kitchen logged +{feastData:F0} IFP Experimental Data.";
             }

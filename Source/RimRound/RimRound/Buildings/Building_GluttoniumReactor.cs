@@ -113,8 +113,8 @@ namespace RimRound.Buildings
             EmitGluttoniumField(radius, BaseExposurePerPulse * effectiveFlux * leakMult);
 
             // Spec §2: Operating Flux Reactors also stream a steady trickle of Metabolic Data!
-            if (Rand.Chance(0.18f))
-                FatteningRig.GameComponent_IFPResearch.Instance?.AddData(0.35f * effectiveFlux, null, notify: false);
+            if (Rand.Chance(0.10f))
+                FatteningRig.GameComponent_IFPResearch.Instance?.AddData(0.14f * effectiveFlux, null, notify: false);
 
             if (ventGas)
             {

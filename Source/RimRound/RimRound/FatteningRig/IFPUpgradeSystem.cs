@@ -335,31 +335,31 @@ namespace RimRound.FatteningRig
                 new[] { "RR_Research_AutoFeeder" },
                 "Unlocked on a vanilla Hi-Tech Research Bench. Provides the 5x2 Metabolic Control Console, 3x3 IFP Mk I, 1x1 Inline Slurry Pump, and Refrigerated Dairy Tanks."),
             new IFPTechNodeInfo(
-                "RR_Research_IFP_Hydraulics", "Hydraulics", "Tier I", 1, 0, 800f, 40f, false,
+                "RR_Research_IFP_Hydraulics", "Hydraulics", "Tier I", 1, 0, 3600f, 360f, false,
                 new[] { "RR_Research_IndustrialFatteningRig" },
                 "Unlocks the Adaptive Hydraulic Frame (snug expanding support up to 4.2x + Mk II chassis) and Integrated Dairy Vacuum Extractor module."),
             new IFPTechNodeInfo(
-                "RR_Research_IFP_Metabolism", "Metabolism & Pharma", "Tier I", 1, 1, 800f, 40f, false,
+                "RR_Research_IFP_Metabolism", "Metabolism & Pharma", "Tier I", 1, 1, 3600f, 360f, false,
                 new[] { "RR_Research_IndustrialFatteningRig" },
                 "Unlocks Central Pharma Manifold, 2x2 Piped Hydro-Gel Synthesizer, Stabilizer & Gel IV Lines, Precision Slurry Regulator, Metabolic Accelerator, and Pharma Infusion Bus."),
             new IFPTechNodeInfo(
-                "RR_Research_IFP_Monitoring", "Monitoring", "Tier I", 1, 2, 800f, 40f, false,
+                "RR_Research_IFP_Monitoring", "Monitoring", "Tier I", 1, 2, 3600f, 360f, false,
                 new[] { "RR_Research_IndustrialFatteningRig" },
                 "Unlocks Integrated Bioscanner (real-time kg/hr telemetry & +35% Metabolic Data) and Anomalous Bio-Interface modules."),
             new IFPTechNodeInfo(
-                "RR_Research_IFP_AdaptiveFrame", "Adaptive frame", "Tier II", 2, 0, 1200f, 75f, false,
+                "RR_Research_IFP_AdaptiveFrame", "Adaptive frame", "Tier II", 2, 0, 6500f, 650f, false,
                 new[] { "RR_Research_IFP_Hydraulics" },
                 "Unlocks Automated Maintenance Bus (halves breakdowns, auto-cleans filth, +15% passive strain relief)."),
             new IFPTechNodeInfo(
-                "RR_Research_IFP_AdvancedDigestion", "Advanced digestion", "Tier II", 2, 1, 1200f, 75f, false,
+                "RR_Research_IFP_AdvancedDigestion", "Advanced digestion", "Tier II", 2, 1, 6500f, 650f, false,
                 new[] { "RR_Research_IFP_Metabolism" },
                 "Unlocks Parenteral Saline Bypass & Nutrient Recovery (+35% efficiency, +125% digestion, +30% gel flow) and Tier II Gastric Relaxant Pharma protocols."),
             new IFPTechNodeInfo(
-                "RR_Research_IFP_SmartController", "Smart controller", "Tier II", 2, 2, 1200f, 75f, false,
+                "RR_Research_IFP_SmartController", "Smart controller", "Tier II", 2, 2, 6500f, 650f, false,
                 new[] { "RR_Research_IFP_Monitoring" },
                 "Unlocks Telemetry Server Racks (+0.75x Data, +20% Console R&D speed) and Smart Dietary Controller (auto-eject, strain guard & Surge blowout protection)."),
             new IFPTechNodeInfo(
-                "RR_Research_IFP_SpacerGrade", "Spacer-grade IFP", "Tier III • Integrated", 3, 1, 2000f, 120f, false,
+                "RR_Research_IFP_SpacerGrade", "Spacer-grade IFP", "Tier III • Integrated", 3, 1, 12000f, 1200f, false,
                 new[] { "RR_Research_IFP_AdaptiveFrame", "RR_Research_IFP_AdvancedDigestion", "RR_Research_IFP_SmartController" },
                 "Unlocks Spacer-Grade Mk III Chassis Retrofit, Tier III Hyper-Stretch Luciferium Pharma protocols, and Anomaly Bioferrite Void-Flux plumbing.")
         };
@@ -367,11 +367,11 @@ namespace RimRound.FatteningRig
         public static readonly IFPTechNodeInfo[] SideTechNodes = new[]
         {
             new IFPTechNodeInfo(
-                "RR_Research_IFP_WeaponizedFlux", "Flux logistics & weaponry", "Complex Flux • Spacer", 1, 3, 1100f, 60f, false,
+                "RR_Research_IFP_WeaponizedFlux", "Flux logistics & weaponry", "Complex Flux • Spacer", 1, 3, 4500f, 450f, false,
                 new[] { "RR_Research_IndustrialFatteningRig", "RR_Research_Glutonium" },
                 "Unlocks Lead-Lined Flux Conduits, Flux Siphons, Flux Accumulators, Emergency Exhaust Stacks, Flux Food Irradiators, Killbox Flux Vents, and Flux Beam Emitters."),
             new IFPTechNodeInfo(
-                "RR_Research_GluttoniumReactor", "Gluttonium flux reactor", "Standalone Core • Spacer", 2, 3, 2400f, 95f, true,
+                "RR_Research_GluttoniumReactor", "Gluttonium flux reactor", "Standalone Core • Spacer", 2, 3, 4000f, 400f, true,
                 new[] { "RR_Research_Glutonium" },
                 "Standalone RimRound Gluttonium Flux Reactor (only used when Dubs Rimatomics is NOT installed).")
         };
@@ -594,10 +594,10 @@ namespace RimRound.FatteningRig
 
         public void RecordCompletedSession(Pawn pawn, float gainedKg, float platformDataMult)
         {
-            if (pawn == null || gainedKg < 5f)
+            if (pawn == null || gainedKg < 15f)
                 return;
             completedSessions++;
-            float data = Mathf.Clamp(4f + gainedKg * 0.25f, 4f, 22f) * platformDataMult;
+            float data = Mathf.Clamp(2f + gainedKg * 0.08f, 2f, 12f) * platformDataMult;
             AddData(data, $"Completed IFP session for {pawn.LabelShort} (+{gainedKg:F1} kg)", notify: false);
         }
 
@@ -625,7 +625,7 @@ namespace RimRound.FatteningRig
 
             loggedMilestones.Add(rareTag);
             milestonesLogged++;
-            AddData(22f * totalMult, $"First-time physiology study: {rareTag.Replace(':', ' ')} ({pawn.LabelShort})", notify: true);
+            AddData(12f * totalMult, $"First-time physiology study: {rareTag.Replace(':', ' ')} ({pawn.LabelShort})", notify: true);
             return true;
         }
 
@@ -648,9 +648,9 @@ namespace RimRound.FatteningRig
         {
             switch (tier)
             {
-                case 1: return 40f;
-                case 2: return 75f;
-                default: return 120f;
+                case 1: return 360f;
+                case 2: return 650f;
+                default: return 1200f;
             }
         }
 
@@ -676,24 +676,26 @@ namespace RimRound.FatteningRig
                 if (!stressTestPayoutTiersUsed.Contains(activeTier))
                 {
                     stressTestPayoutTiersUsed.Add(activeTier);
-                    float spike = tierCost * 0.40f * Mathf.Clamp(platformDataMult, 1f, 2.5f);
+                    float spike = tierCost * 0.25f * Mathf.Clamp(platformDataMult, 1f, 1.5f);
                     AddData(spike, $"CRITICAL FAILURE TELEMETRY (Tier {activeTier} Stress-Test): {pawn.LabelShort}", notify: true);
                     return;
                 }
                 else
                 {
-                    float minor = tierCost * 0.05f;
+                    float minor = tierCost * 0.04f;
                     AddData(minor, $"Repeat Tier {activeTier} Stress-Test log (cap reached): {pawn.LabelShort}", notify: true);
                     return;
                 }
             }
 
             float dim = 1f / (1f + prev * 0.75f);
-            float baseAmt = fatalBurst ? (tierCost * 0.12f) : (tierCost * 0.08f);
-            float gained = baseAmt * dim * platformDataMult;
+            float baseAmt = fatalBurst ? (tierCost * 0.08f) : (tierCost * 0.05f);
+            float gained = baseAmt * dim * Mathf.Clamp(platformDataMult, 1f, 1.8f);
             string kind = fatalBurst ? "Terminal rupture incident" : "Rupture telemetry incident";
             AddData(gained, $"{kind}: {pawn.LabelShort}", notify: true);
         }
+
+        public static float PointsPerMetabolicData => FeederIdeologyUtility.ColonyHasFeederMeme() ? 12f : 10f;
 
         public bool CanInvestIntoTech(string techId, out string reason)
         {
@@ -714,21 +716,28 @@ namespace RimRound.FatteningRig
                 reason = "Complete prerequisite tier first.";
                 return false;
             }
-            if (experimentalData < 15f)
+
+            float remainingRp = node.IsVanillaResearchProject
+                ? ((DefDatabase<ResearchProjectDef>.GetNamedSilentFail(techId)?.CostApparent ?? node.BaseResearchCost)
+                    - (DefDatabase<ResearchProjectDef>.GetNamedSilentFail(techId)?.ProgressApparent ?? 0f))
+                : Mathf.Max(0f, node.BaseResearchCost - GetTechProgress(techId));
+            float minRequired = Mathf.Min(10f, Mathf.Max(1f, Mathf.Ceil(remainingRp / PointsPerMetabolicData)));
+            if (experimentalData < minRequired)
             {
-                reason = "Need at least 15 Metabolic Data.";
+                reason = $"Need at least {minRequired:F0} Metabolic Data.";
                 return false;
             }
             return true;
         }
 
-        public bool InvestDataIntoTech(string techId)
+        public bool InvestDataIntoTech(string techId, bool investAll = false)
         {
             if (!CanInvestIntoTech(techId, out _))
                 return false;
 
             IFPTechNodeInfo node = FindNode(techId);
-            float pointsPerData = FeederIdeologyUtility.ColonyHasFeederMeme() ? 22f : 16f;
+            float pointsPerData = PointsPerMetabolicData;
+            float clickCap = investAll ? experimentalData : 100f;
 
             if (node.IsVanillaResearchProject)
             {
@@ -736,9 +745,9 @@ namespace RimRound.FatteningRig
                 ResearchManager rm = Find.ResearchManager;
                 if (proj == null || rm == null) return false;
 
-                float remaining = proj.CostApparent - proj.ProgressApparent;
+                float remaining = Mathf.Max(1f, proj.CostApparent - proj.ProgressApparent);
                 float dataNeeded = Mathf.Ceil(remaining / pointsPerData);
-                float dataToSpend = Mathf.Min(experimentalData, Mathf.Min(25f, Mathf.Max(5f, dataNeeded)));
+                float dataToSpend = Mathf.Min(experimentalData, Mathf.Min(clickCap, dataNeeded));
                 if (dataToSpend <= 0f) return false;
 
                 experimentalData = Mathf.Max(0f, experimentalData - dataToSpend);
@@ -760,7 +769,7 @@ namespace RimRound.FatteningRig
                 float cur = GetTechProgress(techId);
                 float remaining = Mathf.Max(1f, node.BaseResearchCost - cur);
                 float dataNeeded = Mathf.Ceil(remaining / pointsPerData);
-                float dataToSpend = Mathf.Min(experimentalData, Mathf.Min(25f, Mathf.Max(5f, dataNeeded)));
+                float dataToSpend = Mathf.Min(experimentalData, Mathf.Min(clickCap, dataNeeded));
                 if (dataToSpend <= 0f) return false;
 
                 experimentalData = Mathf.Max(0f, experimentalData - dataToSpend);
