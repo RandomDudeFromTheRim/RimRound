@@ -312,12 +312,7 @@ namespace RimRoundRimatomics
             int slurryCount = Mathf.Max(2, Mathf.RoundToInt(cleared * 12f));
             ThingDef slurryDef = DefDatabase<ThingDef>.GetNamedSilentFail("RR_WeirdMilk")
                 ?? DefDatabase<ThingDef>.GetNamedSilentFail("RR_IrradiatedRation");
-            if (slurryDef != null)
-            {
-                Thing t = ThingMaker.MakeThing(slurryDef);
-                t.stackCount = Mathf.Min(slurryCount, slurryDef.stackLimit);
-                GenPlace.TryPlaceThing(t, Position, Map, ThingPlaceMode.Near);
-            }
+            Patch_PlutoniumProc_TakeOutFuel.SpawnMultiStack(slurryDef, slurryCount, Position, Map);
 
             float data = (worker != null && FeederIdeologyUtility.IsMetabolicTechnician(worker)) ? 14f : 7f;
             GameComponent_IFPResearch.Instance?.AddData(data, $"Scrubbed Meld sludge from {LabelCap}", notify: false);

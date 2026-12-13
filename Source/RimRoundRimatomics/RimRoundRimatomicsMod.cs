@@ -180,29 +180,40 @@ namespace RimRoundRimatomics
             int concentrateCount = batch.stdRods * 5 + batch.voidRods * 8;
             batch.stdRods = 0;
             batch.voidRods = 0;
+            Patch_PlutoniumProc_AddFuel.Batches.Remove(__instance);
 
             ThingDef vgDef = DefDatabase<ThingDef>.GetNamedSilentFail("RR_VoidGluttonium")
                 ?? DefDatabase<ThingDef>.GetNamedSilentFail("RR_Gluttonium");
-            if (vgDef != null && voidGlutCount > 0)
-            {
-                Thing vg = ThingMaker.MakeThing(vgDef);
-                vg.stackCount = Mathf.Min(voidGlutCount, vgDef.stackLimit);
-                GenPlace.TryPlaceThing(vg, __instance.Position, __instance.Map, ThingPlaceMode.Near);
-            }
+            SpawnMultiStack(vgDef, voidGlutCount, __instance.Position, __instance.Map);
 
             ThingDef slurryDef = DefDatabase<ThingDef>.GetNamedSilentFail("RR_WeirdMilk")
                 ?? DefDatabase<ThingDef>.GetNamedSilentFail("RR_IrradiatedRation");
-            if (slurryDef != null && concentrateCount > 0)
-            {
-                Thing sl = ThingMaker.MakeThing(slurryDef);
-                sl.stackCount = Mathf.Min(concentrateCount, slurryDef.stackLimit);
-                GenPlace.TryPlaceThing(sl, __instance.Position, __instance.Map, ThingPlaceMode.Near);
-            }
+            SpawnMultiStack(slurryDef, concentrateCount, __instance.Position, __instance.Map);
 
             Messages.Message(
                 $"Plutonium Processor extracted {voidGlutCount} Void Gluttonium and {concentrateCount} ultra-dense concentrate from spent Gluttonium fuel rods!",
                 new LookTargets(__instance),
                 MessageTypeDefOf.PositiveEvent);
+        }
+
+        /// <summary>
+        /// Spawns totalCount items across as many full/partial stacks as def.stackLimit requires.
+        /// </summary>
+        internal static void SpawnMultiStack(ThingDef def, int totalCount, IntVec3 pos, Map map)
+        {
+            if (def == null || totalCount <= 0 || map == null)
+                return;
+
+            int maxStack = Mathf.Max(1, def.stackLimit);
+            int remaining = totalCount;
+            while (remaining > 0)
+            {
+                int stackCount = Mathf.Min(remaining, maxStack);
+                Thing thing = ThingMaker.MakeThing(def);
+                thing.stackCount = stackCount;
+                GenPlace.TryPlaceThing(thing, pos, map, ThingPlaceMode.Near);
+                remaining -= stackCount;
+            }
         }
     }
 
