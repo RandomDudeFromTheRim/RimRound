@@ -104,6 +104,66 @@ namespace RimRoundRimatomics
         }
     }
 
+    [HarmonyPatch(typeof(Building_PlutoniumProc), nameof(Building_PlutoniumProc.ExposeData))]
+    public static class Patch_PlutoniumProc_ExposeData
+    {
+        public static void Postfix(Building_PlutoniumProc __instance)
+        {
+            if (__instance == null)
+                return;
+
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                int std = 0;
+                int vd = 0;
+                if (Patch_PlutoniumProc_AddFuel.Batches.TryGetValue(__instance, out GluttoniumProcBatch batch))
+                {
+                    std = batch.stdRods;
+                    vd = batch.voidRods;
+                }
+                Scribe_Values.Look(ref std, "RR_glutStdRods", 0);
+                Scribe_Values.Look(ref vd, "RR_glutVoidRods", 0);
+            }
+            else if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                int std = 0;
+                int vd = 0;
+                Scribe_Values.Look(ref std, "RR_glutStdRods", 0);
+                Scribe_Values.Look(ref vd, "RR_glutVoidRods", 0);
+                if (std > 0 || vd > 0)
+                {
+                    GluttoniumProcBatch batch = Patch_PlutoniumProc_AddFuel.Batches.GetOrCreateValue(__instance);
+                    batch.stdRods = std > 0 ? std : 0;
+                    batch.voidRods = vd > 0 ? vd : 0;
+                }
+                else
+                {
+                    Patch_PlutoniumProc_AddFuel.Batches.Remove(__instance);
+                }
+            }
+            else if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                if (Patch_PlutoniumProc_AddFuel.Batches.TryGetValue(__instance, out GluttoniumProcBatch batch)
+                    && (__instance.rodcount <= 0 || (batch.stdRods <= 0 && batch.voidRods <= 0)))
+                {
+                    Patch_PlutoniumProc_AddFuel.Batches.Remove(__instance);
+                }
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(Building_PlutoniumProc), nameof(Building_PlutoniumProc.DeSpawn))]
+    public static class Patch_PlutoniumProc_DeSpawn
+    {
+        public static void Postfix(Building_PlutoniumProc __instance, DestroyMode mode)
+        {
+            if (__instance == null || mode == DestroyMode.WillReplace)
+                return;
+
+            Patch_PlutoniumProc_AddFuel.Batches.Remove(__instance);
+        }
+    }
+
     [HarmonyPatch(typeof(Building_PlutoniumProc), nameof(Building_PlutoniumProc.TakeOutFuel))]
     public static class Patch_PlutoniumProc_TakeOutFuel
     {
