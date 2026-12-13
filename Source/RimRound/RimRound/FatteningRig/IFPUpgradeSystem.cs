@@ -405,7 +405,12 @@ namespace RimRound.FatteningRig
             }
 
             ResearchProjectDef rp = DefDatabase<ResearchProjectDef>.GetNamedSilentFail(techId);
-            return rp == null || rp.IsFinished;
+            if (rp == null)
+            {
+                Log.WarningOnce($"[RimRound] Unknown research or complex tech ID '{techId}' checked in GameComponent_IFPResearch.IsTechUnlocked; treating as locked.", techId.GetHashCode() ^ 0x51F2A7);
+                return false;
+            }
+            return rp.IsFinished;
         }
 
         public static bool ArePrerequisitesMet(string techId)
