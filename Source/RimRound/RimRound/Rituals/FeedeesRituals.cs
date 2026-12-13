@@ -216,6 +216,20 @@ namespace RimRound.Rituals
             letterLookTargets = new LookTargets(seam);
             extraOutcomeDesc = "The ground split open into a void seam. Anyone Chubby or heavier can climb down into the void maze.";
 
+            // Spec §4: Bioferrite Void-Flux conduits piped to the ritual spot cut Calling the Seam cooldown in half!
+            PipeSystem.PipeNet voidNet = ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(
+                map, jobRitual.selectedTarget.Cell, 4.8f, ComplexLogistics.FluxLogisticsUtility.VoidFluxNetDefName);
+            if (voidNet != null && voidNet.Stored >= 15f && jobRitual.Ritual != null)
+            {
+                voidNet.DrawAmongStorage(15f, out float drawn, null, drawFromOverflow: true);
+                if (drawn >= 8f)
+                {
+                    // Offset lastFinishedTick earlier by half the cooldown (~5 days) so the seam can be called again twice as fast!
+                    jobRitual.Ritual.lastFinishedTick -= GenDate.TicksPerDay * 5;
+                    extraOutcomeDesc += " Piped Bioferrite Void-Flux surged through the ritual circle, halving Calling the Seam's cooldown!";
+                }
+            }
+
             // the best callings: the void takes a taste of its vessel first
             Pawn vessel = jobRitual.PawnWithRole("vessel");
             if (vessel != null && outcome.BestPositiveOutcome(jobRitual))

@@ -1,0 +1,1366 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ====================================================================== -->
+  <!-- Hediffs, Jobs, WorkGivers & Dropdowns for Piped Flux Logistics         -->
+  <!-- ====================================================================== -->
+
+  <HediffDef>
+    <defName>RR_VoidCarrierGrime</defName>
+    <hediffClass>RimRound.ComplexLogistics.Hediff_VoidCarrierGrime</hediffClass>
+    <label>void flux hull grime</label>
+    <description>Sticky, glowing anomalous Void-Gluttonium residue clinging to an artificial hull. Barely decays on its own, agitates nearby contained Anomaly entities, and requires a Bioferrite-upgraded Gluttonium Decon Arch to scrub cleanly.</description>
+    <isBad>true</isBad>
+    <initialSeverity>0.1</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>trace residue</label>
+      </li>
+      <li>
+        <minSeverity>0.35</minSeverity>
+        <label>sticky sheen</label>
+      </li>
+      <li>
+        <minSeverity>0.75</minSeverity>
+        <label>saturated mire</label>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <JobDef>
+    <defName>RR_ScrubFluxPipe</defName>
+    <driverClass>RimRound.ComplexLogistics.JobDriver_ScrubFluxPipe</driverClass>
+    <reportString>scrubbing fouled flux conduit at TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>RR_ScrubFluxPipe</defName>
+    <label>scrub fouled flux conduits</label>
+    <giverClass>RimRound.ComplexLogistics.WorkGiver_ScrubFluxPipe</giverClass>
+    <workType>Cleaning</workType>
+    <priorityInType>80</priorityInType>
+    <verb>scrub</verb>
+    <gerund>scrubbing</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>RR_UseCarrierBooth</defName>
+    <driverClass>RimRound.ComplexLogistics.JobDriver_UseCarrierBooth</driverClass>
+    <reportString>saturating hull in TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>RR_LoadPharmaManifold</defName>
+    <driverClass>RimRound.ComplexLogistics.JobDriver_LoadPharmaManifold</driverClass>
+    <reportString>loading pharmaceutical reagents into TargetB.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>RR_LoadPharmaManifold</defName>
+    <label>load central pharma manifold</label>
+    <giverClass>RimRound.ComplexLogistics.WorkGiver_LoadPharmaManifold</giverClass>
+    <workType>Hauling</workType>
+    <priorityInType>72</priorityInType>
+    <verb>load reagents into</verb>
+    <gerund>loading reagents into</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>RR_FluxPipesGroup</defName>
+    <label>flux conduits</label>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_VoidFluxPipesGroup</defName>
+    <label>void flux conduits</label>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>RR_DairyPipesGroup</defName>
+    <label>sanitary dairy pipes</label>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>RR_StabilizerPipesGroup</defName>
+    <label>stabilizer &amp; gel IV lines</label>
+  </DesignatorDropdownGroupDef>
+
+  <!-- ====================================================================== -->
+  <!-- 1. LEAD-LINED GLUTTONIUM FLUX CONDUITS, VALVE, ACCUMULATOR & EXHAUST   -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_LeadFluxPipe</defName>
+    <label>lead-lined flux conduit</label>
+    <description>Heavy shielded steel-and-plasteel pipe engineered to carry pressurized Gluttonium Flux from reactors to accumulators, IFP Overdrive ports, Food Irradiators, and killbox defenses.\n\nRadiates ambient corridor heat when pressurized, gradually fouls over time, corrodes violently if Void Flux enters it, and bursts into immobilizing gas and heavy radiation if destroyed.</description>
+    <thingClass>PipeSystem.Building_Pipe</thingClass>
+    <tickerType>Rare</tickerType>
+    <designatorDropdown>RR_FluxPipesGroup</designatorDropdown>
+    <graphicData>
+      <texPath>Things/Building/Complex/Pipes/RR_LeadFluxPipe_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom1</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/Pipes/RR_LeadFluxPipe_MenuIcon</uiIconPath>
+    <uiIconScale>0.75</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Complex/Pipes/RR_LeadFluxPipe_Atlas</texPath>
+      </blueprintGraphicData>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>110</MaxHitPoints>
+      <WorkToBuild>95</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>6</Steel>
+      <Plasteel>2</Plasteel>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+      <li Class="RimRound.ComplexLogistics.CompProperties_FluxPipeHazard">
+        <isVoidPipe>false</isVoidPipe>
+        <heatPerPulse>2.0</heatPerPulse>
+        <foulingPerPulse>0.0015</foulingPerPulse>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PipeSystem.PlaceWorker_Pipe</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_LeadFluxPipeUnderground</defName>
+    <label>buried flux conduit</label>
+    <description>Hidden encased under-floor lead-lined Gluttonium Flux conduit. Sealed beneath flooring against fouling and stray fire.</description>
+    <thingClass>PipeSystem.Building_Pipe</thingClass>
+    <designatorDropdown>RR_FluxPipesGroup</designatorDropdown>
+    <graphicData>
+      <texPath>UI/CSG/IConduit</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom1</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/Pipes/RR_LeadFluxPipe_MenuIcon</uiIconPath>
+    <uiIconScale>0.75</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Complex/Pipes/RR_LeadFluxPipe_Atlas</texPath>
+      </blueprintGraphicData>
+      <ai_neverTrashThis>true</ai_neverTrashThis>
+      <isTargetable>false</isTargetable>
+      <canBeDamagedByAttacks>false</canBeDamagedByAttacks>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <WorkToBuild>240</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>10</Steel>
+      <Plasteel>3</Plasteel>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PipeSystem.PlaceWorker_Pipe</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_LeadFluxValve</defName>
+    <label>lead-lined flux valve</label>
+    <description>Heavy shutoff valve for Gluttonium Flux conduits. Automatically slams shut during a Metabolic Control Console Emergency SCRAM.</description>
+    <thingClass>PipeSystem.Building_PipeValve</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Complex/Pipes/RR_LeadFluxValve</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <allowWireConnection>false</allowWireConnection>
+    </building>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>160</MaxHitPoints>
+      <WorkToBuild>300</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>25</Steel>
+      <Plasteel>5</Plasteel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_PipeValve">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+        <alwaysLinkToPipes>true</alwaysLinkToPipes>
+      </li>
+      <li Class="CompProperties_Flickable" />
+    </comps>
+    <rotatable>false</rotatable>
+    <tickerType>Normal</tickerType>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_FluxAccumulator</defName>
+    <label>flux accumulator</label>
+    <description>A 2x2 magnetically stabilized containment tank storing up to 200 units of pressurized Gluttonium Flux (draws 300 W). Immune androids can also right-click an online accumulator to saturate their hull with carrier dust for drop-pod "dirty bomb" strikes.\n\nWarning: During power blackouts or solar flares, stored flux bleeds violently into the surrounding room as immobilizing overpressure gas and heavy radiation UNLESS an unroofed exterior Emergency Exhaust Stack is plumbed onto the same pipe network.</description>
+    <thingClass>RimRound.ComplexLogistics.Building_FluxAccumulator</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_FluxAccumulator</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.2,2.2)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Impassable</passability>
+    <blockWind>true</blockWind>
+    <castEdgeShadows>true</castEdgeShadows>
+    <fillPercent>1</fillPercent>
+    <size>(2,2)</size>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>360</MaxHitPoints>
+      <WorkToBuild>2800</WorkToBuild>
+      <Mass>65</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>140</Steel>
+      <Plasteel>30</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_ResourceStorage">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+        <storageCapacity>200</storageCapacity>
+        <barData>
+          <horizontalBar>true</horizontalBar>
+          <rotateBarWithBuilding>false</rotateBarWithBuilding>
+          <size>(1.16, 0.20)</size>
+          <margin>0.03</margin>
+          <centerPositionOffset>(0, 0, -0.74)</centerPositionOffset>
+          <barFilledColor>(0.36, 0.90, 0.42)</barFilledColor>
+          <barUnfilledColor>(0.14, 0.15, 0.17)</barUnfilledColor>
+        </barData>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>300</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="RimRound.ComplexLogistics.CompProperties_FluxPipeHazard">
+        <isVoidPipe>false</isVoidPipe>
+        <heatPerPulse>4.0</heatPerPulse>
+        <foulingPerPulse>0.0020</foulingPerPulse>
+      </li>
+    </comps>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_EmergencyExhaustStack</defName>
+    <label>emergency exhaust stack</label>
+    <description>An exterior unroofed flare chimney connecting to both Gluttonium Flux and Bioferrite Void-Flux networks. Safely vents excess pressure outdoors during power blackouts, solar flares, and Metabolic Console Emergency SCRAMs — preventing catastrophic indoor leaks.</description>
+    <size>(1,1)</size>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_EmergencyExhaustStack</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.25,1.4)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Impassable</passability>
+    <blockWind>true</blockWind>
+    <fillPercent>1</fillPercent>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>1400</WorkToBuild>
+      <Mass>30</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>70</Steel>
+      <Plasteel>10</Plasteel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <placeWorkers>
+      <li>PlaceWorker_NotUnderRoof</li>
+    </placeWorkers>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource" MayRequire="Ludeon.RimWorld.Anomaly">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+      </li>
+    </comps>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- 2. BIOFERRITE VOID-FLUX CONDUITS, VALVE & ACCUMULATOR (ANOMALY)        -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_BioferriteVoidPipe</defName>
+    <label>bioferrite void-flux conduit</label>
+    <description>Anomalous Bioferrite-lined conduit required to safely transport Void-Gluttonium Flux. Boosts Lipophagy rituals and halves Calling the Seam cooldowns when piped near ritual circles. Rupturing a pressurized line unleashes Meld aerosol and creeping flesh flooring.</description>
+    <thingClass>PipeSystem.Building_Pipe</thingClass>
+    <tickerType>Rare</tickerType>
+    <designatorDropdown>RR_VoidFluxPipesGroup</designatorDropdown>
+    <graphicData>
+      <texPath>Things/Building/Complex/Pipes/RR_BioferriteVoidPipe_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom3</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/Pipes/RR_BioferriteVoidPipe_MenuIcon</uiIconPath>
+    <uiIconScale>0.75</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Complex/Pipes/RR_BioferriteVoidPipe_Atlas</texPath>
+      </blueprintGraphicData>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <WorkToBuild>140</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>6</Steel>
+      <Bioferrite>4</Bioferrite>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+      </li>
+      <li Class="RimRound.ComplexLogistics.CompProperties_FluxPipeHazard">
+        <isVoidPipe>true</isVoidPipe>
+        <heatPerPulse>3.0</heatPerPulse>
+        <foulingPerPulse>0.0024</foulingPerPulse>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PipeSystem.PlaceWorker_Pipe</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_SpacerGrade</techId>
+        <techLabel>IFP: Spacer-Grade Mk III</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_BioferriteVoidPipeUnderground</defName>
+    <label>buried bioferrite void conduit</label>
+    <description>Hidden encased under-floor Bioferrite-lined Void-Flux conduit. Sealed beneath flooring against fouling and stray fire.</description>
+    <thingClass>PipeSystem.Building_Pipe</thingClass>
+    <designatorDropdown>RR_VoidFluxPipesGroup</designatorDropdown>
+    <graphicData>
+      <texPath>UI/CSG/IConduit</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom3</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/Pipes/RR_BioferriteVoidPipe_MenuIcon</uiIconPath>
+    <uiIconScale>0.75</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Complex/Pipes/RR_BioferriteVoidPipe_Atlas</texPath>
+      </blueprintGraphicData>
+      <ai_neverTrashThis>true</ai_neverTrashThis>
+      <isTargetable>false</isTargetable>
+      <canBeDamagedByAttacks>false</canBeDamagedByAttacks>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>170</MaxHitPoints>
+      <WorkToBuild>280</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>10</Steel>
+      <Bioferrite>6</Bioferrite>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PipeSystem.PlaceWorker_Pipe</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_SpacerGrade</techId>
+        <techLabel>IFP: Spacer-Grade Mk III</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_BioferriteVoidValve</defName>
+    <label>bioferrite void valve</label>
+    <description>Shutoff valve for Bioferrite Void-Flux conduits. Automatically slams shut during an Emergency SCRAM.</description>
+    <thingClass>PipeSystem.Building_PipeValve</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Complex/Pipes/RR_BioferriteVoidValve</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <allowWireConnection>false</allowWireConnection>
+    </building>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>180</MaxHitPoints>
+      <WorkToBuild>350</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>25</Steel>
+      <Bioferrite>15</Bioferrite>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_PipeValve">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+        <alwaysLinkToPipes>true</alwaysLinkToPipes>
+      </li>
+      <li Class="CompProperties_Flickable" />
+    </comps>
+    <rotatable>false</rotatable>
+    <tickerType>Normal</tickerType>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_SpacerGrade</techId>
+        <techLabel>IFP: Spacer-Grade Mk III</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_VoidFluxAccumulator</defName>
+    <label>bioferrite void-flux accumulator</label>
+    <description>A 2x2 Bioferrite-lined magnetic containment tank storing up to 200 units of volatile Void-Gluttonium Flux (450 W). Requires an exterior Emergency Exhaust Stack to avoid indoor Meld aerosol and flesh-flooring leaks during blackouts.</description>
+    <thingClass>RimRound.ComplexLogistics.Building_FluxAccumulator</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_VoidFluxAccumulator</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.2,2.2)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Impassable</passability>
+    <blockWind>true</blockWind>
+    <castEdgeShadows>true</castEdgeShadows>
+    <fillPercent>1</fillPercent>
+    <size>(2,2)</size>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>440</MaxHitPoints>
+      <WorkToBuild>3600</WorkToBuild>
+      <Mass>75</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>120</Steel>
+      <Bioferrite>80</Bioferrite>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_ResourceStorage">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+        <storageCapacity>200</storageCapacity>
+        <barData>
+          <horizontalBar>true</horizontalBar>
+          <rotateBarWithBuilding>false</rotateBarWithBuilding>
+          <size>(1.16, 0.20)</size>
+          <margin>0.03</margin>
+          <centerPositionOffset>(0, 0, -0.74)</centerPositionOffset>
+          <barFilledColor>(0.78, 0.34, 0.90)</barFilledColor>
+          <barUnfilledColor>(0.14, 0.15, 0.17)</barUnfilledColor>
+        </barData>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>450</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="RimRound.ComplexLogistics.CompProperties_FluxPipeHazard">
+        <isVoidPipe>true</isVoidPipe>
+        <heatPerPulse>5.5</heatPerPulse>
+        <foulingPerPulse>0.0028</foulingPerPulse>
+      </li>
+    </comps>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_SpacerGrade</techId>
+        <techLabel>IFP: Spacer-Grade Mk III</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- 3. DAIRY RETURN LINE & REFRIGERATED DAIRY TANK                         -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_DairyPipe</defName>
+    <label>sanitary dairy pipe</label>
+    <description>Stainless chilled line routing breast milk and weird milk from IFP Dairy Vacuum Extractors into Refrigerated Dairy Tanks or Flux Food Irradiators.</description>
+    <thingClass>PipeSystem.Building_Pipe</thingClass>
+    <designatorDropdown>RR_DairyPipesGroup</designatorDropdown>
+    <graphicData>
+      <texPath>Things/Building/Complex/Pipes/RR_DairyPipe_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom4</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/Pipes/RR_DairyPipe_MenuIcon</uiIconPath>
+    <uiIconScale>0.75</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Complex/Pipes/RR_DairyPipe_Atlas</texPath>
+      </blueprintGraphicData>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>75</MaxHitPoints>
+      <WorkToBuild>55</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>3</Steel>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_DairyPipeNet</pipeNet>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PipeSystem.PlaceWorker_Pipe</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_DairyPipeUnderground</defName>
+    <label>buried dairy pipe</label>
+    <description>Hidden under-floor sanitary dairy line.</description>
+    <thingClass>PipeSystem.Building_Pipe</thingClass>
+    <designatorDropdown>RR_DairyPipesGroup</designatorDropdown>
+    <graphicData>
+      <texPath>UI/CSG/IConduit</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom4</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/Pipes/RR_DairyPipe_MenuIcon</uiIconPath>
+    <uiIconScale>0.75</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Complex/Pipes/RR_DairyPipe_Atlas</texPath>
+      </blueprintGraphicData>
+      <ai_neverTrashThis>true</ai_neverTrashThis>
+      <isTargetable>false</isTargetable>
+      <canBeDamagedByAttacks>false</canBeDamagedByAttacks>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>90</MaxHitPoints>
+      <WorkToBuild>160</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>5</Steel>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_DairyPipeNet</pipeNet>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PipeSystem.PlaceWorker_Pipe</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_DairyTank</defName>
+    <label>refrigerated dairy tank</label>
+    <description>A chilled 2x2 stainless steel storage vat holding up to 150 units of piped milk from connected Automated Dairy Extractors. Bottle milk stacks on demand, or toggle Closed-Loop FoodNet to pump harvested milk straight back into the slurry grid.</description>
+    <thingClass>RimRound.ComplexLogistics.Building_DairyTank</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_DairyTank</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.2,2.2)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Impassable</passability>
+    <blockWind>true</blockWind>
+    <castEdgeShadows>true</castEdgeShadows>
+    <fillPercent>1</fillPercent>
+    <size>(2,2)</size>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>260</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Mass>45</Mass>
+      <Flammability>0.2</Flammability>
+    </statBases>
+    <costList>
+      <Steel>110</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_ResourceStorage">
+        <pipeNet>RR_DairyPipeNet</pipeNet>
+        <storageCapacity>150</storageCapacity>
+        <barData>
+          <horizontalBar>true</horizontalBar>
+          <rotateBarWithBuilding>false</rotateBarWithBuilding>
+          <size>(1.16, 0.20)</size>
+          <margin>0.03</margin>
+          <centerPositionOffset>(0, 0, -0.74)</centerPositionOffset>
+          <barFilledColor>(0.95, 0.92, 0.82)</barFilledColor>
+          <barUnfilledColor>(0.14, 0.15, 0.17)</barUnfilledColor>
+        </barData>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>120</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
+        <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
+      </li>
+    </comps>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <placeWorkers>
+      <li>RimRound.FeedingTube.FoodTransmitter_PlaceWorker</li>
+    </placeWorkers>
+    <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- 4. STABILIZER IV PIPE & CENTRAL PHARMA MANIFOLD                        -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_StabilizerPipe</defName>
+    <label>stabilizer &amp; gel IV line</label>
+    <description>Sterile pressurized medical IV bus routing Central Pharma Manifold stabilizers and Hydro-Gel Synthesizer saline/nutri-gel infusions to every connected Industrial Fattening Platform.</description>
+    <thingClass>PipeSystem.Building_Pipe</thingClass>
+    <designatorDropdown>RR_StabilizerPipesGroup</designatorDropdown>
+    <graphicData>
+      <texPath>Things/Building/Complex/Pipes/RR_StabilizerPipe_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom5</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/Pipes/RR_StabilizerPipe_MenuIcon</uiIconPath>
+    <uiIconScale>0.75</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Complex/Pipes/RR_StabilizerPipe_Atlas</texPath>
+      </blueprintGraphicData>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>75</MaxHitPoints>
+      <WorkToBuild>60</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>3</Steel>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_StabilizerPipeNet</pipeNet>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PipeSystem.PlaceWorker_Pipe</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_Metabolism</techId>
+        <techLabel>IFP: Metabolism &amp; Pharma</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_StabilizerPipeUnderground</defName>
+    <label>buried stabilizer &amp; gel IV line</label>
+    <description>Hidden under-floor stabilizer and hydro-gel IV bus.</description>
+    <thingClass>PipeSystem.Building_Pipe</thingClass>
+    <designatorDropdown>RR_StabilizerPipesGroup</designatorDropdown>
+    <graphicData>
+      <texPath>UI/CSG/IConduit</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>Basic</linkType>
+      <linkFlags>
+        <li>Custom5</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/Pipes/RR_StabilizerPipe_MenuIcon</uiIconPath>
+    <uiIconScale>0.75</uiIconScale>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Complex/Pipes/RR_StabilizerPipe_Atlas</texPath>
+      </blueprintGraphicData>
+      <ai_neverTrashThis>true</ai_neverTrashThis>
+      <isTargetable>false</isTargetable>
+      <canBeDamagedByAttacks>false</canBeDamagedByAttacks>
+      <canConstructInCorner>true</canConstructInCorner>
+    </building>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Conduits</altitudeLayer>
+    <passability>Standable</passability>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>90</MaxHitPoints>
+      <WorkToBuild>165</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <drawStyleCategory>Conduits</drawStyleCategory>
+    <costList>
+      <Steel>5</Steel>
+    </costList>
+    <comps>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_StabilizerPipeNet</pipeNet>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PipeSystem.PlaceWorker_Pipe</li>
+    </placeWorkers>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <clearBuildingArea>false</clearBuildingArea>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_Metabolism</techId>
+        <techLabel>IFP: Metabolism &amp; Pharma</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_PharmaManifold</defName>
+    <label>central pharma manifold</label>
+    <description>A centralized 2x2 three-tier pharmaceutical compounder and IV infusion hub. Open its Pharma tab to switch between progressive infusion protocols unlocked by IFP technology and stock the real medications each tier demands:\n• Tier I Comfort Sedative (Ambrosia, Psychite Tea, Smokeleaf, Beer): mood/joy boost &amp; 35% strain damping.\n• Tier II Gastric Relaxant (Yayo, Flake, Go-Juice, Gluttonium): 60% strain damping, +1 BurstPoint tier, +35% elasticity.\n• Tier III Hyper-Stretch (Luciferium, Void Gluttonium): 82% strain damping, +2 BurstPoint tiers, active strain healing &amp; Flux Overpressure suppression.</description>
+    <thingClass>RimRound.ComplexLogistics.Building_PharmaManifold</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(2,2)</size>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_PharmaManifold</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15,2.15)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>150</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <inspectorTabs>
+      <li>RimRound.ComplexLogistics.ITab_PharmaManifold</li>
+    </inspectorTabs>
+    <statBases>
+      <MaxHitPoints>260</MaxHitPoints>
+      <WorkToBuild>2600</WorkToBuild>
+      <Mass>42</Mass>
+      <Flammability>0.3</Flammability>
+    </statBases>
+    <costList>
+      <Steel>120</Steel>
+      <Plasteel>15</Plasteel>
+      <ComponentIndustrial>5</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>200</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_StabilizerPipeNet</pipeNet>
+      </li>
+    </comps>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_Metabolism</techId>
+        <techLabel>IFP: Metabolism &amp; Pharma</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- 5. FLUX CONSUMERS & WEAPONIZATION BUILDINGS                            -->
+  <!-- ====================================================================== -->
+
+  <!-- Flux Siphon -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_FluxSiphon</defName>
+    <label>flux siphon</label>
+    <description>Bolts within 5.5 cells of any Gluttonium Flux Reactor or Rimatomics reactor core (even cleanly outside a 1-tile Bioferrite containment wall!) to siphon emitted radiation straight into Lead-Lined Flux and Bioferrite Void-Flux pipe networks, cutting ambient room radiation leakage by 65%.</description>
+    <thingClass>RimRound.ComplexLogistics.Building_FluxSiphon</thingClass>
+    <size>(1,1)</size>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_FluxSiphon</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.2,1.2)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>45</pathCost>
+    <fillPercent>0.60</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <placeWorkers>
+      <li>RimRound.ComplexLogistics.PlaceWorker_FluxSiphonRadius</li>
+    </placeWorkers>
+    <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>1600</WorkToBuild>
+      <Mass>24</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <Plasteel>15</Plasteel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>120</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource" MayRequire="Ludeon.RimWorld.Anomaly">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+      </li>
+    </comps>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Irradiated Ration Output + Batch Food Irradiator Bench -->
+  <ThingDef ParentName="MealFineBase">
+    <defName>RR_IrradiatedRation</defName>
+    <label>flux-irradiated ration</label>
+    <description>A dense, gently glowing meal treated inside a Batch Food Irradiator. Packs 1.6 nutrition per serving and imparts a mild pulse of Gluttonium fattening exposure.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_IrradiatedRation</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>32</MarketValue>
+      <Nutrition>1.6</Nutrition>
+    </statBases>
+    <ingestible>
+      <preferability>MealFine</preferability>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RR_GluttoniumExposure</hediffDef>
+          <severity>0.09</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="BenchBase">
+    <defName>RR_BatchFoodIrradiator</defName>
+    <label>flux food irradiator</label>
+    <description>A shielded 2x1 kitchen and dairy irradiation cabinet plumbed into pressurized Gluttonium Flux pipes (requires stored flux from a Flux Accumulator on the same pipe net). Treats meals into dense Flux-Irradiated Rations (1.6 nutrition + mild gluttonium taint), transmutes milk into Weird Milk, and passively irradiates connected Dairy Pipe lines.</description>
+    <thingClass>RimRound.ComplexLogistics.Building_FluxFoodIrradiator</thingClass>
+    <size>(2,1)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_BatchFoodIrradiator</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15,1.25)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <tickerType>Normal</tickerType>
+    <statBases>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>2000</WorkToBuild>
+      <Mass>35</Mass>
+      <Flammability>0.2</Flammability>
+    </statBases>
+    <costList>
+      <Steel>90</Steel>
+      <Plasteel>10</Plasteel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <inspectorTabs>
+      <li>ITab_Bills</li>
+    </inspectorTabs>
+    <placeWorkers>
+      <li>PlaceWorker_PreventInteractionSpotOverlap</li>
+    </placeWorkers>
+    <building>
+      <spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity>
+    </building>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>220</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_DairyPipeNet</pipeNet>
+      </li>
+    </comps>
+    <designationCategory>Production</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <RecipeDef>
+    <defName>RR_Recipe_IrradiateRation</defName>
+    <label>irradiate flux rations (x4)</label>
+    <description>Expose meals to controlled Gluttonium Flux to concentrate them into dense Flux-Irradiated Rations.</description>
+    <jobString>Irradiating flux rations.</jobString>
+    <workAmount>450</workAmount>
+    <workSpeedStat>CookSpeed</workSpeedStat>
+    <workSkill>Cooking</workSkill>
+    <ingredients>
+      <li>
+        <filter>
+          <categories>
+            <li>FoodMeals</li>
+          </categories>
+        </filter>
+        <count>4</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <categories>
+        <li>FoodMeals</li>
+      </categories>
+      <disallowedThingDefs>
+        <li>RR_IrradiatedRation</li>
+      </disallowedThingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RR_IrradiatedRation>4</RR_IrradiatedRation>
+    </products>
+    <recipeUsers>
+      <li>RR_BatchFoodIrradiator</li>
+    </recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>RR_Recipe_IrradiateWeirdMilk</defName>
+    <label>irradiate milk into weird milk (x10)</label>
+    <description>Treat raw milk with controlled Gluttonium Flux to produce fattening Weird Milk.</description>
+    <jobString>Irradiating milk.</jobString>
+    <workAmount>360</workAmount>
+    <workSpeedStat>CookSpeed</workSpeedStat>
+    <workSkill>Cooking</workSkill>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Milk</li>
+          </thingDefs>
+        </filter>
+        <count>10</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Milk</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RR_WeirdMilk>12</RR_WeirdMilk>
+    </products>
+    <recipeUsers>
+      <li>RR_BatchFoodIrradiator</li>
+    </recipeUsers>
+  </RecipeDef>
+
+  <!-- Killbox Flux Vent -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_KillboxFluxVent</defName>
+    <label>killbox flux vent</label>
+    <description>A reinforced floor-mounted pressure diffuser plumbed into Gluttonium Flux (or Bioferrite Void-Flux) conduits. Automatically triggers when raiders approach—or fires remotely on command—flooding choke points with immobilizing overpressure gas and heavy fattening radiation without damaging raider gear or loot.</description>
+    <thingClass>RimRound.ComplexLogistics.Building_KillboxFluxVent</thingClass>
+    <size>(1,1)</size>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_KillboxFluxVent</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.05,1.05)</drawSize>
+    </graphicData>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>10</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>260</MaxHitPoints>
+      <WorkToBuild>1600</WorkToBuild>
+      <Mass>25</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <Plasteel>15</Plasteel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>80</basePowerConsumption>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource" MayRequire="Ludeon.RimWorld.Anomaly">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+      </li>
+    </comps>
+    <designationCategory>Security</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Flux Beam Emitter Turret -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_FluxBeamEmitter</defName>
+    <label>flux beam emitter</label>
+    <description>A heavy 2x2 directed-radiation emitter drawing directly from piped Flux Accumulators. Projects a wall-blocked narrow cone of concentrated Gluttonium (or Void) Flux down killbox firing lanes (22-cell range), rapidly swelling and immobilizing advancing raiders without destroying their equipment.</description>
+    <thingClass>RimRound.ComplexLogistics.Building_FluxBeamEmitter</thingClass>
+    <size>(2,2)</size>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_FluxBeamEmitter</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.2,2.2)</drawSize>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>360</MaxHitPoints>
+      <WorkToBuild>4200</WorkToBuild>
+      <Mass>65</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>160</Steel>
+      <Plasteel>40</Plasteel>
+      <ComponentIndustrial>6</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>450</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource" MayRequire="Ludeon.RimWorld.Anomaly">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+      </li>
+    </comps>
+    <designationCategory>Security</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_WeaponizedFlux</techId>
+        <techLabel>Flux Logistics &amp; Weaponry</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

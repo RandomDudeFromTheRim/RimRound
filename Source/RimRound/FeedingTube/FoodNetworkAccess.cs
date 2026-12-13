@@ -24,15 +24,67 @@ namespace RimRound.FeedingTube
         float DrawNutrition(Building machine, float maxNutrition);
     }
 
+    /// <summary>
+    /// Extended food network access that preserves real distilled fullness-to-nutrition density
+    /// and exposes tank telemetry for industrial machinery (e.g. IFP Slurry Pumps &amp; Bioscanners).
+    /// </summary>
+    public interface IDensityAwareFoodNetworkAccess : IFoodNetworkAccess
+    {
+        float DrawNutritionWithDensity(Building machine, float maxNutrition, out float fullnessPerNutrition);
+        float StoredAmount(Building machine);
+        float StorageCapacity(Building machine);
+        float CurrentFullnessToNutritionRatio(Building machine);
+        bool SharesNetwork(Building a, Building b);
+    }
+
     public static class FoodNetworkAccess
     {
         public static IFoodNetworkAccess Current = new LegacyFoodNetAccess();
+
+        public static bool SharesNetwork(Building a, Building b)
+        {
+            if (a == null || b == null || Current == null)
+                return false;
+            if (Current is IDensityAwareFoodNetworkAccess dense)
+                return dense.SharesNetwork(a, b);
+            return false;
+        }
+
+        public static float DrawWithDensity(Building machine, float maxNutrition, out float fullnessPerNutrition)
+        {
+            fullnessPerNutrition = 1f;
+            if (Current == null || machine == null || maxNutrition <= 0f)
+                return 0f;
+
+            if (Current is IDensityAwareFoodNetworkAccess dense)
+                return dense.DrawNutritionWithDensity(machine, maxNutrition, out fullnessPerNutrition);
+
+            return Current.DrawNutrition(machine, maxNutrition);
+        }
+
+        public static bool TryGetTelemetry(Building machine, out float stored, out float capacity, out float ratio)
+        {
+            stored = 0f;
+            capacity = 0f;
+            ratio = 1f;
+            if (machine == null || Current == null)
+                return false;
+
+            if (Current is IDensityAwareFoodNetworkAccess dense)
+            {
+                stored = dense.StoredAmount(machine);
+                capacity = dense.StorageCapacity(machine);
+                ratio = dense.CurrentFullnessToNutritionRatio(machine);
+                return capacity > 0.0001f;
+            }
+            return false;
+        }
     }
 
     /// <summary>RimRound's original FoodNet, reached through the machine's FoodNetTrader comp.</summary>
-    internal sealed class LegacyFoodNetAccess : IFoodNetworkAccess
+    internal sealed class LegacyFoodNetAccess : IDensityAwareFoodNetworkAccess
     {
-        static FoodNet NetOf(Building machine) => machine.GetComp<FoodNetTrader_ThingComp>()?.FoodNet;
+        static FoodNet NetOf(Building machine) => machine?.GetComp<FoodNetTrader_ThingComp>()?.FoodNet;
 
         public float FreeCapacity(Building machine)
         {
@@ -53,14 +105,44 @@ namespace RimRound.FeedingTube
 
         public float DrawNutrition(Building machine, float maxNutrition)
         {
+            return DrawNutritionWithDensity(machine, maxNutrition, out _);
+        }
+
+        public float DrawNutritionWithDensity(Building machine, float maxNutrition, out float fullnessPerNutrition)
+        {
+            fullnessPerNutrition = 1f;
             FoodNet net = NetOf(machine);
             if (net == null || net.Stored <= FeedingTubeUtility.MinRQ)
                 return 0f;
 
-            float fullnessPerNutrition = Mathf.Max(net.FullnessToNutritionRatio, 0.0001f);
+            fullnessPerNutrition = Mathf.Max(net.FullnessToNutritionRatio, 0.0001f);
             float fullnessToDrain = Mathf.Min(maxNutrition * fullnessPerNutrition, net.Stored);
             float drained = fullnessToDrain - net.Drain(fullnessToDrain);
             return drained / fullnessPerNutrition;
+        }
+
+        public float StoredAmount(Building machine)
+        {
+            FoodNet net = NetOf(machine);
+            return net == null ? 0f : Mathf.Max(0f, net.Stored);
+        }
+
+        public float StorageCapacity(Building machine)
+        {
+            FoodNet net = NetOf(machine);
+            return net == null ? 0f : Mathf.Max(0f, net.StorageCapacity);
+        }
+
+        public float CurrentFullnessToNutritionRatio(Building machine)
+        {
+            FoodNet net = NetOf(machine);
+            return net == null ? 1f : Mathf.Max(net.FullnessToNutritionRatio, 0.01f);
+        }
+
+        public bool SharesNetwork(Building a, Building b)
+        {
+            FoodNet na = NetOf(a);
+            return na != null && ReferenceEquals(na, NetOf(b));
         }
     }
 }

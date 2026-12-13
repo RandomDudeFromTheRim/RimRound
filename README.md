@@ -3,19 +3,25 @@
 > **Note:** this build ports the complete **RimRoundFeedOther** companion from the
 > community fork **`6retroforlife9-gif/RimRound`** (branch `Feed-other-and-fixes-to-1.6`)
 > and adds a large amount of new content on top: the flesh dimension, the gorge
-> constrictor, the sweet slime, the Feedees meme, a fattening quest and a stack of mod
+> constrictor, the sweet slime, the **Feedees** & **Feeder** memes, the modular
+> **Industrial Fattening Complex (IFP)**, piped **Gluttonium Flux** logistics, full
+> **Dubs Rimatomics** reactor & sabot integration, a fattening quest and a stack of mod
 > integrations. See [What's New](#whats-new) and [Credits](#credits).
 
 ## What is RimRound?
 A weight-gain mod for RimWorld. This community fork adds a **density-aware liquid-food
-network**, an **Anomaly-backed flesh dimension** with its own creatures, a **gluttonium**
-exposure system, **meld/void bioweapons**, the **Feedees** meme, touch interactions that
+network**, a modular **Industrial Fattening Complex** (expanding platforms, dedicated R&D
+console, piped hydro-gel synthesizers, 3-tier pharma manifolds and dairy plumbing), an
+**Anomaly-backed flesh dimension** with its own creatures, a **gluttonium** exposure &
+piped-flux system (with **Dubs Rimatomics** reactors and Punisher sabot rounds),
+**meld/void bioweapons**, the **Feedees** & **Feeder** memes, touch interactions that
 actually play out, and integrations with a long list of other mods — plus the
 `RimRoundFeedOther` companion (feed-other socials, idle eating, Food Network v2, prisoner
 fattening, reliability fixes) ported from the community fork.
 
 Pawns that can't gain weight (androids, mechanoids and the like) don't get RimRound's
-character-description and perks tabs.
+character-description and perks tabs — though immune hulls can silently accumulate hidden
+**gluttonium carrier dust** to irradiate organic targets at close range.
 
 ---
 
@@ -142,23 +148,94 @@ A translucent pink stalker after Lobotomy Corporation's *Melting Love* — **nev
   cast): the invoker draws a share of the target's fat into their own body, up to 85% at
   the best quality. The target is left starving, in dark psychic shock, and hates them for it.
 
-## Feedees Meme & Rituals (Ideology)
-- **Feedee** role (Obese or heavier) and a **worship** ritual at the feedee's bed: only
-  weight-likers take part, offerings are fed to the feedee, quality scales with size.
-  Weight-haters are set against the meme.
-- Only the Feedee can **sway how others feel about weight** (increase / decrease weight
-  opinion): the role grants the two persuasion abilities.
-- **Calling the seam** — a Feedees-only ritual that tears open a void seam instead of
-  waiting for one.
+## Feedees & Feeder Memes & Rituals (Ideology)
+- **Feedees** — **Feedee** role (Obese or heavier), a **worship** ritual at the feedee's bed
+  (only weight-likers take part, offerings are fed to the feedee, quality scales with size),
+  persuasion abilities to sway weight opinions, and **Calling the seam** (tears open a void
+  seam instead of waiting for one).
+- **Feeder** (compatible with Feedees so a colony can run both) — **Metabolic Technician**
+  specialist role (`+35%` console operator factor, faster Console R&D & reactor Meld-sludge
+  scrubbing, exclusive authorization for Tier III Spacer Mk III chassis retrofits and
+  Stress-Test telemetry protocols), **Communal Feast** ritual, `+25%` IFP Experimental Data,
+  and spectator joy for colonists watching occupied fattening platforms.
 
-## Gluttonium
+## Industrial Fattening Complex (IFP)
+An industrial-scale, modular fattening wing unlocked via a single entry tech
+(**Industrial fattening complex** off Auto-Feeders):
+
+- **Industrial Fattening Platform (3×3)** — snug-expanding hydraulic restraint platform that
+  scales dynamically to contain Enormous, Titanic, Gelatinous and modded giant bodies, with
+  animated hoses, pistons and a dedicated **IFP** inspector tab (Overview + per-platform
+  ARC-style **Modules**). Four operating protocols:
+  - **Safe** (92% hard limit): zero strain, zero burst risk, runs unattended.
+  - **Stretch** (98–104% hard limit): `+40%` adipose conversion, `+30%` digestion boost,
+    safely conditions native `RR_StretchedBeyond` stomach resilience, never bursts.
+  - **Overload** (130–144% hard limit): `+95%` adipose conversion, `+60%` digestion boost,
+    `2.4x` Metabolic Data — genuine rupture risk unless stabilized and supervised.
+  - **Stress-Limit** (Feeder protocol): terminal telemetry push for a once-per-tier ~40%
+    Metabolic Data spike.
+- **Metabolic Control & R&D Console (5×2)** — unified command desk and dedicated Complex R&D
+  bench matching Rimatomics' footprint and side-tab UX. Click the **`Complex`** tab above the
+  inspect pane to open the 4-tab hub (**Bays & Control**, **R&D Bench**, **Pharma & Grids**,
+  and built-in **`? Operations Guide`**) or hit **EMERGENCY SCRAM**:
+  - All 8 tiered Complex R&D projects (*Hydraulics*, *Metabolism & Pharma*, *Monitoring*,
+    *Adaptive Frame*, *Advanced Digestion*, *Smart Controller*, *Spacer-Grade Mk III*, and
+    *Flux Logistics & Weaponry*) live exclusively in the Console's **R&D Bench** (never
+    cluttering the vanilla Research tab) and progress in parallel with normal colony research
+    — or unlock faster by spending live **Metabolic Data** from IFP sessions.
+  - Link up to 2 **Telemetry Server Racks** (`+0.75x` Metabolic Data, `+20%` Console R&D).
+- **1×1 Inline Slurry Booster Pump** — snaps onto any RimRound Food Pipe anywhere on the map
+  (kitchen, corridor, vat room) and pressurizes every IFP bay sharing that pipe network.
+- **2×2 Piped Hydro-Gel Synthesizer** — twin-vat fluid synthesis plant plumbed directly into
+  the shared **Stabilizer & Gel IV** line (zero extra pipe types) with optional RimRound Food
+  Pipe and **VNPE Nutrient Paste** pipe inputs:
+  - **Medical IV Saline** (Chemfuel/Neutroamine, zero food): rapidly reverses severe
+    `BloodLoss`, visibly swells body size quickly, drains over ~1.3 days.
+  - **Nutri-Gel Polymer** (small Food/VNPE pipe feed): `+30%` visible fluid swell, 3× slower
+    ~4-day drain, passively offsets 40–55% hunger without slowing IFP digestion, and boosts
+    milk yield by `+20%` to `+40%`.
+  - Intake and drain dynamically scale with pawn `BodySize`, non-fluid weight, kidney
+    `BloodFiltration`, metabolic hunger rate, `RR_StretchedBeyond` level, and walking vs
+    resting posture. Smart Controller auto-guards Surge at 92% against accidental blowouts.
+- **2×2 Central Pharma Manifold** — 3-tier real-drug IV compounding hub (Tier I Comfort
+  Sedative: Ambrosia/Tea/Smokeleaf/Beer; Tier II Gastric Relaxant: Yayo/Flake/Go-Juice/
+  Gluttonium; Tier III Hyper-Stretch: Luciferium/Void Gluttonium) piped to all IFP bays via
+  **Stabilizer & Gel IV Lines**.
+- **Integrated Dairy Plumbing** — install the **Integrated Dairy Vacuum Extractor** module on
+  individual IFP bays (Biotech + Lactation Expansion) to route milk through **Sanitary Dairy
+  Pipes** into **Refrigerated Dairy Tanks** (Closed-Loop FoodNet feed or bottle Milk / Weird
+  Milk).
+- **Constrictor Bio-Feeding Rig (Anomaly)** — bioferrite-harvester-style siphon routing raw
+  slurry from a captured Gorge Constrictor on a Holding Platform straight into an IFP.
+- **Weight Conditioning & Gorging Spree** — extended IFP sessions and prisoner fattening can
+  gradually shift a pawn's weight opinion (including a **Gorging Spree** minor mental break).
+
+## Gluttonium, Piped Flux Logistics & Dubs Rimatomics
 - **Gluttonium ore** radiates weight gain (`RR_GluttoniumExposure`); **glut bricks**,
-  a **hazmat suit**, leaking gluttonium buildings, ToxicResistance-scaled resistance and
-  an extra generation pass.
+  a **hazmat suit**, leaking gluttonium buildings, ToxicResistance-scaled resistance,
+  **Gluttonium Decon Arches** (scrubbing exposure & android carrier dust), and an extra
+  generation pass. Weight-immune androids/mechs hide the trait while silently carrying dust.
 - **Gluttonium diffuser** — a fuelled security building that vents fattening gas: always
   on, or **ambush** mode when hostiles come into view.
 - **Stretch serum** (drug lab) — raises the soft fullness limit and stomach elasticity,
   stacking up to five doses.
+- **Piped Gluttonium & Void-Flux Logistics** (unlocked via Console R&D):
+  - **Lead-Lined Flux Conduits** & **Bioferrite Void-Flux Conduits** (Anomaly), shutoff
+    valves, **1×1 Flux Siphons** (5.5-cell radius around reactors, cutting ambient room
+    radiation by 65%), **2×2 Flux Accumulators** (with exterior **Emergency Exhaust Stacks**
+    preventing blackout leaks, plus right-click android hull saturation up to 500% carrier
+    dust), **Flux Food Irradiators** (dense Irradiated Rations + inline dairy → Weird Milk),
+    **Killbox Flux Vents**, and **2×2 Flux Beam Emitters**.
+- **Dubs Rimatomics Integration** (optional, `1.6/ExternalMods/Rimatomics`):
+  - Full Rimatomics Research Bench progression with bespoke preview schematics —
+    **Gluttonium Power** (3×3 Tier I Isotope Flux Core, 5 slots, immediately available on the
+    Rimatomics bench), **Gluttonium Breeder** (5×5 Tier II Breeder Core, 13 slots, transmutes
+    spent Gluttonium rods into Void-Gluttonium + mortar shells), **Maw-Core Reactor**
+    (5×5 Tier III living Type X Anomaly reactor, 21 slots, passive Dark Research, Meld-sludge
+    scrubbing, 3-tier meltdowns up to a Fleshmass Heart), and **Void-Gluttonium Sabot**
+    (strictly gated behind both **Punisher Railgun** and **Gluttonium Breeder**, craftable at
+    the Rimatomics Machining Table; triggers Gen 0–3 chain-burst fleshmass detonations).
+  - Without Rimatomics installed, a standalone **Gluttonium Flux Reactor** remains available.
 
 ## Overfilling
 With **Bursting enabled**, a stomach stuffed past its hard limit no longer ruptures on the
@@ -275,6 +352,10 @@ Separate DLL (`1.6/ExternalMods/RimRoundExtraEvents`), always loaded:
   whenever it kills or downs someone.
 - **Vanilla Weapons Expanded – Non-Lethal** — **gluttonium dart gun** (sedates and
   swells) and **sweet-slime foam grenades** (put out fires, coat everyone in slime).
+- **Dubs Rimatomics** — dedicated Rimatomics Research Bench tree (**Gluttonium Power**,
+  **Gluttonium Breeder**, **Maw-Core Reactor**, **Void-Gluttonium Sabot**), 3 tiers of
+  steam/loom/cooling-wired Gluttonium reactor cores, Plutonium Processor / Storage Pool fuel
+  rod support, and Punisher Railgun chain-burst sabot rounds.
 - **Vehicle Framework** — caravan diet and fullness handling.
 
 ## Dependencies
@@ -288,6 +369,21 @@ Separate DLL (`1.6/ExternalMods/RimRoundExtraEvents`), always loaded:
 ---
 
 ## What's New
+- **Industrial Fattening Complex (IFP) & Feeder Meme**: snug-expanding 3×3 IFP bays with
+  ARC-style Mk I → Mk II → Mk III modules, Safe/Stretch/Overload/Stress-Limit modes, weight
+  conditioning & Gorging Spree break, the **Feeder** meme (**Metabolic Technician** role &
+  **Communal Feast** ritual), 1×1 **Inline Slurry Booster Pump**, 2×2 piped **Hydro-Gel
+  Synthesizer** (Medical IV Saline BloodLoss reversal + Nutri-Gel Polymer Food/VNPE synthesis
+  with kidney/metabolic/activity-scaled drain), 2×2 **Central Pharma Manifold**, integrated
+  **Dairy** plumbing, **Constrictor Bio-Feeding Rig**, and the unified 5×2 **Metabolic
+  Control & R&D Console** (Rimatomics-style `Complex` side tab, parallel Console-only R&D
+  bench with zero vanilla Research tab clutter, and built-in `? Operations Guide`).
+- **Piped Flux Logistics & Dubs Rimatomics**: Lead-Lined & Bioferrite Void-Flux conduits,
+  5.5-cell **Flux Siphons**, **Flux Accumulators** (with exterior Exhaust Stacks & immune
+  android carrier-dust saturation), **Flux Food Irradiators**, **Killbox Flux Vents**,
+  **Flux Beam Emitters**, **Gluttonium Decon Arches**, and full **Dubs Rimatomics**
+  integration (**Gluttonium Power** T1, **Gluttonium Breeder** T2, **Maw-Core Reactor** T3,
+  and Punisher-gated **Void-Gluttonium Sabot** rounds with custom preview schematics).
 - **The DeBloat update**: one strain mechanic for overfilling (stomach and constrictor),
   one bursting switch for every burst, constrictor milk through lactation, the Feedee's
   persuasion abilities, and dead code, non-functional settings and the core patches

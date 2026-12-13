@@ -754,4 +754,7 @@ VatgrownHumanRace,defaultSet</RR_RaceData>
 	<RR_Hub_NoMap>Load a colony map to view edible nutrition statistics.</RR_Hub_NoMap>
   <RR_PlatformSelectOccupant>Select {0}</RR_PlatformSelectOccupant>
   <RR_PlatformSelectOccupantDesc>Open the occupant's normal pawn tabs without releasing them.</RR_PlatformSelectOccupantDesc>
+  <RR_TabIFP>IFP</RR_TabIFP>
+  <RR_TabPharma>Pharma</RR_TabPharma>
+  <RR_TabConsole>Complex</RR_TabConsole>
 </LanguageData>

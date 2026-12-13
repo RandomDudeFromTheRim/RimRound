@@ -91,6 +91,21 @@ namespace RimRound.Rituals
         {
             var def = (PsychicRitualDef_RRLipophagy)psychicRitual.def;
             float fraction = def.fractionFromQualityCurve.Evaluate(psychicRitual.PowerPercent);
+
+            // Spec §4: Bioferrite Void-Flux conduits piped near the ritual spot boost Lipophagy fat-drain efficiency!
+            bool voidBoosted = false;
+            PipeSystem.PipeNet voidNet = ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(
+                psychicRitual.Map, target.PositionHeld, 4.8f, ComplexLogistics.FluxLogisticsUtility.VoidFluxNetDefName);
+            if (voidNet != null && voidNet.Stored >= 10f)
+            {
+                voidNet.DrawAmongStorage(10f, out float drawn, null, drawFromOverflow: true);
+                if (drawn >= 5f)
+                {
+                    fraction = Mathf.Min(1.0f, fraction * 1.25f);
+                    voidBoosted = true;
+                }
+            }
+
             float targetBefore = RRHediffs.Weight(target);
             float invokerBefore = RRHediffs.Weight(invoker);
             float kilos = PsychicRitualDef_RRLipophagy.Excess(target) * fraction;
@@ -114,6 +129,7 @@ namespace RimRound.Rituals
             string text = $"{invoker.LabelShort} has drawn the fat out of {target.LabelShort}'s body and into {invoker.Possessive()} own.\n\n"
                 + $"{invoker.LabelShort}: {invokerBefore:F0} kg -> {invokerBefore + kilos:F0} kg\n"
                 + $"{target.LabelShort}: {targetBefore:F0} kg -> {targetBefore - kilos:F0} kg\n\n"
+                + (voidBoosted ? "Piped Bioferrite Void-Flux amplified the ritual (+25% fat transfer).\n\n" : "")
                 + $"{target.LabelShort} has fallen into dark psychic shock, hollow and starving.";
             Find.LetterStack.ReceiveLetter("PsychicRitualCompleteLabel".Translate(psychicRitual.def.label), text, LetterDefOf.NeutralEvent, new LookTargets(invoker, target));
         }

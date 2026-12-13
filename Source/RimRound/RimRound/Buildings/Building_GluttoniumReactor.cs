@@ -105,8 +105,16 @@ namespace RimRound.Buildings
             float fuelCost = BaseFuelPerPulse * fluxThrottle * (rimatomicsBoost > 0.05f ? 0.5f : 1f);
             RefuelComp?.ConsumeFuel(fuelCost);
 
+            // Spec §4: Flux Siphon within 5.5 cells captures ~65% of ambient leakage into the pipe network!
+            bool siphoned = ComplexLogistics.FluxLogisticsUtility.IsReactorSiphoned(Map, Position, 5.5f);
+            float leakMult = siphoned ? 0.35f : 1.0f;
+
             float radius = Mathf.Clamp(BaseRadius * Mathf.Lerp(0.65f, 1.45f, (effectiveFlux - 0.25f) / 2.25f), 4.5f, 13f);
-            EmitGluttoniumField(radius, BaseExposurePerPulse * effectiveFlux);
+            EmitGluttoniumField(radius, BaseExposurePerPulse * effectiveFlux * leakMult);
+
+            // Spec §2: Operating Flux Reactors also stream a steady trickle of Metabolic Data!
+            if (Rand.Chance(0.18f))
+                FatteningRig.GameComponent_IFPResearch.Instance?.AddData(0.35f * effectiveFlux, null, notify: false);
 
             if (ventGas)
             {

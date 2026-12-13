@@ -87,6 +87,7 @@
 		<li IfModActiveAll="sarg.alphaanimals, Ludeon.RimWorld.Biotech">1.6/ExternalMods/Mime</li>
 		<li IfModActiveAll="sarg.alphaanimals, Ludeon.RimWorld.Biotech, sarg.alphagenes">1.6/ExternalMods/Mime/AlphaGenes</li>
 		<li IfModActive="7f.alienworlds">1.6/ExternalMods/GorgeWorld</li>
+		<li IfModActive="Dubwise.Rimatomics">1.6/ExternalMods/Rimatomics</li>
 	</v1.6>	
 	<v1.7>
 		<li>/</li>
@@ -122,5 +123,6 @@
 		<li IfModActiveAll="sarg.alphaanimals, Ludeon.RimWorld.Biotech">1.6/ExternalMods/Mime</li>
 		<li IfModActiveAll="sarg.alphaanimals, Ludeon.RimWorld.Biotech, sarg.alphagenes">1.6/ExternalMods/Mime/AlphaGenes</li>
 		<li IfModActive="7f.alienworlds">1.6/ExternalMods/GorgeWorld</li>
+		<li IfModActive="Dubwise.Rimatomics">1.6/ExternalMods/Rimatomics</li>
 	</v1.7>
 </loadFolders>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ====================================================================== -->
+  <!-- Chain-Burst Swelling Detonation Countdown Hediff (Gen 0..2)            -->
+  <!-- ====================================================================== -->
+
+  <HediffDef>
+    <defName>RR_VoidChainBurst</defName>
+    <hediffClass>RimRoundRimatomics.Hediff_VoidChainBurst</hediffClass>
+    <label>void-gluttonium chain-swell</label>
+    <description>Unstoppable anomalous Void-Gluttonium runaway expansion! Within seconds the victim will swell past every structural limit and violently detonate into fleshmass and secondary Void-Flesh Shards (or vent non-lethal immobilizing gas if bursting is disabled).</description>
+    <isBad>true</isBad>
+    <initialSeverity>1.0</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>critical chain-swell</label>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <setMax>0.15</setMax>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ====================================================================== -->
+  <!-- Secondary Gen 1-3 Void-Flesh Shrapnel Projectile                       -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_VoidFleshShard</defName>
+    <label>void-flesh shard</label>
+    <graphicData>
+      <texPath>Things/Projectile/RR_VoidFleshShard</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>0.95</drawSize>
+    </graphicData>
+    <thingClass>RimRoundRimatomics.Projectile_VoidFleshShard</thingClass>
+    <projectile>
+      <damageDef>Blunt</damageDef>
+      <damageAmountBase>6</damageAmountBase>
+      <speed>78</speed>
+      <stoppingPower>1.5</stoppingPower>
+      <flyOverhead>false</flyOverhead>
+    </projectile>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- 1. PUNISHER RAILGUN VOID-GLUTTONIUM CHAIN-BURST SABOT                  -->
+  <!-- Automatically accepted by Rimatomics Punisher via SabotRounds category -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="MakeableSabotBase">
+    <defName>RR_PunisherVoidGluttoniumShell</defName>
+    <label>void-gluttonium flux sabot</label>
+    <description>A terrifying hyper-velocity Punisher Railgun sabot cored with weaponized Void Gluttonium.\n\nOn impact (Gen 0), floods the blast zone with Meld aerosol and induces a guaranteed 3–5 second runaway swell into fleshmass detonation, hurling 6–8 high-velocity Void-Flesh Shards (Gen 1) that chain-burst targets up to Gen 3 (hard cap). Respects Ghoul/Void-Touched immunity and degrades cleanly to non-lethal immobilizing swell if bursting is disabled.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_PunisherVoidGluttoniumShell</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>240</MarketValue>
+      <Mass>4.2</Mass>
+    </statBases>
+    <projectileWhenLoaded>RR_Bullet_PunisherVoidGluttonium</projectileWhenLoaded>
+    <costList>
+      <Steel>25</Steel>
+      <RR_VoidGluttonium>8</RR_VoidGluttonium>
+    </costList>
+    <recipeMaker>
+      <recipeUsers>
+        <li>TableRimatomicsMachining</li>
+        <li>RR_GluttoniumFabricator</li>
+      </recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Bullet_PunisherVoidGluttonium</defName>
+    <label>void-gluttonium flux sabot</label>
+    <graphicData>
+      <texPath>Things/Projectile/RR_VoidGluttoniumSabotProj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>1.5</drawSize>
+    </graphicData>
+    <thingClass>RimRoundRimatomics.Projectile_VoidGluttoniumSabot</thingClass>
+    <projectile>
+      <damageDef>Smoke</damageDef>
+      <damageAmountBase>18</damageAmountBase>
+      <speed>145</speed>
+      <explosionRadius>5.2</explosionRadius>
+      <flyOverhead>true</flyOverhead>
+      <soundHitThickRoof>Artillery_HitThickRoof</soundHitThickRoof>
+      <soundExplode>Explosion_GiantBomb</soundExplode>
+      <soundImpactAnticipate>MortarRound_PreImpact</soundImpactAnticipate>
+      <soundAmbient>MortarRound_Ambient</soundAmbient>
+    </projectile>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- 2. EARLIER MORTAR SHELL COUSIN (RR_Shell_VoidGluttonium)               -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="MakeableShellBase">
+    <defName>RR_Shell_VoidGluttonium</defName>
+    <label>void-gluttonium mortar shell</label>
+    <description>An artillery mortar shell loaded with pressurized Void-Gluttonium flux slurry. Triggers a smaller-radius Gen 0–3 chain-burst reaction on impact without requiring a Punisher Railgun.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_Shell_VoidGluttonium</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>135</MarketValue>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+      <RR_VoidGluttonium>5</RR_VoidGluttonium>
+    </costList>
+    <recipeMaker>
+      <recipeUsers>
+        <li>TableRimatomicsMachining</li>
+        <li>RR_GluttoniumFabricator</li>
+      </recipeUsers>
+    </recipeMaker>
+    <projectileWhenLoaded>RR_Bullet_Shell_VoidGluttonium</projectileWhenLoaded>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Bullet_Shell_VoidGluttonium</defName>
+    <label>void-gluttonium mortar shell</label>
+    <graphicData>
+      <texPath>Things/Projectile/RR_VoidGluttoniumSabotProj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>1.15</drawSize>
+    </graphicData>
+    <thingClass>RimRoundRimatomics.Projectile_VoidGluttoniumSabot</thingClass>
+    <projectile>
+      <damageDef>Smoke</damageDef>
+      <damageAmountBase>12</damageAmountBase>
+      <speed>42</speed>
+      <explosionRadius>3.4</explosionRadius>
+      <flyOverhead>true</flyOverhead>
+      <soundHitThickRoof>Artillery_HitThickRoof</soundHitThickRoof>
+      <soundExplode>MortarBomb_Explode</soundExplode>
+      <soundImpactAnticipate>MortarRound_PreImpact</soundImpactAnticipate>
+      <soundAmbient>MortarRound_Ambient</soundAmbient>
+    </projectile>
+  </ThingDef>
+
+</Defs>

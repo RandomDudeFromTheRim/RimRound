@@ -15,11 +15,12 @@
 
 This community build adds, among much else:
 - A density-aware liquid-food network (pipes, vats, auto-feeders), feeding others, prisoner fattening
-- Gluttonium: radiating ore, drugs, serums and a gas diffuser for defending your colony
+- Industrial Fattening Complex (IFP): snug-expanding 3x3 platforms with ARC-style Mk I-III modules, 5x2 Metabolic Control &amp; R&amp;D Console (parallel Complex R&amp;D bench + built-in Operations Guide), 1x1 Inline Slurry Booster Pumps, 2x2 piped Hydro-Gel Synthesizers (Medical IV Saline BloodLoss reversal + Nutri-Gel Polymer Food/VNPE loop), 3-tier Central Pharma Manifolds, and integrated Dairy plumbing
+- Gluttonium &amp; Piped Flux Logistics: radiating ore, drugs, serums, Decon Arches, Flux Siphons, Accumulators, Food Irradiators, Killbox Vents, Flux Beam Emitters, and full Dubs Rimatomics integration (Tier I-III Gluttonium/Breeder/Maw-Core reactors and Punisher Void-Gluttonium chain-burst sabot rounds)
 - (Anomaly) A flesh dimension behind a void portal, void echoes, meld bioweapons, the gorge constrictor (a huge leech that pumps its load into whoever it latches onto - bindable, and reshapeable in a vat), the sweet slime, a non-lethal Melting Love-style stalker, and ghoulish lust for fattened ghouls (plus a gorge gland implant)
-- (Ideology) The Feedees meme: a feedee worship ritual and a ritual that calls a void seam
+- (Ideology) The Feedees &amp; Feeder memes: feedee worship, seam-calling ritual, Metabolic Technician specialist, and Communal Feast
 - A fattening commission quest (the Empire pays in honor), the void surge weather event, and touch interactions that play out properly
-- Integrations: SpeakUp, the Intimacy series, Lactation Expansion, Biological Warfare, Vanilla Nutrient Paste Expanded (and Reimagined Progression), Vanilla Persona Weapons, Vanilla Weapons Expanded - Non-Lethal, Odyssey unique weapons and Unique Weapons Unbound
+- Integrations: Dubs Rimatomics, SpeakUp, the Intimacy series, Lactation Expansion, Biological Warfare, Vanilla Nutrient Paste Expanded (and Reimagined Progression), Vanilla Persona Weapons, Vanilla Weapons Expanded - Non-Lethal, Odyssey unique weapons and Unique Weapons Unbound
 
 Requires Harmony, Humanoid Alien Races, Vanilla Expanded Framework and Vanilla Nutrient Paste Expanded. The flesh dimension, constrictor and sweet slime need Anomaly.</description>
 	<url>https://github.com/RandomDudeFromTheRim/RimRound/tree/chud</url>
@@ -69,6 +70,7 @@ Requires Harmony, Humanoid Alien Races, Vanilla Expanded Framework and Vanilla N
 		<li>sarg.alphaanimals</li>
 		<li>sarg.alphagenes</li>
 		<li>7f.alienworlds</li>
+		<li>Dubwise.Rimatomics</li>
 		<li>JPT.speakup</li>
 		<li>LovelyDovey.Sex.WithEuterpe</li>
 		<li>LovelyDovey.Recreation.WithEuterpe</li>

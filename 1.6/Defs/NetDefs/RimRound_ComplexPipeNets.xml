@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- 1. Standard Gluttonium Flux Network (Lead-Lined Conduits) -->
+  <!-- Note: <designator> is intentionally omitted so PipeSystem does not inject redundant
+       "Remove X pipe" buttons into VCHE_PipeNetworks (which already has vanilla Deconstruct). -->
+  <PipeSystem.PipeNetDef>
+    <defName>RR_GluttoniumFluxNet</defName>
+    <noStorageAlert>false</noStorageAlert>
+    <resource>
+      <name>Gluttonium flux</name>
+      <unit>Fx</unit>
+      <color>(0.32, 0.88, 0.42)</color>
+      <onlyShowStored>true</onlyShowStored>
+      <offTexPath>Things/Item/Resource/RR_GluttoniumFuelRod</offTexPath>
+    </resource>
+    <pipeDefs>
+      <li>RR_LeadFluxPipe</li>
+      <li>RR_LeadFluxPipeUnderground</li>
+    </pipeDefs>
+    <overlayOptions>
+      <overlayColor>(0.32, 0.88, 0.42)</overlayColor>
+    </overlayOptions>
+  </PipeSystem.PipeNetDef>
+
+  <!-- 2. Void-Gluttonium Flux Network (Bioferrite-Lined Conduits, Anomaly) -->
+  <PipeSystem.PipeNetDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_VoidFluxNet</defName>
+    <noStorageAlert>false</noStorageAlert>
+    <resource>
+      <name>Void flux</name>
+      <unit>VFx</unit>
+      <color>(0.72, 0.28, 0.86)</color>
+      <onlyShowStored>true</onlyShowStored>
+      <offTexPath>Things/Building/Complex/RR_VoidFluxAccumulator</offTexPath>
+    </resource>
+    <pipeDefs>
+      <li>RR_BioferriteVoidPipe</li>
+      <li>RR_BioferriteVoidPipeUnderground</li>
+    </pipeDefs>
+    <overlayOptions>
+      <overlayColor>(0.72, 0.28, 0.86)</overlayColor>
+    </overlayOptions>
+  </PipeSystem.PipeNetDef>
+
+  <!-- 3. Sanitary Dairy Return Pipe Network -->
+  <PipeSystem.PipeNetDef>
+    <defName>RR_DairyPipeNet</defName>
+    <noStorageAlert>false</noStorageAlert>
+    <resource>
+      <name>Raw dairy</name>
+      <unit>L</unit>
+      <color>(0.94, 0.92, 0.84)</color>
+      <onlyShowStored>true</onlyShowStored>
+      <offTexPath>Things/Building/Complex/RR_DairyTank</offTexPath>
+    </resource>
+    <pipeDefs>
+      <li>RR_DairyPipe</li>
+      <li>RR_DairyPipeUnderground</li>
+    </pipeDefs>
+    <overlayOptions>
+      <overlayColor>(0.94, 0.92, 0.84)</overlayColor>
+    </overlayOptions>
+  </PipeSystem.PipeNetDef>
+
+  <!-- 4. Stabilizer & Hydro-Gel IV Bus Pipe Network -->
+  <PipeSystem.PipeNetDef>
+    <defName>RR_StabilizerPipeNet</defName>
+    <noStorageAlert>false</noStorageAlert>
+    <resource>
+      <name>Stabilizer &amp; gel IV</name>
+      <unit>dose</unit>
+      <color>(0.34, 0.84, 0.94)</color>
+      <onlyShowStored>true</onlyShowStored>
+      <offTexPath>Things/Building/Complex/RR_PharmaManifold</offTexPath>
+    </resource>
+    <pipeDefs>
+      <li>RR_StabilizerPipe</li>
+      <li>RR_StabilizerPipeUnderground</li>
+    </pipeDefs>
+    <overlayOptions>
+      <overlayColor>(0.34, 0.84, 0.94)</overlayColor>
+    </overlayOptions>
+  </PipeSystem.PipeNetDef>
+
+</Defs>

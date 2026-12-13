@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ====================================================================== -->
+  <!-- Void-Gluttonium Fuel Rod (MOX slot class so Console distinguishes it!) -->
+  <!-- Unlocked natively via Rimatomics Research: RR_Rimatomics_BreederCore   -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="FuelRodBase" Class="Rimatomics.RimatomicsThingDef">
+    <defName>RR_VoidGluttoniumFuelRod</defName>
+    <label>void-gluttonium fuel rod</label>
+    <description>An anomalous MOX-class fuel assembly packed with resonant Void Gluttonium. Generates immense thermal steam and Void Flux inside Tier 2 Breeder and Tier 3 Maw-Core reactors.\n\nHazards: emits a wall-bypassing psychic appetite hum (blocked only by Bioferrite walls, foil helmets, or deaf/android crews), fouls cooling loops with Meld sludge, coats androids in sticky Void Grime, swells &amp; buds wild creatures if left uncooled when spent, and triggers scaled Dreadmeld / Fleshmass Heart meltdowns on containment failure.</description>
+    <thingClass>RimRoundRimatomics.Item_VoidGluttoniumFuelRod</thingClass>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_VoidGluttoniumFuelRod</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.2,1.2)</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>2200</MarketValue>
+      <WorkToMake>4200</WorkToMake>
+    </statBases>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <recipeUsers>
+        <li>TableRimatomicsMachining</li>
+        <li>RR_GluttoniumFabricator</li>
+      </recipeUsers>
+    </recipeMaker>
+    <costList>
+      <RR_VoidGluttonium>12</RR_VoidGluttonium>
+      <Steel>20</Steel>
+      <Plasteel>10</Plasteel>
+      <Bioferrite MayRequire="Ludeon.RimWorld.Anomaly">15</Bioferrite>
+    </costList>
+    <nuclearFuel>
+      <IsFuel>true</IsFuel>
+      <mox>true</mox>
+      <Du>60</Du>
+      <Pu>18</Pu>
+      <PowerOutput>2450</PowerOutput>
+      <thermalCurve>
+        <points>
+          <li>(0, 0.01)</li>
+          <li>(0.1, 0.70)</li>
+          <li>(1, 1)</li>
+        </points>
+      </thermalCurve>
+      <fastCurve>
+        <points>
+          <li>(0, 0.01)</li>
+          <li>(0.1, 1.15)</li>
+          <li>(0.5, 1.35)</li>
+          <li>(1, 1)</li>
+        </points>
+      </fastCurve>
+    </nuclearFuel>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- Tier 2: Breeder Flux Reactor (5x5, 13 slots, ~60-100 kW steam)         -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="BaseReactor" Class="Rimatomics.RimatomicsThingDef">
+    <defName>RR_BreederFluxReactor</defName>
+    <label>breeder flux reactor (Tier II)</label>
+    <description>A 5x5 Rimatomics-integrated Type V cousin featuring 13 fuel slots (~60-100 kW steam output + High-pressure Gluttonium Flux).\n\nOuter breeding slots automatically transmute depleted Gluttonium Fuel Rods into fresh Void-Gluttonium Fuel Rods while operating. Bolt a Flux Siphon nearby to harvest piped Gluttonium &amp; Void Flux, and enclose the reactor room in Bioferrite walls before loading Void rods!</description>
+    <thingClass>RimRoundRimatomics.Core_GluttoniumTier2</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_BreederFluxReactor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(5.1,5.1)</drawSize>
+    </graphicData>
+    <size>(5,5)</size>
+    <statBases>
+      <MaxHitPoints>750</MaxHitPoints>
+      <WorkToBuild>22000</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Beauty>-25</Beauty>
+    </statBases>
+    <costList>
+      <Steel>340</Steel>
+      <Plasteel>75</Plasteel>
+      <RR_Gluttonium>60</RR_Gluttonium>
+      <ComponentIndustrial>14</ComponentIndustrial>
+      <ComponentSpacer>2</ComponentSpacer>
+    </costList>
+    <building>
+      <fixedStorageSettings>
+        <filter>
+          <thingDefs>
+            <li>RR_GluttoniumFuelRod</li>
+            <li>RR_VoidGluttoniumFuelRod</li>
+          </thingDefs>
+        </filter>
+      </fixedStorageSettings>
+      <defaultStorageSettings>
+        <priority>Important</priority>
+        <filter>
+          <thingDefs>
+            <li>RR_GluttoniumFuelRod</li>
+            <li>RR_VoidGluttoniumFuelRod</li>
+          </thingDefs>
+        </filter>
+      </defaultStorageSettings>
+    </building>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- Tier 3: Maw-Core Reactor (5x5, 21 slots, Anomaly endgame titan)        -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="BaseReactor" Class="Rimatomics.RimatomicsThingDef" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_MawCoreReactor</defName>
+    <label>maw-core void reactor (Tier III)</label>
+    <description>A terrifying 5x5 living Type X endgame titan holding 21 pure Void-Gluttonium Fuel Rods. Delivers colossal steam power, extreme Bioferrite Void-Flux pressure, and passive Anomaly Dark Research.\n\nDemands Bioferrite containment walls to block its psychic appetite hum and regular Metabolic Technician Meld-sludge scrubbing. A meltdown with 6+ Void rods collapses the core into an active Fleshmass Heart guarded by a Dreadmeld.</description>
+    <thingClass>RimRoundRimatomics.Core_GluttoniumTier3</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_MawCoreReactor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(5.2,5.2)</drawSize>
+    </graphicData>
+    <size>(5,5)</size>
+    <statBases>
+      <MaxHitPoints>1100</MaxHitPoints>
+      <WorkToBuild>38000</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Beauty>-40</Beauty>
+    </statBases>
+    <costList>
+      <Steel>360</Steel>
+      <Plasteel>120</Plasteel>
+      <Bioferrite>180</Bioferrite>
+      <RR_VoidGluttonium>45</RR_VoidGluttonium>
+      <ComponentIndustrial>18</ComponentIndustrial>
+      <ComponentSpacer>5</ComponentSpacer>
+    </costList>
+    <building>
+      <fixedStorageSettings>
+        <filter>
+          <thingDefs>
+            <li>RR_VoidGluttoniumFuelRod</li>
+          </thingDefs>
+        </filter>
+      </fixedStorageSettings>
+      <defaultStorageSettings>
+        <priority>Important</priority>
+        <filter>
+          <thingDefs>
+            <li>RR_VoidGluttoniumFuelRod</li>
+          </thingDefs>
+        </filter>
+      </defaultStorageSettings>
+    </building>
+    <constructionSkillPrerequisite>10</constructionSkillPrerequisite>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- Cooling-Loop Meld Scrubbing Job & WorkGiver                            -->
+  <!-- ====================================================================== -->
+
+  <JobDef>
+    <defName>RR_ScrubReactorMeld</defName>
+    <driverClass>RimRoundRimatomics.JobDriver_ScrubReactorMeld</driverClass>
+    <reportString>scrubbing Meld sludge from cooling loop of TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>RR_ScrubReactorMeld</defName>
+    <label>scrub reactor Meld fouling</label>
+    <giverClass>RimRoundRimatomics.WorkGiver_ScrubReactorMeld</giverClass>
+    <workType>Cleaning</workType>
+    <priorityInType>92</priorityInType>
+    <verb>scrub Meld from</verb>
+    <gerund>scrubbing Meld from</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+</Defs>

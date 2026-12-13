@@ -212,16 +212,18 @@ namespace RimRound.Comps
                 float digestedAmt = DigestionTick() / CurrentFullnessToNutritionRatio;
                 ((Pawn)parent).needs.food.CurLevel += digestedAmt;
                 ConsumedNutrition += digestedAmt;
-                float gainNutrition = digestedAmt;
-                if (parent.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform platform && platform.CanBoostDigestion((Pawn)parent))
-                    gainNutrition *= RimRound.FatteningRig.Building_FatteningPlatform.DigestedWeightGainMultiplier;
-                ActiveWeightGainTick(gainNutrition);
+                ActiveWeightGainTick(digestedAmt);
                 PassiveWeightLossTick();
                 FullnessCheckTick();
                 StomachGrowthTick();
 
                 if (GlobalSettings.burstingEnabled)
                     StomachStrainCheckTick();
+            }
+
+            if (parent.IsHashIntervalTick(240))
+            {
+                RimRound.FatteningRig.WeightConditioningUtility.TickPrisonerFattenConditioning(parent.AsPawn());
             }
 
             if (parent.IsHashIntervalTick(60))
@@ -608,10 +610,30 @@ namespace RimRound.Comps
             float strainDampening = 1f;
             if (parent.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform platform)
             {
+                // Safe / Paused mode actively protects and decompresses the occupant while digesting down
+                // from Stretch/Overload — never build rupture strain or spontaneously rupture in Safe mode!
+                if (platform.mode == RimRound.FatteningRig.FatteningPlatformMode.Safe
+                    || platform.mode == RimRound.FatteningRig.FatteningPlatformMode.Paused)
+                {
+                    return;
+                }
+
                 float stab = platform.GetActiveStabilizationFactor();
-                strainDampening = Mathf.Clamp(1f - stab * 0.65f, 0.15f, 1f);
-                // Safe/Stretch modes with active stabilizers dampen strain buildup during digestion ticks too.
+                float frameDamp = platform.HasModule(RimRound.FatteningRig.IFPModuleId.AdaptiveHydraulicFrame) ? 0.20f : 0f;
+                strainDampening = Mathf.Clamp(1f - stab * 0.65f - frameDamp, 0.12f, 1f);
                 over *= strainDampening;
+
+                // In Stretch mode, cap strain strictly <= 0.30 so it NEVER escalates to "tearing at the seams" or bursts!
+                if (platform.mode == RimRound.FatteningRig.FatteningPlatformMode.Stretch)
+                {
+                    int stretchTicks = GlobalSettings.ticksPerHungerCheck.threshold;
+                    Hediffs.Hediff_RROverfilled.StrainStomach(pawn, over * 0.25f, stretchTicks);
+                    HediffDef ovDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_Overfilled");
+                    Hediff ov = ovDef != null ? pawn.health?.hediffSet?.GetFirstHediffOfDef(ovDef) : null;
+                    if (ov != null && ov.Severity > 0.30f)
+                        ov.Severity = 0.30f;
+                    return;
+                }
             }
 
             int ticks = GlobalSettings.ticksPerHungerCheck.threshold;
@@ -777,10 +799,14 @@ namespace RimRound.Comps
             {
                 float baseStomachElasticity = 0.00001f;
                 float endlessIndulgenceMultBonus = GetPerkLevel("RR_Endless_Indulgence_Title");
+                float platformElasticityMult = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform elastPlat
+                    ? elastPlat.GetElasticityMultiplier()
+                    : 1f;
                 float elasticityValue = baseStomachElasticity *
                         (GlobalSettings.stomachElasticityMultiplier.threshold *
                         (1 + endlessIndulgenceMultBonus) *
-                        (1 + statBonuses.stomachElasticityMultiplier)) +
+                        (1 + statBonuses.stomachElasticityMultiplier) *
+                        platformElasticityMult) +
                         statBonuses.stomachElasticityFlatBonus;
 
                 return Mathf.Clamp(elasticityValue, 0, float.MaxValue);
@@ -799,10 +825,14 @@ namespace RimRound.Comps
                 float titaniumStomachMultBonus = GetPerkLevel("RR_TitaniumStomach_Title") * 1f;
 
                 float baseDigestionRate = 3.0f;
+                float platformDigestionMult = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform digPlat
+                    ? digPlat.GetDigestionRateMultiplier()
+                    : 1f;
 
                 return Mathf.Clamp(
                         (GlobalSettings.digestionRateMultiplier.threshold *
                         baseDigestionRate *
+                        platformDigestionMult *
                         (float)(this.parent.AsPawn().needs.food.FoodFallPerTickAssumingCategory(HungerCategory.Fed, true)) *
                         (1 + statBonuses.digestionRateMultiplier + gigaGurglingMult + digestionBeyondQuestionMult + titaniumStomachMultBonus) *
                         HungerDroneUtility.GetCurrentHungerMultiplierFromDrone(this.parent.AsPawn())) +
@@ -844,7 +874,11 @@ namespace RimRound.Comps
                     }
                 }
 
-                return Mathf.Clamp((1 + statBonuses.weightGainMultiplier) *
+                float platformEfficiencyMult = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform effPlat
+                    ? effPlat.GetConversionEfficiencyMultiplier()
+                    : 1f;
+
+                return Mathf.Clamp(((1 + statBonuses.weightGainMultiplier) *
                         GlobalSettings.weightGainMultiplier.threshold *
                         (this.parent.AsPawn().gender == Gender.Female ?
                             GlobalSettings.weightGainMultiplierFemale.threshold :
@@ -856,7 +890,7 @@ namespace RimRound.Comps
                         1.0f * peakEvolutionLevel +
                         4.0f * makesAllTheRulesLevel +
                         2.0f * thatLevel +
-                        5.0f * inescapableInfinityLevel),
+                        5.0f * inescapableInfinityLevel)) * platformEfficiencyMult,
                     0, float.MaxValue);
             }
         }

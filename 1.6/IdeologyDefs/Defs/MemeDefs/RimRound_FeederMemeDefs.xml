@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- Complementary meme to Feedees (RR_FoodSupremacy). Can be taken solo or paired
+       with Feedees so a colony can specialize in both consumption and nutritional industry. -->
+  <MemeDef>
+    <defName>RR_Feeder</defName>
+    <label>feeders</label>
+    <description>Abundance is an engineering discipline, and feeding others is the highest craft. From bustling kitchens to calibrated industrial fattening platforms, Feeders treat nutrition, hospitality, and physiological growth as sacred precision work.\n\nUnlocks the Metabolic Technician specialist role, the Communal Feast ritual, +25% IFP Experimental Data yield, and the Feeder Stress-Limit IFP protocol. Fully compatible with the Feedees meme.</description>
+    <iconPath>UI/Memes/RR_Feeder</iconPath>
+    <groupDef>Misc</groupDef>
+    <impact>2</impact>
+    <renderOrder>121</renderOrder>
+    <agreeableTraits>
+      <li><def>RR_WeightOpinion_Like_Trait</def></li>
+      <li><def>RR_WeightOpinion_Love_Trait</def></li>
+      <li><def>RR_WeightOpinion_Fanatical_Trait</def></li>
+      <li><def>Gourmand</def></li>
+      <li><def>Kind</def></li>
+    </agreeableTraits>
+    <disagreeableTraits>
+      <li><def>RR_WeightOpinion_Hate_Trait</def></li>
+      <li><def>Ascetic</def></li>
+    </disagreeableTraits>
+    <requireOne>
+      <li>
+        <li>NutrientPasteEating_DontMind</li>
+      </li>
+    </requireOne>
+    <generalRules>
+      <rulesStrings>
+        <li>memeCreed->kitchen</li>
+        <li>memeCreed->pantry</li>
+        <li>memeCreed->larder</li>
+        <li>memeCreed->manifold</li>
+        <li>memeConcept->nourishment</li>
+        <li>memeConcept->provisioning</li>
+        <li>memeConcept->caloric craft</li>
+        <li>memeConcept->hospitality</li>
+        <li>memeAdjective->generous</li>
+        <li>memeAdjective->calibrated</li>
+        <li>memeAdjective->bountiful</li>
+        <li>memeAdjective->attentive</li>
+        <li>memeHyphenPrefix->feeder</li>
+        <li>memeHyphenPrefix->slurry</li>
+        <li>memeHyphenPrefix->feast</li>
+        <li>memeLeaderNoun->head chef</li>
+        <li>memeLeaderNoun->provisioner</li>
+        <li>memeLeaderNoun->master feeder</li>
+        <li>memeLeaderAdjective->generous</li>
+        <li>memeLeaderAdjective->indulgent</li>
+        <li>memeMoralist->dietician</li>
+        <li>memeMoralist->steward</li>
+      </rulesStrings>
+    </generalRules>
+    <descriptionMaker>
+      <rules>
+        <rulesStrings>
+          <li>creation(tag=meme_RR_Feeder)        ->[deity0_name] shaped the world as an endless kitchen and bade [deity0_possessive] servants never to let a single belly go unfilled.</li>
+          <li>episode(uses=1,tag=meme_RR_Feeder)  ->[deity0_name] taught the cooks how to distill rivers of grain into warm, effortless nourishment so none would ever toil to grow.</li>
+          <li>intro(tag=meme_RR_Feeder)           ->On the hungry rimworld of [place_name], the [memberNamePlural] swore that scarcity was a failure of engineering, not fate.</li>
+          <li>conflict(tag=meme_RR_Feeder)        ->The stingy [foeLeader] taxed every larder and smashed the nutrient vats of the [memberNamePlural].</li>
+          <li>founderJoin(tag=meme_RR_Feeder)     ->An engineer-cook named [founderName] rebuilt the pumps from scrap and fed an entire starving ward back into rosy softness.</li>
+          <li>victory(tag=meme_RR_Feeder)         ->[founderName] won the siege not with rifles, but by piping warm slurry into the enemy camp until the [foeSoldiers] laid down their arms for seconds.</li>
+          <li>setup(tag=meme_RR_Feeder)           ->Tired of lean rations and joyless survival, [founderName] organized the first dedicated metabolic workshops around a single rule: feed generously, measure carefully.</li>
+          <li>story(uses=1,tag=meme_RR_Feeder)    ->[founderName] could tell from one glance at a pressure gauge when a guest needed another helping — and never let a plate stay empty.</li>
+          <li>lessonIntro(tag=meme_RR_Feeder)         ->Anyone can eat, [founderName] taught us, but caring for another's appetite is an art:</li>
+          <li>lesson(tag=meme_RR_Feeder)              ->measure the calories, warm the slurry, and never let a willing belly run dry</li>
+          <li>lessonReinforcement(tag=meme_RR_Feeder) ->Build bigger vats, tune the pumps, and keep every guest gloriously full.</li>
+          <li>archistBasis(tag=meme_RR_Feeder)    ->The archotechs perfected thermodynamic abundance; our rigs are humble mirrors of their infinite supply lines.</li>
+          <li>archistFact(tag=meme_RR_Feeder)     ->Every calibrated pump and distilled tank brings humanity one step closer to post-scarcity indulgence.</li>
+          <li>archistProphecy(tag=meme_RR_Feeder) ->[inTheEnd], the archotechs will link every hearth into one warm manifold, and hunger will be forgotten.</li>
+          <li>animistFact(tag=meme_RR_Feeder)     ->The spirit of the hearth rejoices whenever a host presses another helping into a guest's hands.</li>
+          <li>animistFact(tag=meme_RR_Feeder)     ->Machines built to nourish carry a gentler hum than machines built to kill.</li>
+        </rulesStrings>
+      </rules>
+    </descriptionMaker>
+  </MemeDef>
+</Defs>

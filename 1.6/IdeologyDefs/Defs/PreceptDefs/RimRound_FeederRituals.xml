@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================ Metabolic Technician Role -->
+
+  <RulePackDef>
+    <defName>NamerRoleRRMetabolicTech</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_roleName(p=4)->metabolic technician</li>
+        <li>r_roleName(p=2)->master feeder</li>
+        <li>r_roleName->slurry engineer</li>
+        <li>r_roleName->caloric steward</li>
+        <li>r_roleName->chief provisioner</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <PreceptDef ParentName="PreceptRoleSingleBase">
+    <defName>RR_IdeoRole_MetabolicTechnician</defName>
+    <label>metabolic technician</label>
+    <description>The Feeder ideoligion's specialist in culinary logistics, food processing, and Industrial Fattening Platform engineering. Cooks faster with half the food poisoning risk, researches faster, installs IFP modules 45% faster at 20% lower material cost, yields +50% Experimental Data when calibrating platforms, and can gently sway others toward embracing weight.</description>
+    <iconPath>UI/Memes/RR_Feeder</iconPath>
+    <nameMaker>NamerRoleRRMetabolicTech</nameMaker>
+    <displayOrderInImpact>91</displayOrderInImpact>
+    <restrictToSupremeGenderChance>0</restrictToSupremeGenderChance>
+    <createsRoleEmptyThought>false</createsRoleEmptyThought>
+    <requiredMemes>
+      <li>RR_Feeder</li>
+    </requiredMemes>
+    <roleRequirements>
+      <li Class="RimRound.Rituals.RoleRequirement_RRMetabolicTechnician" />
+    </roleRequirements>
+    <roleTags>
+      <li>MetabolicTechnician</li>
+    </roleTags>
+    <roleEffects>
+      <li Class="RoleEffect_PawnStatOffset">
+        <statDef>CookSpeed</statDef>
+        <modifier>0.35</modifier>
+      </li>
+      <li Class="RoleEffect_PawnStatOffset">
+        <statDef>FoodPoisonChance</statDef>
+        <modifier>-0.5</modifier>
+      </li>
+      <li Class="RoleEffect_PawnStatOffset">
+        <statDef>ResearchSpeed</statDef>
+        <modifier>0.25</modifier>
+      </li>
+      <li Class="RoleEffect_PawnStatOffset">
+        <statDef>WorkSpeedGlobal</statDef>
+        <modifier>0.10</modifier>
+      </li>
+    </roleEffects>
+    <grantedAbilities>
+      <li>RR_IncreaseWeightOpinion</li>
+    </grantedAbilities>
+  </PreceptDef>
+
+  <!-- ============================================================ Communal Feast Ritual -->
+
+  <PreceptDef>
+    <defName>RR_CommunalFeast</defName>
+    <label>communal feast</label>
+    <description>The colony gathers around a table or ritual spot as the Feeder hosts serve course after course. Everyone eats to capacity, warms up to growing heavier, enjoys a lasting mood lift, and yields IFP Experimental Data from metabolic observations.</description>
+    <issue>Ritual</issue>
+    <impact>Medium</impact>
+    <iconPath>UI/Memes/RR_Feeder</iconPath>
+    <preceptClass>Precept_Ritual</preceptClass>
+    <ritualPatternBase>RR_CommunalFeast</ritualPatternBase>
+    <visible>true</visible>
+    <countsTowardsPreceptLimit>false</countsTowardsPreceptLimit>
+    <selectionWeight>1.0</selectionWeight>
+    <canGenerateAsSpecialPrecept>false</canGenerateAsSpecialPrecept>
+    <capitalizeAsTitle>false</capitalizeAsTitle>
+    <receivesExpectationsQualityOffset>true</receivesExpectationsQualityOffset>
+    <requiredMemes>
+      <li>RR_Feeder</li>
+    </requiredMemes>
+    <associatedMemes>
+      <li>RR_Feeder</li>
+    </associatedMemes>
+  </PreceptDef>
+
+  <RitualPatternDef>
+    <defName>RR_CommunalFeast</defName>
+    <ritualBehavior>RR_CommunalFeast</ritualBehavior>
+    <ritualOutcomeEffect>RR_CommunalFeast</ritualOutcomeEffect>
+    <ritualObligationTargetFilter>RitualSpotOrAltar</ritualObligationTargetFilter>
+    <ritualTargetFilter>AltarOrRitualSpot</ritualTargetFilter>
+    <alwaysStartAnytime>true</alwaysStartAnytime>
+    <canMergeGizmosFromDifferentIdeos>false</canMergeGizmosFromDifferentIdeos>
+    <iconPathOverride>UI/Memes/RR_Feeder</iconPathOverride>
+  </RitualPatternDef>
+
+  <RitualBehaviorDef>
+    <defName>RR_CommunalFeast</defName>
+    <durationTicks>4500</durationTicks>
+    <roles>
+      <li Class="RitualRoleTag">
+        <label>host</label>
+        <id>host</id>
+        <precept>RR_IdeoRole_MetabolicTechnician</precept>
+        <tag>MetabolicTechnician</tag>
+        <maxCount>1</maxCount>
+        <substitutable>true</substitutable>
+        <required>true</required>
+        <missingDesc>a host to lead the feast</missingDesc>
+        <countsAsParticipant>true</countsAsParticipant>
+        <allowChild>false</allowChild>
+      </li>
+    </roles>
+    <stages>
+      <li>
+        <defaultDuty>Spectate</defaultDuty>
+        <spectatorsRequired>true</spectatorsRequired>
+        <endTriggers>
+          <li Class="StageEndTrigger_RolesArrived">
+            <roleIds>
+              <li>host</li>
+            </roleIds>
+          </li>
+        </endTriggers>
+        <roleBehaviors>
+          <li>
+            <roleId>host</roleId>
+            <dutyDef>ArriveToCell</dutyDef>
+            <customPositions>
+              <li Class="RitualPosition_BehindThingCenter" />
+            </customPositions>
+          </li>
+        </roleBehaviors>
+      </li>
+      <li>
+        <defaultDuty>Spectate</defaultDuty>
+        <spectatorsRequired>true</spectatorsRequired>
+        <endTriggers>
+          <li Class="StageEndTrigger_DurationPercentage">
+            <percentage>1</percentage>
+          </li>
+        </endTriggers>
+        <roleBehaviors>
+          <li>
+            <roleId>host</roleId>
+            <dutyDef>SpeakOnCellFacingSpectators</dutyDef>
+            <customPositions>
+              <li Class="RitualPosition_BehindThingCenter" />
+            </customPositions>
+          </li>
+        </roleBehaviors>
+        <visualEffectDef>Speech</visualEffectDef>
+      </li>
+    </stages>
+  </RitualBehaviorDef>
+
+  <RitualOutcomeEffectDef>
+    <defName>RR_CommunalFeast</defName>
+    <description>Depending on quality, guests gain between {MINMOOD} and {MAXMOOD} mood for {MOODDAYS} days, fill their bellies to capacity, warm up to gaining weight, and generate IFP Experimental Data.</description>
+    <workerClass>RimRound.Rituals.RitualOutcomeEffectWorker_RRCommunalFeast</workerClass>
+    <startingQuality>0.25</startingQuality>
+    <comps>
+      <li Class="RitualOutcomeComp_RolePresentNotSubstituted">
+        <roleId>host</roleId>
+        <label>metabolic technician hosting</label>
+        <qualityOffset>0.20</qualityOffset>
+        <disableInClassicMode>true</disableInClassicMode>
+      </li>
+      <li Class="RitualOutcomeComp_ParticipantCount">
+        <label>guest count</label>
+        <curve>
+          <points>
+            <li>(1, 0.05)</li>
+            <li>(4, 0.20)</li>
+            <li>(8, 0.30)</li>
+          </points>
+        </curve>
+      </li>
+      <li Class="RitualOutcomeComp_RoomStat">
+        <label>dining room impressiveness</label>
+        <statDef>Impressiveness</statDef>
+        <curve>
+          <points>
+            <li>0, 0</li>
+            <li>50, 0.15</li>
+            <li>120, 0.25</li>
+          </points>
+        </curve>
+      </li>
+    </comps>
+    <outcomeChances>
+      <li>
+        <label>Bland</label>
+        <chance>0.10</chance>
+        <memory>RR_CommunalFeast_Bland</memory>
+        <description>The {0} fell flat. The courses arrived lukewarm and nobody asked for seconds.</description>
+        <positivityIndex>-1</positivityIndex>
+      </li>
+      <li>
+        <label>Sumptuous</label>
+        <chance>0.65</chance>
+        <memory>RR_CommunalFeast_Sumptuous</memory>
+        <description>The {0} was sumptuous! Rich courses kept arriving until every belt had to be loosened.</description>
+        <positivityIndex>1</positivityIndex>
+      </li>
+      <li>
+        <label>Decadent</label>
+        <chance>0.25</chance>
+        <memory>RR_CommunalFeast_Decadent</memory>
+        <description>The {0} was utterly decadent! Guests leaned back glowing and stuffed while the hosts logged priceless metabolic data.</description>
+        <positivityIndex>2</positivityIndex>
+      </li>
+    </outcomeChances>
+  </RitualOutcomeEffectDef>
+
+  <ThoughtDef>
+    <defName>RR_CommunalFeast_Bland</defName>
+    <thoughtClass>Thought_AttendedRitual</thoughtClass>
+    <durationDays>4</durationDays>
+    <stackLimit>2</stackLimit>
+    <stages>
+      <li>
+        <label>bland communal feast</label>
+        <description>The feast felt rushed and under-seasoned.</description>
+        <baseMoodEffect>-2</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_CommunalFeast_Sumptuous</defName>
+    <thoughtClass>Thought_AttendedRitual</thoughtClass>
+    <durationDays>6</durationDays>
+    <stackLimit>2</stackLimit>
+    <stages>
+      <li>
+        <label>sumptuous communal feast</label>
+        <description>Course after warm course — I haven't felt this pleasantly stuffed in ages.</description>
+        <baseMoodEffect>6</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_CommunalFeast_Decadent</defName>
+    <thoughtClass>Thought_AttendedRitual</thoughtClass>
+    <durationDays>7</durationDays>
+    <stackLimit>2</stackLimit>
+    <stages>
+      <li>
+        <label>decadent communal feast</label>
+        <description>That feast was pure paradise. Everyone glowing, pampered, and wonderfully full.</description>
+        <baseMoodEffect>11</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ====================================================================== -->
+  <!-- Rimatomics Research Tree: Gluttonium Power (Tier I)                    -->
+  <!-- Immediately visible on the Rimatomics Research Bench once unlocked!    -->
+  <!-- ====================================================================== -->
+
+  <Def Class="Rimatomics.RimatomicResearchDef">
+    <defName>RR_Rimatomics_IsotopeCore</defName>
+    <ResearchLabel>Gluttonium Power</ResearchLabel>
+    <ProjTypeLabel>Power</ProjTypeLabel>
+    <ResearchDesc>A compact 3x3, 5-slot Gluttonium isotope core wired directly into Rimatomics steam turbines, cooling loops, and reactor consoles. Produces ~15-25 kW of steam power while radiating a controllable Gluttonium Flux field for Flux Siphons, IFP Overdrive, and killbox defenses.</ResearchDesc>
+    <ResearchDescDisc>You can now build unlimited Gluttonium Isotope Flux Cores and fabricate Rimatomics-grade Gluttonium Fuel Rods.</ResearchDescDisc>
+    <price>800</price>
+    <Screenshot>RimRound/Research/RR_RimaPreview_IsotopeCore</Screenshot>
+    <previewImageURL>Things/Building/Complex/RR_GluttoniumFluxReactor_Rima</previewImageURL>
+    <activate>RimatomicsActivate</activate>
+    <Steps>
+      <li>RR_RimaStep_T1_Study</li>
+      <li>RR_RimaStep_T1_Build</li>
+      <li>RR_RimaStep_T1_Test</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_T1_Study</defName>
+    <PointCost>800</PointCost>
+    <label>Research gluttonium isotope cladding</label>
+    <description>Study enriched gluttonium isotope cladding and Rimatomics steam/loom plumbing at a Rimatomics Research Bench to unlock Gluttonium Fuel Rods and the Tier I Isotope Flux Core.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>6</SkillLevel>
+    <Unlocks>
+      <li>RR_GluttoniumFluxReactor</li>
+    </Unlocks>
+    <RecipeUnlocks>
+      <li>Make_RR_GluttoniumFuelRod</li>
+    </RecipeUnlocks>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_T1_Build</defName>
+    <label>Construct a prototype Gluttonium Flux Core</label>
+    <description>Construct a Tier I Gluttonium Flux Core (in the Rimatomics architect tab) and wire it to a Reactor Console, cooling loop, and optionally a Flux Siphon.</description>
+    <RequiredThings>
+      <li>RR_GluttoniumFluxReactor</li>
+    </RequiredThings>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_T1_Test</defName>
+    <PointCost>80</PointCost>
+    <label>Test the Gluttonium Flux Core under live load</label>
+    <description>Load Gluttonium Fuel Rods into the prototype core and raise its flux throttle via a Rimatomics Reactor Console to log live isotope flux telemetry.</description>
+    <GatherDataFor>RR_FluxCoreT1</GatherDataFor>
+  </Def>
+
+  <!-- ====================================================================== -->
+  <!-- Rimatomics Research Tree: Gluttonium Breeder (Tier II)                 -->
+  <!-- ====================================================================== -->
+
+  <Def Class="Rimatomics.RimatomicResearchDef">
+    <defName>RR_Rimatomics_BreederCore</defName>
+    <ResearchLabel>Gluttonium Breeder</ResearchLabel>
+    <ProjTypeLabel>Power</ProjTypeLabel>
+    <ResearchDesc>A 5x5, 13-slot fast-neutron breeder core (~60-100 kW steam + high-pressure Flux). Its 8 outer breeding slots transmute spent Gluttonium Fuel Rods into anomalous Void-Gluttonium Rods, unlocking Void-Gluttonium mortar shells and Bioferrite containment protocols.</ResearchDesc>
+    <ResearchDescDisc>You can now build unlimited Tier II Breeder Flux Reactors, breed and fabricate Void-Gluttonium Fuel Rods, and produce Void-Gluttonium Mortar Shells.</ResearchDescDisc>
+    <price>2200</price>
+    <Screenshot>RimRound/Research/RR_RimaPreview_BreederCore</Screenshot>
+    <previewImageURL>Things/Building/Complex/RR_BreederFluxReactor</previewImageURL>
+    <prerequisites>
+      <li>RR_Rimatomics_IsotopeCore</li>
+    </prerequisites>
+    <Steps>
+      <li>RR_RimaStep_T2_Study</li>
+      <li>RR_RimaStep_T2_Build</li>
+      <li>RR_RimaStep_T2_Test</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_T2_Study</defName>
+    <PointCost>1600</PointCost>
+    <label>Research fast-neutron gluttonium breeding</label>
+    <description>Analyze isotope telemetry from the Tier I core at the Rimatomics Research Bench to engineer a 13-slot breeder lattice capable of transmuting spent gluttonium rods into Void-Gluttonium.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>8</SkillLevel>
+    <Unlocks>
+      <li>RR_BreederFluxReactor</li>
+    </Unlocks>
+    <RecipeUnlocks>
+      <li>Make_RR_VoidGluttoniumFuelRod</li>
+      <li>Make_RR_Shell_VoidGluttonium</li>
+    </RecipeUnlocks>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_T2_Build</defName>
+    <label>Construct a prototype Breeder Flux Reactor</label>
+    <description>Build a Tier II Breeder Flux Reactor (Bioferrite walls strongly recommended before loading Void-Gluttonium rods!).</description>
+    <RequiredThings>
+      <li>RR_BreederFluxReactor</li>
+    </RequiredThings>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_T2_Test</defName>
+    <PointCost>180</PointCost>
+    <label>Gather live Breeder Flux Core telemetry</label>
+    <description>Bring the Breeder Flux Reactor online via a Reactor Control Console to log breeding-ring flux data.</description>
+    <GatherDataFor>RR_FluxCoreT2</GatherDataFor>
+  </Def>
+
+  <!-- ====================================================================== -->
+  <!-- Rimatomics Research Tree: Maw-Core Reactor (Tier III, Anomaly)         -->
+  <!-- ====================================================================== -->
+
+  <Def Class="Rimatomics.RimatomicResearchDef" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_Rimatomics_MawCore</defName>
+    <ResearchLabel>Maw-Core Reactor</ResearchLabel>
+    <ProjTypeLabel>Power</ProjTypeLabel>
+    <ResearchDesc>A 5x5, 21-slot Bioferrite-clad living Type X reactor dedicated to pure Void-Gluttonium Fuel Rods. Generates colossal steam power, extreme Bioferrite Void-Flux pressure, and passive Anomaly Dark Research. Requires Bioferrite containment walls and regular Meld-sludge scrubbing.</ResearchDesc>
+    <ResearchDescDisc>You can now construct Tier III Maw-Core Void Reactors. Maintain Bioferrite shielding and regular Meld-sludge scrubbing to avoid a Fleshmass Heart meltdown.</ResearchDescDisc>
+    <price>4800</price>
+    <Screenshot>RimRound/Research/RR_RimaPreview_MawCore</Screenshot>
+    <previewImageURL>Things/Building/Complex/RR_MawCoreReactor</previewImageURL>
+    <prerequisites>
+      <li>RR_Rimatomics_BreederCore</li>
+    </prerequisites>
+    <Steps>
+      <li>RR_RimaStep_T3_Study</li>
+      <li>RR_RimaStep_T3_Build</li>
+      <li>RR_RimaStep_T3_Test</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_RimaStep_T3_Study</defName>
+    <PointCost>2400</PointCost>
+    <label>Bioferrite void-core containment design</label>
+    <description>Model extreme-flux Bioferrite containment fields at the Rimatomics Research Bench to forge a 21-channel living Maw-Core vessel.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>10</SkillLevel>
+    <Unlocks>
+      <li>RR_MawCoreReactor</li>
+    </Unlocks>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_RimaStep_T3_Build</defName>
+    <label>Construct a prototype Maw-Core Void Reactor</label>
+    <description>Construct the Tier III Maw-Core Reactor inside a Bioferrite-shielded containment vault.</description>
+    <RequiredThings>
+      <li>RR_MawCoreReactor</li>
+    </RequiredThings>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>RR_RimaStep_T3_Test</defName>
+    <PointCost>240</PointCost>
+    <label>Log live Maw-Core void resonance telemetry</label>
+    <description>Load Void-Gluttonium Fuel Rods and bring the Maw-Core Reactor critical to finish calibration.</description>
+    <GatherDataFor>RR_FluxCoreT3</GatherDataFor>
+  </Def>
+
+  <!-- ====================================================================== -->
+  <!-- Rimatomics Research Tree: Void-Gluttonium Sabot (Punisher Ammunition)  -->
+  <!-- Strictly gated behind BOTH Punisher Railgun AND Gluttonium Breeder!    -->
+  <!-- ====================================================================== -->
+
+  <Def Class="RimRoundRimatomics.RimatomicResearchDef_AllPrereqs">
+    <defName>RR_Rimatomics_VoidSabot</defName>
+    <ResearchLabel>Void-Gluttonium Sabot</ResearchLabel>
+    <ProjTypeLabel>Energy Weapon</ProjTypeLabel>
+    <ResearchDesc>Weaponize resonant Void-Gluttonium inside hyper-velocity Punisher Railgun sabot rounds. Impact floods the blast zone with Meld aerosol and triggers a Gen 0-3 chain-burst fleshmass detonation across clustered targets. Requires Punisher Railgun and Gluttonium Breeder research.</ResearchDesc>
+    <ResearchDescDisc>Void-Gluttonium Flux Sabots can now be fabricated at the Rimatomics Machining Table and loaded directly into Punisher Railguns.</ResearchDescDisc>
+    <price>3800</price>
+    <Screenshot>RimRound/Research/RR_RimaPreview_VoidSabot</Screenshot>
+    <previewImageURL>Things/Item/Resource/RR_PunisherVoidGluttoniumShell</previewImageURL>
+    <prerequisites>
+      <li>Railgun</li>
+      <li>RR_Rimatomics_BreederCore</li>
+    </prerequisites>
+    <Steps>
+      <li>RR_RimaStep_Sabot_Study</li>
+      <li>RR_RimaStep_Sabot_Experiment</li>
+      <li>RR_RimaStep_Sabot_Test</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_Sabot_Study</defName>
+    <PointCost>1200</PointCost>
+    <label>Research Void-Gluttonium sabot ballistics</label>
+    <description>Study high-G electromagnetic acceleration of unstable Void-Gluttonium warhead cores for the Punisher Railgun.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>8</SkillLevel>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_Sabot_Experiment</defName>
+    <PointCost>1600</PointCost>
+    <label>Calibrate sabot warhead on Weapons Bench</label>
+    <description>Run electromagnetic sabot containment tests at the Weapons Research Bench to unlock Void-Gluttonium Flux Sabot fabrication at the Rimatomics Machining Table.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>8</SkillLevel>
+    <requiredResearchFacilities>
+      <li>WeaponsBench</li>
+    </requiredResearchFacilities>
+    <FacilityFailures>
+      <li>Failure_FacilityBreakdown</li>
+      <li>Failure_ArcDischarge</li>
+      <li>Failure_BlindingFlash</li>
+      <li>Failure_Overvoltage</li>
+    </FacilityFailures>
+    <RecipeUnlocks>
+      <li>Make_RR_PunisherVoidGluttoniumShell</li>
+    </RecipeUnlocks>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_Sabot_Test</defName>
+    <PointCost>50</PointCost>
+    <label>Test-fire Punisher Void-Gluttonium Sabot</label>
+    <description>Craft Void-Gluttonium Flux Sabots at a Rimatomics Machining Table and fire them from a Punisher Railgun to log chain-burst telemetry.</description>
+    <GatherDataFor>RR_VoidSabot</GatherDataFor>
+  </Def>
+
+</Defs>

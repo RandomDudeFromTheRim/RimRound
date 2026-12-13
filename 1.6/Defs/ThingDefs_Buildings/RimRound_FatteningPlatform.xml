@@ -1,21 +1,86 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
-  <!-- Research -->
+  <!-- Single entry project on vanilla RimRound Research tab (Rimatomics-style!).
+       All 8 Complex R&D tiers (Hydraulics, Metabolism, Monitoring, Tier II, Tier III Spacer, Flux Logistics)
+       live EXCLUSIVELY inside the 5x2 Metabolic Control Console's "Complex" tab -> R&D Bench! -->
   <ResearchProjectDef>
     <defName>RR_Research_IndustrialFatteningRig</defName>
-    <label>industrial fattening rigs</label>
+    <label>industrial fattening complex</label>
     <tab>RimRoundTech</tab>
-    <description>Construct heavy-duty expanding restraint platforms linked to high-capacity slurry pumps, drug/stabilizer injectors, automated milk extractors, and Anomaly Gorge Constrictor bio-rigs.</description>
-    <baseCost>1800</baseCost>
+    <description>Construct the 5x2 Metabolic Control Console (your dedicated Complex R&amp;D bench and command hub), the 3x3 Industrial Fattening Platform (IFP Mk I), 1x1 Inline Slurry Booster Pumps, and Refrigerated Dairy Tanks. All higher Complex R&amp;D tiers are researched exclusively inside the Metabolic Control Console without blocking your normal colony research.</description>
+    <baseCost>1000</baseCost>
     <techLevel>Industrial</techLevel>
     <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
     <prerequisites>
-      <li>RR_Research_NutritionallyDenseFoods</li>
+      <li>RR_Research_AutoFeeder</li>
     </prerequisites>
-    <researchViewX>5</researchViewX>
-    <researchViewY>4</researchViewY>
+    <researchViewX>2</researchViewX>
+    <researchViewY>6</researchViewY>
   </ResearchProjectDef>
+
+  <!-- Hydro-Saline / Nutri-Gel Distension Hediff (Stat-scaled fluid swell + BloodLoss reversal + Hunger offset) -->
+  <HediffDef>
+    <defName>RR_SalineDistension</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>hydro-gel distension</label>
+    <description>Pressurized medical IV saline or nutrient-polymer hydro-gel infused through a Stabilizer IV line from a 2x2 Hydro-Gel Synthesizer. Rapidly reverses BloodLoss, visibly swells body volume through RimRound size stages, conditions stomach stretch resilience, offsets hunger (especially in Nutri-Gel Polymer mode), and boosts milk production — at the cost of heavy sloshing mobility drag and gradual stat-scaled fluid drain once disconnected.</description>
+    <isBad>false</isBad>
+    <initialSeverity>0.05</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="RimRound.FatteningRig.HediffCompProperties_SalineDistension" />
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>saline plump</label>
+        <hungerRateFactor>0.94</hungerRateFactor>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <offset>-0.10</offset>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.05</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.38</minSeverity>
+        <label>hydro-bloated</label>
+        <painOffset>0.06</painOffset>
+        <hungerRateFactor>0.88</hungerRateFactor>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <offset>-0.25</offset>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.12</offset>
+          </li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.75</minSeverity>
+        <label>over-pressurized bloat</label>
+        <painOffset>0.15</painOffset>
+        <hungerRateFactor>0.82</hungerRateFactor>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <offset>-0.45</offset>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.22</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
 
   <!-- Platform Stabilizer Hediff -->
   <HediffDef>
@@ -67,30 +132,245 @@
   </JobDef>
 
   <JobDef>
+    <defName>RR_InstallIFPModule</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_InstallIFPModule</driverClass>
+    <reportString>installing upgrade module on TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>RR_InstallIFPModule</defName>
+    <label>install IFP modules</label>
+    <giverClass>RimRound.FatteningRig.WorkGiver_InstallIFPModule</giverClass>
+    <workType>Construction</workType>
+    <priorityInType>85</priorityInType>
+    <verb>install upgrade on</verb>
+    <gerund>installing upgrade on</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>RR_CalibrateIFP</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_CalibrateIFP</driverClass>
+    <reportString>calibrating metabolic telemetry on TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>RR_CalibrateIFP</defName>
+    <label>calibrate fattening platforms</label>
+    <giverClass>RimRound.FatteningRig.WorkGiver_CalibrateIFP</giverClass>
+    <workType>Research</workType>
+    <priorityInType>65</priorityInType>
+    <verb>calibrate</verb>
+    <gerund>calibrating</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
+    <defName>RR_ManMetabolicConsole</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_ManMetabolicConsole</driverClass>
+    <reportString>operating TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>RR_ManMetabolicConsole</defName>
+    <label>operate metabolic control console</label>
+    <giverClass>RimRound.FatteningRig.WorkGiver_ManMetabolicConsole</giverClass>
+    <workType>Research</workType>
+    <priorityInType>78</priorityInType>
+    <verb>operate</verb>
+    <gerund>operating</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+      <li>Sight</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JobDef>
     <defName>RR_VisitFatteningPlatform</defName>
     <driverClass>RimRound.FatteningRig.JobDriver_VisitFatteningPlatform</driverClass>
-    <reportString>admiring and pampering occupant of TargetA.</reportString>
+    <reportString>watching occupant of TargetA get stuffed.</reportString>
     <joyDuration>2400</joyDuration>
-    <joyGainRate>1.25</joyGainRate>
+    <joyGainRate>1.35</joyGainRate>
     <joyKind>Social</joyKind>
   </JobDef>
 
   <JoyGiverDef>
     <defName>RR_VisitFatteningPlatformJoy</defName>
     <giverClass>RimRound.FatteningRig.JoyGiver_VisitFatteningPlatform</giverClass>
-    <baseChance>1.4</baseChance>
+    <baseChance>2.2</baseChance>
     <jobDef>RR_VisitFatteningPlatform</jobDef>
     <joyKind>Social</joyKind>
     <canDoWhileInBed>false</canDoWhileInBed>
   </JoyGiverDef>
 
+  <!-- Occupant & Spectator Moodlets -->
+  <ThoughtDef>
+    <defName>RR_OnFatteningPlatform</defName>
+    <workerClass>RimRound.FatteningRig.ThoughtWorker_OnFatteningPlatform</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>strapped to fattening platform (horrified)</label>
+        <description>I'm strapped down to an industrial rig while warm slurry pumps straight into me. Get me off this thing!</description>
+        <baseMoodEffect>-14</baseMoodEffect>
+      </li>
+      <li>
+        <label>strapped to fattening platform (uncomfortable)</label>
+        <description>Being restrained and pumped full of calories is humiliating and heavy.</description>
+        <baseMoodEffect>-7</baseMoodEffect>
+      </li>
+      <li>
+        <label>hooked to fattening platform</label>
+        <description>The cushioned cradle is warm enough, though the hoses feel strange.</description>
+        <baseMoodEffect>-2</baseMoodEffect>
+      </li>
+      <li>
+        <label>pampered on fattening platform</label>
+        <description>Warm hoses, plush hydraulics, and effortless growth — I could get used to this.</description>
+        <baseMoodEffect>7</baseMoodEffect>
+      </li>
+      <li>
+        <label>blissfully stuffed on fattening platform</label>
+        <description>Every rhythmic pulse of the pump swells me softer and heavier without lifting a finger. Pure heaven.</description>
+        <baseMoodEffect>15</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_WatchedPlatformStuffing</defName>
+    <durationDays>1.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>watched platform feeding</label>
+        <description>Watching the IFP gently fill someone up was surprisingly mesmerizing.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+      <li>
+        <label>watched heavy platform stuffing</label>
+        <description>Watching someone so soft and round swell on the fattening platform really made my day.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+      <li>
+        <label>watched enormous platform stuffing</label>
+        <description>Seeing an enormous belly heave and stretch under the pulsing IFP hoses was captivating.</description>
+        <baseMoodEffect>8</baseMoodEffect>
+      </li>
+      <li>
+        <label>watched colossal platform stuffing</label>
+        <description>The expanding hydraulics barely contained all that glorious, quivering softness. I could watch all day.</description>
+        <baseMoodEffect>11</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_FeederStressTestFascination</defName>
+    <durationDays>3</durationDays>
+    <stackLimit>2</stackLimit>
+    <stages>
+      <li>
+        <label>terminal stress telemetry logged</label>
+        <description>Pushing a vessel past every known limit was ruthless, yet the physiological data is breathtaking.</description>
+        <baseMoodEffect>6</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_WitnessedPlatformBurst</defName>
+    <durationDays>4</durationDays>
+    <stackLimit>2</stackLimit>
+    <stages>
+      <li>
+        <label>witnessed platform burst</label>
+        <description>Someone was pumped past their limit on the fattening platform until they burst. Horrifying.</description>
+        <baseMoodEffect>-10</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- Mental Break: Gorging Spree -->
+  <ThoughtDef>
+    <defName>RR_GorgingBinge_Bliss</defName>
+    <durationDays>1.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>gorged to capacity</label>
+        <description>I couldn't stop eating until my belly was stretched taut — and honestly, it felt amazing.</description>
+        <baseMoodEffect>6</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_GorgingBinge_Shame</defName>
+    <durationDays>1.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>ashamed of gorging spree</label>
+        <description>I lost control and stuffed myself sick. Why did I crave so much food?</description>
+        <baseMoodEffect>-4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <MentalStateDef ParentName="BaseMentalState">
+    <defName>RR_GorgingBinge</defName>
+    <label>gorging spree</label>
+    <stateClass>RimRound.FatteningRig.MentalState_GorgingBinge</stateClass>
+    <category>Misc</category>
+    <minTicksBeforeRecovery>1500</minTicksBeforeRecovery>
+    <maxTicksBeforeRecovery>12000</maxTicksBeforeRecovery>
+    <recoveryMtbDays>0.25</recoveryMtbDays>
+    <nameColor>(0.90, 0.65, 0.30)</nameColor>
+    <beginLetterLabel>gorging spree</beginLetterLabel>
+    <beginLetter>{0} is overwhelmed by an insatiable craving and has gone on a gorging spree! {PAWN_pronoun} will keep stuffing {PAWN_objective}self past full until reaching absolute stomach capacity.</beginLetter>
+    <beginLetterDef>NegativeEvent</beginLetterDef>
+    <recoveryMessage>{0}'s gorging spree has ended, leaving {PAWN_objective} heavily stuffed.</recoveryMessage>
+    <baseInspectLine>Mental state: Gorging spree</baseInspectLine>
+  </MentalStateDef>
+
+  <MentalBreakDef>
+    <defName>RR_GorgingBinge</defName>
+    <label>gorging spree</label>
+    <mentalState>RR_GorgingBinge</mentalState>
+    <workerClass>RimRound.FatteningRig.MentalBreakWorker_GorgingBinge</workerClass>
+    <baseCommonality>0.55</baseCommonality>
+    <intensity>Minor</intensity>
+  </MentalBreakDef>
+
+  <ThinkTreeDef>
+    <defName>RR_GorgingBinge_ThinkTree</defName>
+    <insertTag>Humanlike_PostMentalState</insertTag>
+    <insertPriority>90</insertPriority>
+    <thinkRoot Class="ThinkNode_ConditionalMentalState">
+      <state>RR_GorgingBinge</state>
+      <subNodes>
+        <li Class="RimRound.FatteningRig.JobGiver_GorgingBinge" />
+        <li Class="JobGiver_WanderColony" />
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+
   <!-- Main 3x3 Expanding Restraint & Fattening Platform -->
   <ThingDef ParentName="BuildingBase">
     <defName>RR_FatteningPlatform</defName>
     <label>industrial fattening platform</label>
-    <description>A heavy-duty reinforced 3x3 restraint platform whose cushioned hydraulic support pad physically expands to bear pawns of Enormous, Titanic, and Gelatinous proportions.\n\nLink nearby Industrial Slurry Pumps, Stabilizer Injectors, Milk Extractors, or an Anomaly Gorge Constrictor Bio-Rig to build an automated fattening &amp; dairy suite. Right-click to climb on voluntarily or secure a prisoner/downed pawn.</description>
+    <description>A heavy-duty reinforced 3x3 restraint platform whose hydraulic support frame expands snugly to contain pawns of Enormous, Titanic, and Gelatinous proportions.\n\nPlumb it to Food Pipes (boosted by an Inline Slurry Pump anywhere on the network), Stabilizer IV lines (from a Central Pharma Manifold), Dairy Pipes, or Flux Conduits — and keep nearby tiles clear for giant-body expansion. Right-click to climb on or secure a prisoner.</description>
     <thingClass>RimRound.FatteningRig.Building_FatteningPlatform</thingClass>
     <size>(3,3)</size>
+    <rotatable>false</rotatable>
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0,0,-2)</interactionCellOffset>
     <graphicData>
@@ -123,22 +403,42 @@
     <researchPrerequisites>
       <li>RR_Research_IndustrialFatteningRig</li>
     </researchPrerequisites>
+    <inspectorTabs>
+      <li>RimRound.FatteningRig.ITab_FatteningPlatform</li>
+    </inspectorTabs>
     <placeWorkers>
       <li>PlaceWorker_ShowFacilitiesConnections</li>
+      <li>PlaceWorker_PreventInteractionSpotOverlap</li>
+      <li>RimRound.FeedingTube.FoodTransmitter_PlaceWorker</li>
     </placeWorkers>
+    <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
         <basePowerConsumption>120</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Breakdownable" />
+      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
+        <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
+      </li>
       <li Class="CompProperties_AffectedByFacilities">
         <linkableFacilities>
-          <li>RR_IndustrialSlurryPump</li>
-          <li>RR_StabilizerInjector</li>
-          <li>RR_MilkExtractor</li>
+          <li>RR_TelemetryServerRack</li>
           <li MayRequire="Ludeon.RimWorld.Anomaly">RR_ConstrictorFeedingRig</li>
         </linkableFacilities>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource" MayRequire="Ludeon.RimWorld.Anomaly">
+        <pipeNet>RR_VoidFluxNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_DairyPipeNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_StabilizerPipeNet</pipeNet>
       </li>
       <li Class="CompProperties_AttachPoints">
         <points>
@@ -151,46 +451,47 @@
     </comps>
   </ThingDef>
 
-  <!-- Module 1: Pipe-fed Slurry Pump (FoodNet v2 compatible) -->
+  <!-- Module 1: 1x1 Inline Slurry Booster Pump (sits ANYWHERE on your Food Pipe network!) -->
   <ThingDef ParentName="BuildingBase">
     <defName>RR_IndustrialSlurryPump</defName>
-    <label>industrial slurry pump</label>
-    <description>A powered slurry pump that draws nutrition from connected RimRound Food Network pipes as linked Fattening Platforms need it. Cannot be hand-refueled.</description>
+    <label>inline slurry booster pump</label>
+    <description>A compact 1x1 pressurized inline booster pump that snaps cleanly onto any RimRound Food Pipe (food pipe / hidden food pipe) anywhere in your base — no need to crowd your expanding Fattening Platforms!\n\nDraws liquid nutrition from connected Food Vats/Converters and pumps pressurized slurry into every Industrial Fattening Platform sharing the same pipe network.</description>
     <thingClass>RimRound.FatteningRig.Building_IndustrialSlurryPump</thingClass>
-    <size>(2,2)</size>
+    <size>(1,1)</size>
     <graphicData>
       <texPath>Things/Building/FatteningRig/RR_IndustrialSlurryPump</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(2.2,2.2)</drawSize>
+      <drawSize>(1.18,1.18)</drawSize>
     </graphicData>
+    <uiIconPath>Things/Building/FatteningRig/RR_IndustrialSlurryPump</uiIconPath>
     <drawerType>RealtimeOnly</drawerType>
     <altitudeLayer>Building</altitudeLayer>
     <passability>PassThroughOnly</passability>
-    <pathCost>50</pathCost>
-    <fillPercent>0.65</fillPercent>
+    <pathCost>65</pathCost>
+    <fillPercent>0.60</fillPercent>
     <tickerType>Normal</tickerType>
     <rotatable>false</rotatable>
     <minifiedDef>MinifiedThing</minifiedDef>
     <thingCategories>
       <li>BuildingsMisc</li>
     </thingCategories>
-    <designationCategory>Misc</designationCategory>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
     <statBases>
-      <MaxHitPoints>320</MaxHitPoints>
-      <WorkToBuild>3500</WorkToBuild>
-      <Mass>45</Mass>
-      <Flammability>0.3</Flammability>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>2200</WorkToBuild>
+      <Mass>24</Mass>
+      <Flammability>0.25</Flammability>
     </statBases>
     <costList>
-      <Steel>120</Steel>
-      <ComponentIndustrial>4</ComponentIndustrial>
+      <Steel>85</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
     </costList>
     <researchPrerequisites>
       <li>RR_Research_IndustrialFatteningRig</li>
     </researchPrerequisites>
     <placeWorkers>
-      <li>PlaceWorker_ShowFacilitiesConnections</li>
       <li>RimRound.FeedingTube.FoodTransmitter_PlaceWorker</li>
+      <li>RimRound.FatteningRig.PlaceWorker_SlurryPumpPorts</li>
     </placeWorkers>
     <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
     <comps>
@@ -199,32 +500,96 @@
         <basePowerConsumption>240</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
-      <li Class="CompProperties_Facility">
-        <maxDistance>5.5</maxDistance>
-        <maxSimultaneous>2</maxSimultaneous>
-      </li>
-      <li Class="CompProperties_AttachPoints">
-        <points>
-          <li><offset>(0, 0, 0.6)</offset><type>CableConnection0</type></li>
-        </points>
-      </li>
-      <li Class="CompProperties_CableConnection">
-        <color>(0.85, 0.64, 0.35, 1)</color>
-        <drawMote>false</drawMote>
-      </li>
       <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
         <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
       </li>
     </comps>
   </ThingDef>
 
-  <!-- Module 2: Stabilizer & Drug Injector -->
+  <!-- Module 1B: 2x2 Piped Hydro-Gel Synthesizer (Dual-mode IV Saline + Food/VNPE Nutri-Gel Polymer!) -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_SalineInjector</defName>
+    <label>hydro-gel synthesizer</label>
+    <description>A 2x2 pressurized twin-vat synthesis plant (850 W) that pumps Medical IV Saline or Nutrient-Polymer Hydro-Gel through Stabilizer &amp; Gel IV lines to every connected Industrial Fattening Platform.\n\n• Medical IV Saline (Chemfuel/Neutroamine, zero food): Rapidly reverses severe BloodLoss, inflates body volume quickly, and drains in ~1.3 days.\n• Nutri-Gel Polymer (draws a small feed from RimRound Food Pipes or VNPE Nutrient Paste pipes): Synthesizes dense expansion gel (+30% visible swell, 3x slower ~4-day drain, passively offsets 40-55% hunger, and boosts dairy yield up to +40%).\n\nIntake and fluid drain dynamically scale with pawn body size, kidney Blood Filtration, metabolic hunger rate, stomach stretch resilience, and physical activity.</description>
+    <thingClass>RimRound.FatteningRig.Building_SalineInjector</thingClass>
+    <size>(2,2)</size>
+    <graphicData>
+      <texPath>Things/Building/FatteningRig/RR_SalineInjector</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15,2.15)</drawSize>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>150</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <designationCategory>VCHE_PipeNetworks</designationCategory>
+    <statBases>
+      <MaxHitPoints>300</MaxHitPoints>
+      <WorkToBuild>3200</WorkToBuild>
+      <Mass>48</Mass>
+      <Flammability>0.30</Flammability>
+    </statBases>
+    <costList>
+      <Steel>135</Steel>
+      <Plasteel>20</Plasteel>
+      <ComponentIndustrial>5</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_Metabolism</techId>
+        <techLabel>IFP: Metabolism &amp; Pharma</techLabel>
+      </li>
+    </modExtensions>
+    <placeWorkers>
+      <li>RimRound.FatteningRig.PlaceWorker_SalineSynthesizer</li>
+    </placeWorkers>
+    <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>850</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Refuelable">
+        <fuelConsumptionRate>0</fuelConsumptionRate>
+        <fuelCapacity>60</fuelCapacity>
+        <fuelFilter>
+          <thingDefs>
+            <li>Neutroamine</li>
+            <li>Chemfuel</li>
+          </thingDefs>
+        </fuelFilter>
+        <fuelLabel>Medical IV reagent (Neutroamine / Chemfuel)</fuelLabel>
+        <initialFuelPercent>0</initialFuelPercent>
+        <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+      </li>
+      <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
+        <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource" MayRequire="VanillaExpanded.VNutrientE">
+        <pipeNet>VNPE_NutrientPasteNet</pipeNet>
+      </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_StabilizerPipeNet</pipeNet>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Module 2: Stabilizer & Drug Injector (Legacy — superseded by Central Pharma Manifold!) -->
   <ThingDef ParentName="BuildingBase">
     <defName>RR_StabilizerInjector</defName>
-    <label>platform stabilizer injector</label>
-    <description>A precision IV drug manifold that links to nearby Industrial Fattening Platforms. Stock it with yayo, flake, ambrosia, or luciferium to soothe mood and pain, slash stomach rupture strain, or push a pawn's burst ceiling up by two full tiers.</description>
+    <label>platform stabilizer injector (legacy)</label>
+    <description>Legacy proximity drug injector (superseded by the 3-tier Central Pharma Manifold). Retained for save compatibility.</description>
     <thingClass>RimRound.FatteningRig.Building_StabilizerInjector</thingClass>
     <size>(1,2)</size>
+    <rotatable>false</rotatable>
     <graphicData>
       <texPath>Things/Building/FatteningRig/RR_StabilizerInjector</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -240,7 +605,6 @@
     <thingCategories>
       <li>BuildingsMisc</li>
     </thingCategories>
-    <designationCategory>Misc</designationCategory>
     <statBases>
       <MaxHitPoints>200</MaxHitPoints>
       <WorkToBuild>2800</WorkToBuild>
@@ -296,13 +660,14 @@
     </comps>
   </ThingDef>
 
-  <!-- Module 3: Automated Milk Extractor -->
+  <!-- Module 3: Automated Milk Extractor (Legacy — folded into IFP's Integrated Dairy Vacuum Module!) -->
   <ThingDef ParentName="BuildingBase">
     <defName>RR_MilkExtractor</defName>
-    <label>automated dairy extractor</label>
-    <description>A sanitary vacuum-milking unit that links to nearby Industrial Fattening Platforms. Continuously harvests milk from lactating occupants (supporting Biotech and Lactation Expansion), scaling yield with weight and automatically refining gluttonium-exposed output into fattening weird milk.</description>
+    <label>automated dairy extractor (legacy)</label>
+    <description>Legacy proximity dairy extractor (folded into the IFP's integrated Dairy Vacuum Extractor upgrade module). Retained for save compatibility.</description>
     <thingClass>RimRound.FatteningRig.Building_MilkExtractor</thingClass>
     <size>(1,2)</size>
+    <rotatable>false</rotatable>
     <graphicData>
       <texPath>Things/Building/FatteningRig/RR_MilkExtractor</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -318,7 +683,6 @@
     <thingCategories>
       <li>BuildingsMisc</li>
     </thingCategories>
-    <designationCategory>Misc</designationCategory>
     <statBases>
       <MaxHitPoints>200</MaxHitPoints>
       <WorkToBuild>2600</WorkToBuild>
@@ -354,6 +718,9 @@
         <color>(0.96, 0.94, 0.88, 1)</color>
         <drawMote>false</drawMote>
       </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_DairyPipeNet</pipeNet>
+      </li>
     </comps>
   </ThingDef>
 
@@ -364,6 +731,7 @@
     <description>An Anomaly bio-siphon modeled on the bioferrite harvester. When placed near both a Holding Platform containing a captured Gorge Constrictor and an Industrial Fattening Platform, it siphons raw biological slurry straight from the constrictor into the restrained subject — requiring zero food and zero power, while imparting mild gluttonium exposure.</description>
     <thingClass>RimRound.FatteningRig.Building_ConstrictorFeedingRig</thingClass>
     <size>(1,2)</size>
+    <rotatable>false</rotatable>
     <graphicData>
       <texPath>Things/Building/FatteningRig/RR_ConstrictorFeedingRig</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -400,7 +768,7 @@
     </placeWorkers>
     <comps>
       <li Class="CompProperties_Facility">
-        <maxDistance>5.5</maxDistance>
+        <maxDistance>6.5</maxDistance>
         <maxSimultaneous>1</maxSimultaneous>
       </li>
       <li Class="CompProperties_AttachPoints">
@@ -412,6 +780,142 @@
         <color>(0.85, 0.25, 0.55, 1)</color>
         <drawMote>true</drawMote>
         <moteDef>Mote_BioFerriteHarvested</moteDef>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 5x2 Metabolic Control & R&D Console (Unified RimRound Complex Research Bench + Command Hub!) -->
+  <ThingDef ParentName="BenchBase">
+    <defName>RR_MetabolicConsole</defName>
+    <label>metabolic control console</label>
+    <description>A 5x2 industrial command desk and dedicated RimRound Complex R&amp;D Bench (matching Rimatomics' bench footprint and side-tab UX). Click the "Complex" tab above this inspect pane to open the unified command hub:\n• Complex R&amp;D Bench: Researchers sit here to unlock all IFP Tier I–III &amp; Flux Logistics projects in parallel with normal colony research — or accelerate them immediately using live Metabolic Data.\n• Bay Telemetry &amp; Control: Monitor and tune every IFP bay, Pharma Manifold, Hydro-Gel Synthesizer, and pipe grid, or read the built-in ? Operations Guide.\n• Active Supervision: Seated researchers/operators automatically prevent 2x unmanned strain drift on Stretch/Overload/Flux bays.</description>
+    <thingClass>RimRound.FatteningRig.Building_MetabolicConsole</thingClass>
+    <size>(5,2)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <interactionCellIcon>DiningChair</interactionCellIcon>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_MetabolicConsole</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(5.2,2.15)</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/RR_MetabolicConsole_north</uiIconPath>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>150</pathCost>
+    <fillPercent>0.60</fillPercent>
+    <tickerType>Normal</tickerType>
+    <rotatable>true</rotatable>
+    <minifiedDef />
+    <thingCategories Inherit="false" />
+    <designationCategory>Misc</designationCategory>
+    <inspectorTabs>
+      <li>RimRound.FatteningRig.ITab_MetabolicConsole</li>
+    </inspectorTabs>
+    <statBases>
+      <MaxHitPoints>340</MaxHitPoints>
+      <WorkToBuild>5200</WorkToBuild>
+      <Flammability>0.25</Flammability>
+      <Beauty>3</Beauty>
+      <ResearchSpeedFactor>1.0</ResearchSpeedFactor>
+    </statBases>
+    <costList>
+      <Steel>180</Steel>
+      <Plasteel>25</Plasteel>
+      <ComponentIndustrial>8</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+      <li>PlaceWorker_PreventInteractionSpotOverlap</li>
+    </placeWorkers>
+    <building>
+      <workTableRoomRole>Laboratory</workTableRoomRole>
+      <workTableNotInRoomRoleFactor>0.85</workTableNotInRoomRoleFactor>
+    </building>
+    <comps Inherit="False">
+      <li Class="CompProperties_ReportWorkSpeed">
+        <workSpeedStat>ResearchSpeedFactor</workSpeedStat>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>260</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Breakdownable" />
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(80, 225, 220, 0)</glowColor>
+      </li>
+      <li Class="CompProperties_AffectedByFacilities">
+        <linkableFacilities>
+          <li>RR_TelemetryServerRack</li>
+          <li>MultiAnalyzer</li>
+        </linkableFacilities>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Telemetry Hardware Facility: Telemetry Server Rack (+0.75x Data each, cap 2) -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>RR_TelemetryServerRack</defName>
+    <label>telemetry server rack</label>
+    <description>A high-density industrial data logging rack that links to a Metabolic Control Console. Multiplies Metabolic Data yield by +0.75x per rack (up to 2 linked racks) and boosts Complex R&amp;D bench throughput by +20% each.</description>
+    <size>(1,2)</size>
+    <graphicData>
+      <texPath>Things/Building/Complex/RR_TelemetryServerRack</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.15,2.15)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <rotatable>false</rotatable>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <designationCategory>Misc</designationCategory>
+    <statBases>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>3200</WorkToBuild>
+      <Mass>32</Mass>
+      <Flammability>0.35</Flammability>
+    </statBases>
+    <costList>
+      <Steel>90</Steel>
+      <Plasteel>20</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>RR_Research_IndustrialFatteningRig</li>
+    </researchPrerequisites>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_SmartController</techId>
+        <techLabel>IFP: Smart Controller</techLabel>
+      </li>
+    </modExtensions>
+    <placeWorkers>
+      <li>PlaceWorker_ShowFacilitiesConnections</li>
+    </placeWorkers>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>260</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_HeatPusher">
+        <heatPerSecond>4</heatPerSecond>
+        <heatPushMaxTemperature>38</heatPushMaxTemperature>
+      </li>
+      <li Class="CompProperties_Facility">
+        <maxDistance>7.5</maxDistance>
+        <maxSimultaneous>2</maxSimultaneous>
       </li>
     </comps>
   </ThingDef>

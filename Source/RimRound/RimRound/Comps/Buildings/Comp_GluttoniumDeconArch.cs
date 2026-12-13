@@ -31,13 +31,18 @@ namespace RimRound.Comps
         CompProperties_GluttoniumDeconArch Props => (CompProperties_GluttoniumDeconArch)props;
         CompPowerTrader power;
         int scrubbedCountTotal;
+        public bool bioferriteUpgraded;
         HediffDef pressureDef;
+        HediffDef voidGrimeDef;
+        HediffDef voidSatDef;
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
             power = parent.TryGetComp<CompPowerTrader>();
             pressureDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_GasPressure");
+            voidGrimeDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_VoidCarrierGrime");
+            voidSatDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_VoidSaturation");
         }
 
         public override void CompTick()
@@ -80,6 +85,11 @@ namespace RimRound.Comps
 
                 bool hit = ScrubHediff(pawn, Defs.HediffDefOf.RR_GluttoniumExposure, Props.exposureScrubPerPulse, full);
                 hit |= ScrubHediff(pawn, pressureDef, Props.gasPressureScrubPerPulse, full);
+                if (bioferriteUpgraded)
+                {
+                    hit |= ScrubHediff(pawn, voidGrimeDef, 0.45f, full);
+                    hit |= ScrubHediff(pawn, voidSatDef, 0.25f, false);
+                }
                 if (!hit)
                     continue;
 
@@ -133,17 +143,60 @@ namespace RimRound.Comps
             return sprayed;
         }
 
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            foreach (Gizmo g in base.CompGetGizmosExtra())
+                yield return g;
+
+            if (ModsConfig.AnomalyActive && !bioferriteUpgraded && parent.Map != null)
+            {
+                ThingDef bioDef = DefDatabase<ThingDef>.GetNamedSilentFail("Bioferrite");
+                int avail = bioDef != null ? parent.Map.resourceCounter.GetCount(bioDef) : 0;
+                Command_Action upg = new Command_Action
+                {
+                    defaultLabel = "Upgrade: Bioferrite Scrubber (25 Bioferrite)",
+                    defaultDesc = "Retrofit this Decon Arch with Bioferrite coils so it strips sticky Void Flux carrier grime from android/mech hulls and dampens Void Saturation.",
+                    icon = Utilities.Resources.EMPTY_STOMACH_ICON,
+                    action = () =>
+                    {
+                        if (bioDef == null || parent.Map.resourceCounter.GetCount(bioDef) < 25)
+                        {
+                            Messages.Message("Need 25 Bioferrite in colony stockpiles to retrofit this Decon Arch.", MessageTypeDefOf.RejectInput, historical: false);
+                            return;
+                        }
+                        int rem = 25;
+                        List<Thing> stacks = parent.Map.listerThings.ThingsOfDef(bioDef);
+                        for (int i = stacks.Count - 1; i >= 0 && rem > 0; i--)
+                        {
+                            if (stacks[i].IsForbidden(Faction.OfPlayer)) continue;
+                            int take = Mathf.Min(rem, stacks[i].stackCount);
+                            stacks[i].SplitOff(take).Destroy();
+                            rem -= take;
+                        }
+                        bioferriteUpgraded = true;
+                        FleckMaker.ThrowLightningGlow(parent.DrawPos, parent.Map, 1.2f);
+                        Messages.Message("Upgraded Gluttonium Decon Arch with Bioferrite Void-Grime scrubbers!", new LookTargets(parent), MessageTypeDefOf.PositiveEvent);
+                    }
+                };
+                if (avail < 25)
+                    upg.Disable($"Requires 25 Bioferrite ({avail} available).");
+                yield return upg;
+            }
+        }
+
         public override string CompInspectStringExtra()
         {
             if (power != null && !power.PowerOn)
                 return "Decon scrubber offline (no power).";
-            return $"Active decontamination field (radius {Props.radius:0.#}, scrubs android carriers & gas).";
+            string voidTag = bioferriteUpgraded ? " [Bioferrite Void-Grime Scrubber]" : "";
+            return $"Active decontamination field (radius {Props.radius:0.#}, scrubs android carriers & gas).{voidTag}";
         }
 
         public override void PostExposeData()
         {
             base.PostExposeData();
             Scribe_Values.Look(ref scrubbedCountTotal, "scrubbedCountTotal", 0);
+            Scribe_Values.Look(ref bioferriteUpgraded, "bioferriteUpgraded", false);
         }
     }
 }

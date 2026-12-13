@@ -1042,14 +1042,208 @@ def gen_constrictor_feeding_rig():
     save_sprite(img, "Textures/Things/Building/FatteningRig/RR_ConstrictorFeedingRig.png")
 
 
+# ---------------------------------------------------------------------------
+# 10. RR_FatteningPlatform_Mk2 (3x3 -> 512x512)
+# Industrial Mk II: heavier side hydraulic rails, 3 piston struts per side, top sensor bar
+# ---------------------------------------------------------------------------
+def gen_fattening_platform_mk2():
+    S = 1536
+    c = make_canvas(S, S)
+    x, y = coords(S, S)
+    g = grain_field(S, S, 1010, 0.020)
+
+    # Reinforced chamfered steel main deck
+    d_frame = sdf_oct(x, y, 0.0, 0.0, 0.80, 0.82, 0.12)
+    composite(c, lit_metal(x, y, "#656B71", "#44484D", "#838A91", grain=g), sdf_to_alpha(d_frame))
+    add_rim_shadow(c, d_frame, 0.04, 0.36)
+    add_bevel_highlight(c, x, y, d_frame, 0.022, 0.20)
+
+    # Recessed dark steel well + quilted plush slate-blue cushion
+    d_well = sdf_rrect(x, y, 0.0, 0.02, 0.64, 0.66, 0.06)
+    composite(c, rgb_hex("#2E3135"), sdf_to_alpha(d_well))
+    d_pad = sdf_rrect(x, y, 0.0, 0.02, 0.61, 0.63, 0.055)
+    pad_base = lit_metal(x, y, "#6B7C8A", "#505F6B", "#8498A8", grain=g)
+    gx = np.cos((x / 0.61) * 5.0 * math.pi)
+    gy = np.cos(((y - 0.02) / 0.63) * 5.0 * math.pi)
+    tuft = np.clip((1.0 - gx) * 0.5, 0.0, 1.0) * np.clip((1.0 - gy) * 0.5, 0.0, 1.0)
+    seam_x = smoothstep(0.92, 1.0, np.abs(np.cos((x / 0.61) * 2.5 * math.pi)))
+    seam_y = smoothstep(0.92, 1.0, np.abs(np.cos(((y - 0.02) / 0.63) * 2.5 * math.pi)))
+    pillow = 0.90 + 0.14 * np.sqrt(np.maximum(tuft, 0.0)) - 0.10 * np.maximum(seam_x, seam_y)
+    composite(c, np.clip(pad_base * pillow[..., None], 0.0, 1.0), sdf_to_alpha(d_pad))
+    add_rim_shadow(c, d_pad, 0.042, 0.36)
+
+    # Three horizontal hydraulic strut pistons per side connecting side rails to cushion cradle
+    for side in (-1.0, 1.0):
+        for py in (-0.42, 0.02, 0.46):
+            d_st = sdf_rrect(x, y, side * 0.72, py, 0.12, 0.036, 0.01)
+            composite(c, cyl_shade(y, py, 0.04, "#92989E", "#62676C", "#B4BAC2", g), sdf_to_alpha(d_st))
+            add_rim_shadow(c, d_st, 0.012, 0.32)
+
+    # Twin heavy bolted Industrial Mk II side hydraulic rail columns
+    for side in (-1.0, 1.0):
+        rx = side * 0.84
+        d_rail = sdf_rrect(x, y, rx, 0.02, 0.105, 0.72, 0.035)
+        composite(c, lit_metal(x, y, "#757C83", "#4F5459", "#939BA3", rx, 0.02, grain=g), sdf_to_alpha(d_rail))
+        add_rim_shadow(c, d_rail, 0.03, 0.36)
+        add_bevel_highlight(c, x, y, d_rail, 0.018, 0.22)
+        draw_rivets(c, x, y, [(rx, -0.58), (rx, -0.20), (rx, 0.24), (rx, 0.62)], r=0.016, color="#3A3E42")
+        # Subtle brass intake coupling collar on rail midpoint
+        d_cp = sdf_rrect(x, y, side * 0.92, 0.02, 0.032, 0.11, 0.01)
+        composite(c, cyl_shade(y, 0.02, 0.11, "#9B8A58", "#695C38", "#BDA970", g), sdf_to_alpha(d_cp))
+
+    # Top industrial telemetry housing bar
+    d_top = sdf_rrect(x, y, 0.0, -0.78, 0.36, 0.09, 0.025)
+    composite(c, lit_metal(x, y, "#575E64", "#393E42", "#757E86", 0.0, -0.78, grain=g), sdf_to_alpha(d_top))
+    add_rim_shadow(c, d_top, 0.022, 0.36)
+    d_scr = sdf_rrect(x, y, 0.0, -0.78, 0.26, 0.042, 0.012)
+    composite(c, rgb_hex("#4BA89E"), sdf_to_alpha(d_scr))
+
+    # Hazard corner strips + 4 anchor rings
+    for sx in (-0.54, 0.54):
+        draw_hazard_bar(c, x, y, sdf_rrect(x, y, sx, 0.78, 0.12, 0.028, 0.005), stripe_w=0.065)
+    for qx in (-1.0, 1.0):
+        for qy in (-1.0, 1.0):
+            ax, ay = qx * 0.68, qy * 0.70
+            d_ring = np.abs(sdf_circle(x, y, ax, ay, 0.056)) - 0.019
+            composite(c, lit_metal(x, y, "#50555B", "#313438", "#747B83", ax, ay), sdf_to_alpha(d_ring))
+
+    img = finalize_rimworld_sprite(c, 512, 512, outline_px_final=6.0)
+    save_sprite(img, "Textures/Things/Building/FatteningRig/RR_FatteningPlatform_Mk2.png")
+
+
+# ---------------------------------------------------------------------------
+# 11. RR_FatteningPlatform_Mk3 (3x3 -> 512x512)
+# Spacer Mk III (Screenshot 3 silhouette in authentic RimWorld Biotech/Spacer style):
+# Sleek plasteel-slate housing, twin integrated illuminated hydraulic columns,
+# 3 titanium pistons per side, wide glowing cyan-emerald top telemetry console.
+# ---------------------------------------------------------------------------
+def gen_fattening_platform_mk3():
+    S = 1536
+    c = make_canvas(S, S)
+    x, y = coords(S, S)
+    g = grain_field(S, S, 1111, 0.016)
+
+    # Rounded spacer-grade plasteel base chassis
+    d_frame = sdf_rrect(x, y, 0.0, 0.02, 0.78, 0.80, 0.14)
+    composite(c, lit_metal(x, y, "#5C6870", "#3D464C", "#7A8993", grain=g), sdf_to_alpha(d_frame))
+    add_rim_shadow(c, d_frame, 0.042, 0.36)
+    add_bevel_highlight(c, x, y, d_frame, 0.022, 0.24)
+
+    # Clean off-white spacer inner bezel
+    d_bezel = sdf_rrect(x, y, 0.0, 0.02, 0.69, 0.71, 0.11)
+    composite(c, lit_metal(x, y, "#9FA7AD", "#767E84", "#BDC6CD", grain=g), sdf_to_alpha(d_bezel))
+    add_rim_shadow(c, d_bezel, 0.028, 0.30)
+
+    # Recessed dark spacer well + plush ergonomic gel-slate support mattress
+    d_well = sdf_rrect(x, y, 0.0, 0.02, 0.63, 0.65, 0.095)
+    composite(c, rgb_hex("#2C343A"), sdf_to_alpha(d_well))
+    d_pad = sdf_rrect(x, y, 0.0, 0.02, 0.60, 0.62, 0.09)
+    pad_base = lit_metal(x, y, "#7F8E98", "#5E6C75", "#9AAAB5", grain=g)
+    gx = np.cos((x / 0.60) * 4.0 * math.pi)
+    gy = np.cos(((y - 0.02) / 0.62) * 4.0 * math.pi)
+    tuft = np.clip((1.0 - gx) * 0.5, 0.0, 1.0) * np.clip((1.0 - gy) * 0.5, 0.0, 1.0)
+    pillow = 0.93 + 0.11 * np.sqrt(np.maximum(tuft, 0.0))
+    composite(c, np.clip(pad_base * pillow[..., None], 0.0, 1.0), sdf_to_alpha(d_pad))
+    add_rim_shadow(c, d_pad, 0.038, 0.32)
+
+    # Three gleaming titanium hydraulic piston actuators per side
+    for side in (-1.0, 1.0):
+        for py in (-0.38, 0.02, 0.42):
+            d_st = sdf_rrect(x, y, side * 0.71, py, 0.12, 0.038, 0.012)
+            composite(c, cyl_shade(y, py, 0.04, "#B5BFC6", "#7E8890", "#D6E0E7", g), sdf_to_alpha(d_st))
+            add_rim_shadow(c, d_st, 0.010, 0.28)
+
+    # Twin integrated Spacer Mk III side hydraulic & sensor columns (matching Screenshot 3!)
+    for side in (-1.0, 1.0):
+        rx = side * 0.84
+        d_col = sdf_rrect(x, y, rx, 0.02, 0.115, 0.74, 0.045)
+        composite(c, lit_metal(x, y, "#6D838E", "#4A5C65", "#8EA6B2", rx, 0.02, grain=g), sdf_to_alpha(d_col))
+        add_rim_shadow(c, d_col, 0.03, 0.34)
+        add_bevel_highlight(c, x, y, d_col, 0.018, 0.25)
+        # Integrated illuminated cyan-emerald status strips along both spacer columns
+        d_strip = sdf_rrect(x, y, rx, 0.02, 0.022, 0.52, 0.01)
+        composite(c, rgb_hex("#5CD1BE"), sdf_to_alpha(d_strip))
+        # Subtle glowing node dots at top/bottom of column
+        for ny in (-0.60, 0.64):
+            composite(c, rgb_hex("#9EFCEB"), sdf_to_alpha(sdf_circle(x, y, rx, ny, 0.022)))
+
+    # Wide glowing Spacer-grade top telemetry & bioscanner console module (Screenshot 3!)
+    d_con = sdf_rrect(x, y, 0.0, -0.80, 0.42, 0.105, 0.045)
+    composite(c, lit_metal(x, y, "#5B9E8E", "#3B6E62", "#7CC4B2", 0.0, -0.80, grain=g), sdf_to_alpha(d_con))
+    add_rim_shadow(c, d_con, 0.025, 0.32)
+    add_bevel_highlight(c, x, y, d_con, 0.018, 0.24)
+    # Recessed illuminated screen band inside top console
+    d_scr = sdf_rrect(x, y, 0.0, -0.80, 0.33, 0.045, 0.016)
+    composite(c, rgb_hex("#87F0DB"), sdf_to_alpha(d_scr))
+
+    # Sleek plasteel corner restraint anchor rings
+    for qx in (-1.0, 1.0):
+        for qy in (-1.0, 1.0):
+            ax, ay = qx * 0.65, qy * 0.68
+            d_ring = np.abs(sdf_circle(x, y, ax, ay, 0.052)) - 0.017
+            composite(c, lit_metal(x, y, "#8A9AA4", "#59666E", "#B2C2CC", ax, ay), sdf_to_alpha(d_ring))
+
+    img = finalize_rimworld_sprite(c, 512, 512, outline_px_final=6.0)
+    save_sprite(img, "Textures/Things/Building/FatteningRig/RR_FatteningPlatform_Mk3.png")
+
+
+# ---------------------------------------------------------------------------
+# 12. UI/Memes/RR_Feeder.png (256x256)
+# Matching RimRound's RR_Feedees.png Ideology meme style: crisp iconic ladle pouring
+# golden nourishment over a wide bowl framed by an industrial precision gear halo.
+# ---------------------------------------------------------------------------
+def gen_feeder_meme_icon():
+    S = 1024
+    c = make_canvas(S, S)
+    x, y = coords(S, S)
+    g = grain_field(S, S, 1212, 0.015)
+
+    # Background muted industrial gear ring (symbolizing caloric engineering & IFP craft)
+    r = np.hypot(x, y - 0.08)
+    ang = np.arctan2(y - 0.08, x)
+    teeth = 0.075 * smoothstep(-0.2, 0.2, np.cos(ang * 10.0))
+    d_gear_out = r - (0.64 + teeth)
+    d_gear_in = -(r - 0.48)
+    d_gear = np.maximum(d_gear_out, d_gear_in)
+    composite(c, lit_metal(x, y, "#7B868C", "#545E64", "#9BA7AE", 0.0, 0.08, grain=g), sdf_to_alpha(d_gear))
+    add_rim_shadow(c, d_gear, 0.025, 0.32)
+
+    # Wide warm serving bowl at lower half
+    d_bowl_body = np.maximum(sdf_ellipse(x, y, 0.0, 0.22, 0.62, 0.44), -(y - 0.16))
+    composite(c, lit_metal(x, y, "#C27D78", "#8C524E", "#DF9D98", 0.0, 0.22, grain=g), sdf_to_alpha(d_bowl_body))
+    add_rim_shadow(c, d_bowl_body, 0.035, 0.34)
+    # Creamy-golden rich broth brim inside the bowl
+    d_brim = sdf_ellipse(x, y, 0.0, 0.16, 0.62, 0.16)
+    composite(c, lit_metal(x, y, "#DFC896", "#B39964", "#F4E3B8", 0.0, 0.16, grain=g), sdf_to_alpha(d_brim))
+    add_rim_shadow(c, d_brim, 0.025, 0.28)
+
+    # Pouring stream of rich cream/slurry from ladle into bowl
+    d_stream = sdf_segment(x, y, -0.18, -0.34, 0.02, 0.16, 0.055)
+    composite(c, lit_metal(x, y, "#EFE0B8", "#C8B382", "#FFF6DC", -0.08, -0.10), sdf_to_alpha(d_stream))
+    composite(c, rgb_hex("#F7ECCB"), sdf_to_alpha(sdf_circle(x, y, 0.09, 0.04, 0.036)))
+
+    # Tilted stainless ladle above-left (directly echoing RR_Feedees.png's iconic ladle motif!)
+    d_handle = sdf_segment(x, y, -0.58, -0.70, -0.05, -0.52, 0.042)
+    composite(c, lit_metal(x, y, "#B2B8BE", "#7B8288", "#D4DBE2", -0.3, -0.6), sdf_to_alpha(d_handle))
+    d_cup = np.maximum(sdf_circle(x, y, -0.32, -0.46, 0.22), ((x + 0.32) * 0.55 - (y + 0.46) * 0.83) - 0.02)
+    composite(c, lit_metal(x, y, "#BAC0C6", "#838A91", "#DCE2E8", -0.32, -0.46, grain=g), sdf_to_alpha(d_cup))
+    add_rim_shadow(c, d_cup, 0.025, 0.32)
+
+    img = finalize_rimworld_sprite(c, 256, 256, outline_px_final=6.5, outline_rgb=(32, 24, 24))
+    save_sprite(img, "Textures/UI/Memes/RR_Feeder.png")
+
+
 if __name__ == "__main__":
     gen_vnpe_paste_inlet()
     gen_gluttonium_fuel_rod()
     gen_gluttonium_flux_reactor()
     gen_gluttonium_decon_arch()
     gen_fattening_platform()
+    gen_fattening_platform_mk2()
+    gen_fattening_platform_mk3()
     gen_industrial_slurry_pump()
     gen_stabilizer_injector()
     gen_milk_extractor()
     gen_constrictor_feeding_rig()
-    print("All 9 vanilla-faithful sprites generated!")
+    gen_feeder_meme_icon()
+    print("All 12 vanilla-faithful sprites generated!")

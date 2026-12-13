@@ -296,7 +296,18 @@ namespace RimRound.Things
                 return;
             }
 
-            mutationProgressTicks += CheckInterval;
+            int tickStep = CheckInterval;
+            // Spec §4: Piping Gluttonium or Void Flux into the Constrictor Vat accelerates mutation growth by +50%!
+            PipeSystem.PipeNet fluxNet = ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(Map, Position, 2.2f, ComplexLogistics.FluxLogisticsUtility.VoidFluxNetDefName)
+                ?? ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(Map, Position, 2.2f, ComplexLogistics.FluxLogisticsUtility.FluxNetDefName);
+            if (fluxNet != null && fluxNet.Stored >= 0.4f)
+            {
+                fluxNet.DrawAmongStorage(0.4f, out float fxDrawn, null, drawFromOverflow: true);
+                if (fxDrawn >= 0.1f)
+                    tickStep = Mathf.RoundToInt(CheckInterval * 1.5f);
+            }
+
+            mutationProgressTicks += tickStep;
             if (mutationProgressTicks < pendingMutation.growDays * GenDate.TicksPerDay)
                 return;
 
