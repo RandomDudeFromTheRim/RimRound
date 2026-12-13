@@ -28,6 +28,7 @@
     <allowedMemes Inherit="False">
       <li MayRequire="Ludeon.RimWorld.Ideology">Raider</li>
       <li MayRequire="Ludeon.RimWorld.Ideology">Supremacist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">RR_Feeder</li>
     </allowedMemes>
     <xenotypeSet Inherit="False">
       <xenotypeChances>
@@ -46,6 +47,7 @@
           <RREE_Mercenary_Fattening_Gunner>4</RREE_Mercenary_Fattening_Gunner>
           <RREE_Grenadier_Fattening>3</RREE_Grenadier_Fattening>
           <RR_Gorger_Slinger>3</RR_Gorger_Slinger>
+          <RR_Gorger_FluxTrooper>4</RR_Gorger_FluxTrooper>
           <RR_Gorger_Brute>4</RR_Gorger_Brute>
           <RR_Gorger_King>2</RR_Gorger_King>
         </options>
@@ -60,17 +62,19 @@
         <options>
           <RR_Gorger_Brute>10</RR_Gorger_Brute>
           <RR_Gorger_Glutton>4</RR_Gorger_Glutton>
+          <RR_Gorger_FluxTrooper>2</RR_Gorger_FluxTrooper>
           <RR_Gorger_King>2</RR_Gorger_King>
         </options>
       </li>
       <li>
-        <!-- a bombardment: slurry and flab from range -->
+        <!-- a bombardment: slurry, flux carbines, and caloric pressure cannons -->
         <kindDef>Combat</kindDef>
-        <commonality>20</commonality>
+        <commonality>25</commonality>
         <options>
-          <RR_Gorger_Slinger>8</RR_Gorger_Slinger>
-          <RREE_Grenadier_Fattening>8</RREE_Grenadier_Fattening>
-          <RR_Gorger_Glutton>4</RR_Gorger_Glutton>
+          <RR_Gorger_Slinger>6</RR_Gorger_Slinger>
+          <RR_Gorger_FluxTrooper>7</RR_Gorger_FluxTrooper>
+          <RREE_Grenadier_Fattening>6</RREE_Grenadier_Fattening>
+          <RR_Gorger_Glutton>3</RR_Gorger_Glutton>
         </options>
       </li>
       <li>
@@ -79,6 +83,7 @@
           <RR_Gorger_Glutton>10</RR_Gorger_Glutton>
           <RREE_Pirate_Fattening_Gunner>5</RREE_Pirate_Fattening_Gunner>
           <RR_Gorger_Slinger>4</RR_Gorger_Slinger>
+          <RR_Gorger_FluxTrooper>5</RR_Gorger_FluxTrooper>
           <RR_Gorger_Brute>6</RR_Gorger_Brute>
           <RR_Gorger_King>6</RR_Gorger_King>
         </options>
@@ -133,6 +138,12 @@
             <li>MealFine</li>
             <li>MealLavish</li>
             <li>RR_Gluttonium</li>
+            <li>RR_IrradiatedRation</li>
+            <li>RR_GluttoniumMeal</li>
+            <li>RR_WeirdMilk</li>
+            <li>RR_StretchSerum</li>
+            <li>RR_CrammedCroissant</li>
+            <li MayRequire="Ludeon.RimWorld.Anomaly">RR_VoidGluttonium</li>
             <li>MedicineIndustrial</li>
           </thingDefs>
         </filter>
@@ -173,10 +184,35 @@
     <weaponMoney>9999~9999</weaponMoney>
     <weaponTags Inherit="False">
       <li>RR_GorgerLauncher</li>
+      <li>RR_GorgerFluxGun</li>
     </weaponTags>
     <modExtensions>
       <li Class="RimRound.Things.RRPawnKindWeightExtension">
         <kilos>200~290</kilos>
+        <minOpinion>Love</minOpinion>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MercenaryHeavyBase">
+    <defName>RR_Gorger_FluxTrooper</defName>
+    <label>gorger flux-trooper</label>
+    <defaultFactionDef>RR_Gorgers</defaultFactionDef>
+    <combatPower>145</combatPower>
+    <apparelTags>
+      <li>RR_GorgerPack</li>
+    </apparelTags>
+    <apparelRequired>
+      <li>RR_Apparel_HazSuit</li>
+    </apparelRequired>
+    <weaponMoney>9999~9999</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>RR_GorgerFluxGun</li>
+      <li>RR_GorgerCaloricHeavy</li>
+    </weaponTags>
+    <modExtensions>
+      <li Class="RimRound.Things.RRPawnKindWeightExtension">
+        <kilos>240~360</kilos>
         <minOpinion>Love</minOpinion>
       </li>
     </modExtensions>
@@ -216,6 +252,8 @@
     <weaponTags Inherit="False">
       <li>RR_GorgerMelee</li>
       <li>RR_GorgerLauncher</li>
+      <li>RR_GorgerFluxGun</li>
+      <li>RR_GorgerCaloricHeavy</li>
     </weaponTags>
     <initialResistanceRange>20~30</initialResistanceRange>
     <modExtensions>
@@ -507,6 +545,225 @@
             <chance>0.5</chance>
           </li>
         </extraMeleeDamages>
+      </li>
+    </tools>
+  </ThingDef>
+
+  <!-- ============================================================ Flux & Caloric Raider Gear -->
+
+  <DamageDef ParentName="Bullet">
+    <defName>RR_FluxBoltDamage</defName>
+    <label>gluttonium flux bolt</label>
+    <workerClass>RimRound.Things.DamageWorker_RRFluxBolt</workerClass>
+    <hediff>Burn</hediff>
+    <armorCategory>Heat</armorCategory>
+    <makesBlood>false</makesBlood>
+    <defaultDamage>5</defaultDamage>
+    <defaultArmorPenetration>0.25</defaultArmorPenetration>
+    <modExtensions>
+      <li Class="RimRound.Things.RRFluxBoltExtension">
+        <fluxExposure>0.06</fluxExposure>
+        <gasPressure>0.08</gasPressure>
+        <kilos>6</kilos>
+        <durationTicks>30000</durationTicks>
+        <permanentFraction>0.20</permanentFraction>
+        <puffColor>(0.45, 0.96, 0.55, 0.72)</puffColor>
+      </li>
+    </modExtensions>
+  </DamageDef>
+
+  <DamageDef ParentName="Flame">
+    <defName>RR_CaloricBlastDamage</defName>
+    <label>caloric pressure blast</label>
+    <workerClass>RimRound.Things.DamageWorker_RRFluxBolt</workerClass>
+    <isRanged>true</isRanged>
+    <defaultDamage>8</defaultDamage>
+    <defaultArmorPenetration>0.30</defaultArmorPenetration>
+    <explosionHeatEnergyPerCell>3</explosionHeatEnergyPerCell>
+    <explosionColorCenter>(1.0, 0.70, 0.36)</explosionColorCenter>
+    <explosionColorEdge>(0.95, 0.55, 0.75)</explosionColorEdge>
+    <scaleDamageToBuildingsBasedOnFlammability>false</scaleDamageToBuildingsBasedOnFlammability>
+    <modExtensions>
+      <li Class="RimRound.Things.RRFluxBoltExtension">
+        <fluxExposure>0.12</fluxExposure>
+        <gasPressure>0.22</gasPressure>
+        <kilos>14</kilos>
+        <durationTicks>36000</durationTicks>
+        <permanentFraction>0.25</permanentFraction>
+        <puffColor>(1.0, 0.68, 0.36, 0.78)</puffColor>
+      </li>
+    </modExtensions>
+  </DamageDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Proj_FluxBolt</defName>
+    <label>gluttonium flux bolt</label>
+    <graphicData>
+      <texPath>Things/Projectile/Charge_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <color>(0.45, 0.98, 0.52)</color>
+    </graphicData>
+    <projectile>
+      <damageDef>RR_FluxBoltDamage</damageDef>
+      <damageAmountBase>5</damageAmountBase>
+      <armorPenetrationBase>0.25</armorPenetrationBase>
+      <speed>68</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>RR_Gun_FluxCarbine</defName>
+    <label>gluttonium flux carbine</label>
+    <description>A modified pulse carbine fitted with a pressurized Gluttonium Flux capacitor. Fires 2-round bursts of glowing flux bolts that deal minimal lethal trauma while rapidly infusing targets with fattening radiation and gas distension.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponRanged/ChargeRifle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(0.48, 0.96, 0.56)</color>
+    </graphicData>
+    <soundInteract>Interact_ChargeRifle</soundInteract>
+    <generateCommonality>0</generateCommonality>
+    <weaponClasses>
+      <li>RangedLight</li>
+    </weaponClasses>
+    <statBases>
+      <WorkToMake>32000</WorkToMake>
+      <Mass>4.2</Mass>
+      <AccuracyTouch>0.60</AccuracyTouch>
+      <AccuracyShort>0.68</AccuracyShort>
+      <AccuracyMedium>0.58</AccuracyMedium>
+      <AccuracyLong>0.44</AccuracyLong>
+      <RangedWeapon_Cooldown>2.1</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Plasteel>35</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+      <RR_Gluttonium>35</RR_Gluttonium>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_ExperimentalWeapons</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>7</Crafting>
+      </skillRequirements>
+      <recipeUsers Inherit="False">
+        <li>FabricationBench</li>
+      </recipeUsers>
+    </recipeMaker>
+    <weaponTags Inherit="False">
+      <li>RR_GorgerFluxGun</li>
+      <li>FatteningGun</li>
+    </weaponTags>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>RR_Proj_FluxBolt</defaultProjectile>
+        <warmupTime>1.1</warmupTime>
+        <range>25.9</range>
+        <ticksBetweenBurstShots>12</ticksBetweenBurstShots>
+        <burstShotCount>2</burstShotCount>
+        <soundCast>Shot_ChargeRifle</soundCast>
+        <soundCastTail>GunTail_Medium</soundCastTail>
+        <muzzleFlashScale>9</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Proj_CaloricSlug</defName>
+    <label>caloric pressure slug</label>
+    <thingClass>Projectile_Explosive</thingClass>
+    <graphicData>
+      <texPath>Things/Projectile/ChargeLanceShot</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>1.35</drawSize>
+      <color>(1.0, 0.70, 0.35)</color>
+    </graphicData>
+    <projectile>
+      <damageDef>RR_CaloricBlastDamage</damageDef>
+      <damageAmountBase>8</damageAmountBase>
+      <armorPenetrationBase>0.30</armorPenetrationBase>
+      <explosionRadius>1.4</explosionRadius>
+      <stoppingPower>1.4</stoppingPower>
+      <speed>95</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>RR_Gun_CaloricBlaster</defName>
+    <label>caloric pressure cannon</label>
+    <description>A heavy rail-assisted caloric projector wielded by elite Gorger Flux-Troopers and Glutton-Kings. Launches superheated Gluttonium slurry slugs that burst in a localized cloud of pressurized caloric mass and fattening radiation.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponRanged/ChargeLance</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(1.0, 0.68, 0.36)</color>
+    </graphicData>
+    <soundInteract>Interact_ChargeLance</soundInteract>
+    <generateCommonality>0</generateCommonality>
+    <weaponClasses>
+      <li>RangedHeavy</li>
+    </weaponClasses>
+    <statBases>
+      <WorkToMake>42000</WorkToMake>
+      <Mass>7.2</Mass>
+      <AccuracyTouch>0.62</AccuracyTouch>
+      <AccuracyShort>0.78</AccuracyShort>
+      <AccuracyMedium>0.74</AccuracyMedium>
+      <AccuracyLong>0.62</AccuracyLong>
+      <RangedWeapon_Cooldown>2.9</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Plasteel>45</Plasteel>
+      <ComponentIndustrial>5</ComponentIndustrial>
+      <ComponentSpacer>2</ComponentSpacer>
+      <RR_Gluttonium>50</RR_Gluttonium>
+    </costList>
+    <recipeMaker>
+      <researchPrerequisite>RR_Research_ExperimentalWeapons</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <recipeUsers Inherit="False">
+        <li>FabricationBench</li>
+      </recipeUsers>
+    </recipeMaker>
+    <weaponTags Inherit="False">
+      <li>RR_GorgerCaloricHeavy</li>
+    </weaponTags>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>RR_Proj_CaloricSlug</defaultProjectile>
+        <warmupTime>1.8</warmupTime>
+        <range>29.9</range>
+        <soundCast>ChargeLance_Fire</soundCast>
+        <soundCastTail>GunTail_Heavy</soundCastTail>
+        <muzzleFlashScale>10</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>barrel</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>10</power>
+        <cooldownTime>2.2</cooldownTime>
       </li>
     </tools>
   </ThingDef>

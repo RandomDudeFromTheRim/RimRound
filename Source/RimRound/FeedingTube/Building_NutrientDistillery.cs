@@ -1,3 +1,4 @@
+using RimRound.ComplexLogistics;
 using RimRound.Comps;
 using RimRound.FeedingTube.Comps;
 using RimRound.FeedingTube.Utilities;
@@ -16,6 +17,33 @@ namespace RimRound.FeedingTube
 {
     public class Building_NutrientDistillery : Building
     {
+        private static readonly float[] DensityPresets = new[] { 1.0f, 2.5f, 5.0f, 10.0f };
+
+        public static void GetPortCells(IntVec3 center, Rot4 rot, IntVec2 size, out IntVec3 inputCell, out IntVec3 outputCell)
+        {
+            CellRect rect = GenAdj.OccupiedRect(center, rot, size);
+            if (rot == Rot4.East)
+            {
+                inputCell = new IntVec3(rect.minX, 0, rect.maxZ + 1);
+                outputCell = new IntVec3(rect.minX, 0, rect.minZ - 1);
+            }
+            else if (rot == Rot4.South)
+            {
+                inputCell = new IntVec3(rect.maxX + 1, 0, rect.maxZ);
+                outputCell = new IntVec3(rect.minX - 1, 0, rect.maxZ);
+            }
+            else if (rot == Rot4.West)
+            {
+                inputCell = new IntVec3(rect.maxX, 0, rect.minZ - 1);
+                outputCell = new IntVec3(rect.maxX, 0, rect.maxZ + 1);
+            }
+            else // Rot4.North (preserves exact legacy port cells: West+South and 2*East+South)
+            {
+                inputCell = new IntVec3(rect.minX - 1, 0, rect.minZ);
+                outputCell = new IntVec3(rect.maxX + 1, 0, rect.minZ);
+            }
+        }
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
@@ -30,11 +58,23 @@ namespace RimRound.FeedingTube
 
         public override string GetInspectString()
         {
-            string description = base.GetInspectString();
+            StringBuilder sb = new StringBuilder(base.GetInspectString());
+            float targetDensity = 1f / Mathf.Max(0.0001f, targetRatio);
+            sb.Append($"\nTarget nutrition density: {targetDensity:F1}x ({targetRatio:F2} L/nut)");
 
-            description += $"\nTarget nutrition density: {1/targetRatio:f1}";
+            if (Map != null)
+            {
+                Pair<FoodNet, FoodNet> nets = GetFoodNets();
+                PipeSystem.PipeNet dairyIn = GetInputDairyNet();
+                string inputSource = nets.First != null ? $"FoodNet ({nets.First.NutritionToFullnessRatio:F1}x)"
+                    : (dairyIn != null ? $"Dairy Pipe ({dairyIn.Stored:F0} milk)" : "None");
+                string outputStatus = nets.Second != null
+                    ? $"{nets.Second.Stored:F1}L / {nets.Second.StorageCapacity:F0}L ({nets.Second.NutritionToFullnessRatio:F1}x)"
+                    : "No output pipe";
+                sb.Append($"\nIn: {inputSource} → Out: {outputStatus}");
+            }
 
-            return description;
+            return sb.ToString().TrimEndNewlines();
         }
 
         public override void ExposeData()
@@ -65,12 +105,55 @@ namespace RimRound.FeedingTube
                 icon = RimRound.Utilities.Resources.MINUS_TEXTURE,
                 action = () => AdjustTargetDensity(-GetDensityStep())
             };
+
+            float curDensity = 1f / Mathf.Max(0.0001f, targetRatio);
+            yield return new Command_Action
+            {
+                defaultLabel = $"Preset: {curDensity:F1}x",
+                defaultDesc = "Cycle output concentration preset (1.0x / 2.5x / 5.0x / 10.0x). Right-click to pick directly. Concentrated slurry minimizes tube Diluted Acid and boosts Hydro-Gel Polymer synthesis.",
+                icon = RimRound.Utilities.Resources.FILL_STOMACH_ICON,
+                action = () =>
+                {
+                    if (Event.current?.button == 1)
+                    {
+                        List<FloatMenuOption> opts = new List<FloatMenuOption>();
+                        for (int i = 0; i < DensityPresets.Length; i++)
+                        {
+                            float d = DensityPresets[i];
+                            opts.Add(new FloatMenuOption($"{d:F1}x density ({1f / d:F2} L/nut)", () => SetTargetDensity(d)));
+                        }
+                        Find.WindowStack.Add(new FloatMenu(opts));
+                    }
+                    else
+                    {
+                        float next = DensityPresets[0];
+                        for (int i = 0; i < DensityPresets.Length; i++)
+                        {
+                            if (DensityPresets[i] > curDensity + 0.05f)
+                            {
+                                next = DensityPresets[i];
+                                break;
+                            }
+                        }
+                        SetTargetDensity(next);
+                    }
+                }
+            };
+        }
+
+        private void SetTargetDensity(float density)
+        {
+            float clamped = Mathf.Clamp(density, 1f / maxAllowedRatio, 1f / minAllowedRatio);
+            targetRatio = Mathf.Clamp(1f / clamped, minAllowedRatio, maxAllowedRatio);
+            RimRound.Utilities.Resources.gizmoClick.PlayOneShotOnCamera(null);
+            if (Map != null)
+                MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, $"{1f / targetRatio:F1}x");
         }
 
         private static float GetDensityStep()
         {
             if (Event.current?.control == true)
-                return 1.0f;
+                return 2.0f;
             if (Event.current?.shift == true)
                 return 0.5f;
             return 0.1f;
@@ -102,43 +185,15 @@ namespace RimRound.FeedingTube
             MoteMaker.ThrowText(this.Position.ToVector3(), this.Map, $"{sign}{actualDelta:f1}");
         }
 
-        private bool CanProcessNow 
-        {
-            get
-            {
-                Pair<FoodNet, FoodNet> foodNets = GetFoodNets();
-                bool foodNetsAreNull = foodNets.First == null || foodNets.Second == null;
-
-                if (foodNetsAreNull)
-                    return false;
-
-                FoodNet inputNet = foodNets.First;
-                FoodNet outputNet = foodNets.Second;
-
-                bool nutritionDensityOnOutputNotMaxed = outputNet.FullnessToNutritionRatio - maxAllowedRatio <= 0 + FeedingTubeUtility.MinRQ;
-                bool nutritionDensityOnOutputNotBelowMinimum = outputNet.FullnessToNutritionRatio - minAllowedRatio >= 0 - FeedingTubeUtility.MinRQ || outputNet.Stored <= FeedingTubeUtility.MinRQ;
-
-                bool isEnoughFoodToProcess = inputNet.Stored * (inputNet.NutritionToFullnessRatio) >= amountOfNutritionToProcessPerOperation;
-                
-                bool isRoomForOutput = _IsRoomForOutput(inputNet, outputNet);
-
-
-                return trader.IsOn &&
-                trader.CanBeOn &&
-                trader.TransmitsFoodNow &&
-                nutritionDensityOnOutputNotMaxed &&
-                nutritionDensityOnOutputNotBelowMinimum &&
-                isEnoughFoodToProcess &&
-                isRoomForOutput;
-            }
-        }
+        private bool IsPoweredAndOnline =>
+            trader != null && trader.IsOn && trader.CanBeOn && trader.TransmitsFoodNow;
 
         private bool _IsRoomForOutput(FoodNet inputNet, FoodNet outputNet)
         {
-            float volumeFromSource = amountOfNutritionToProcessPerOperation * inputNet.FullnessToNutritionRatio;
+            float volumeFromSource = inputNet != null ? amountOfNutritionToProcessPerOperation * inputNet.FullnessToNutritionRatio : 0f;
             float volumeAtDestination = amountOfNutritionToProcessPerOperation * targetRatio;
 
-            if (inputNet.id == outputNet.id)
+            if (inputNet != null && inputNet.id == outputNet.id)
             {
                 return (inputNet.StorageCapacity - inputNet.Stored + volumeFromSource) >= volumeAtDestination - FeedingTubeUtility.MinRQ;
             }
@@ -153,44 +208,80 @@ namespace RimRound.FeedingTube
             if (Map == null)
                 return new Pair<FoodNet, FoodNet>(null, null);
 
-            IntVec3 inputLoc = base.Position + IntVec3.West + IntVec3.South;
-            IntVec3 outputLoc = base.Position + 2 * IntVec3.East + IntVec3.South;
+            GetPortCells(base.Position, base.Rotation, def.size, out IntVec3 inputLoc, out IntVec3 outputLoc);
             var netMgr = FoodTransmitter_NetManager.For(this.Map);
             return new Pair<FoodNet, FoodNet>(
                 inputLoc.InBounds(this.Map) ? netMgr?.FoodNetAt(inputLoc) : null,
                 outputLoc.InBounds(this.Map) ? netMgr?.FoodNetAt(outputLoc) : null);
         }
 
-        private bool ShouldProcessFood 
+        private PipeSystem.PipeNet GetInputDairyNet()
         {
-            get 
-            {
-                return CanProcessNow;
-            }
+            if (Map == null)
+                return null;
+
+            GetPortCells(base.Position, base.Rotation, def.size, out IntVec3 inputLoc, out _);
+            if (!inputLoc.InBounds(Map))
+                return null;
+
+            PipeSystem.PipeNetDef dairyDef = DefDatabase<PipeSystem.PipeNetDef>.GetNamedSilentFail(FluxLogisticsUtility.DairyNetDefName);
+            if (dairyDef == null)
+                return null;
+
+            return Map.GetComponent<PipeSystem.PipeNetManager>()?.GetPipeNetAt(inputLoc, dairyDef);
         }
 
         private void ProcessFood() 
         {
-            if (Utilities.FeedingTubeUtility.IsHashIntervalTick((int)processingFrequency) && ShouldProcessFood) 
-            {
-                Pair<FoodNet, FoodNet> foodNets = GetFoodNets();
-                FoodNet inputNet = foodNets.First;
-                FoodNet outputNet = foodNets.Second;
-                if (inputNet == null || outputNet == null)
-                    return;
+            if (!Utilities.FeedingTubeUtility.IsHashIntervalTick((int)processingFrequency) || !IsPoweredAndOnline)
+                return;
 
+            Pair<FoodNet, FoodNet> foodNets = GetFoodNets();
+            FoodNet inputNet = foodNets.First;
+            FoodNet outputNet = foodNets.Second;
+            if (outputNet == null)
+                return;
+
+            bool outputDensityOk =
+                (outputNet.FullnessToNutritionRatio - maxAllowedRatio <= FeedingTubeUtility.MinRQ) &&
+                (outputNet.FullnessToNutritionRatio - minAllowedRatio >= -FeedingTubeUtility.MinRQ || outputNet.Stored <= FeedingTubeUtility.MinRQ);
+            if (!outputDensityOk)
+                return;
+
+            // 1. Primary FoodNet -> FoodNet distillation
+            if (inputNet != null &&
+                inputNet.Stored * inputNet.NutritionToFullnessRatio >= amountOfNutritionToProcessPerOperation &&
+                _IsRoomForOutput(inputNet, outputNet))
+            {
                 float inputFtnRatio = inputNet.FullnessToNutritionRatio;
                 float inputNtfRatio = inputNet.NutritionToFullnessRatio;
-                if (inputFtnRatio <= 0f || inputNtfRatio <= 0f)
-                    return;
+                if (inputFtnRatio > 0f && inputNtfRatio > 0f)
+                {
+                    float amountToExtract = amountOfNutritionToProcessPerOperation * inputFtnRatio;
+                    float volumeProcessed = amountToExtract - inputNet.Drain(amountToExtract);
+                    float extractedNutrition = volumeProcessed * inputNtfRatio;
+                    if (extractedNutrition > 0f)
+                    {
+                        outputNet.Fill(extractedNutrition * targetRatio, targetRatio);
+                        return;
+                    }
+                }
+            }
 
-                float amountOfNutritionToAttemptExtract = amountOfNutritionToProcessPerOperation * inputFtnRatio;
-                float volumeOfFoodToBeProcessed = amountOfNutritionToAttemptExtract - inputNet.Drain(amountOfNutritionToAttemptExtract);
-
-                float nutritionSuccessfullyExtractedFromInput = volumeOfFoodToBeProcessed * inputNtfRatio;
-                float volumeToBeOutput = nutritionSuccessfullyExtractedFromInput * targetRatio;
-
-                outputNet.Fill(volumeToBeOutput, targetRatio);
+            // 2. Refrigerated Dairy Pipe -> concentrated FoodNet slurry distillation!
+            PipeSystem.PipeNet dairyIn = GetInputDairyNet();
+            if (dairyIn != null && dairyIn.Stored >= 1.0f && _IsRoomForOutput(null, outputNet))
+            {
+                float milkUnitsNeeded = amountOfNutritionToProcessPerOperation / 0.10f; // 1 milk = 0.10 nutrition
+                if (dairyIn.Stored >= milkUnitsNeeded)
+                {
+                    dairyIn.DrawAmongStorage(milkUnitsNeeded, out float drawnMilk, null);
+                    if (drawnMilk > 0f)
+                    {
+                        float extractedNutrition = drawnMilk * 0.10f;
+                        outputNet.Fill(extractedNutrition * targetRatio, targetRatio);
+                    }
+                }
             }
         }
 

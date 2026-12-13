@@ -713,14 +713,21 @@ namespace RimRound.FatteningRig
             bool tryGel = synthMode == SalineSynthMode.Auto || synthMode == SalineSynthMode.NutriGelPolymer;
             bool tryIv = synthMode == SalineSynthMode.Auto || synthMode == SalineSynthMode.MedicalSaline;
 
-            // 1. Nutri-Gel Polymer: draws tiny nutrient feed from RimRound Food Pipes OR VNPE Nutrient Paste pipes!
+            // 1. Nutri-Gel Polymer: draws tiny nutrient feed from RimRound Food Pipes, VNPE Paste pipes,
+            //    or adjacent Refrigerated Dairy pipes! Distilled high-density FoodNet slurry grants up to +50% gel yield.
             if (tryGel)
             {
                 bool gotFeed = false;
-                float drawnRr = FoodNetworkAccess.DrawWithDensity(this, 0.08f, out _);
+                float densityBonusMult = 1.0f;
+                float drawnRr = FoodNetworkAccess.DrawWithDensity(this, 0.08f, out float rrRatio);
                 if (drawnRr >= 0.04f)
                 {
                     gotFeed = true;
+                    if (rrRatio > 0.01f && rrRatio < 0.85f)
+                    {
+                        float conc = 1f / rrRatio; // e.g., 2x..10x distilled slurry
+                        densityBonusMult = Mathf.Clamp(1.0f + (conc - 1.0f) * 0.12f, 1.0f, 1.50f);
+                    }
                 }
                 else
                 {
@@ -731,16 +738,30 @@ namespace RimRound.FatteningRig
                         if (drawnPaste >= 0.05f)
                             gotFeed = true;
                     }
+                    else if (Map != null)
+                    {
+                        PipeSystem.PipeNet dairyNet = ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(
+                            Map, Position, 2.2f, ComplexLogistics.FluxLogisticsUtility.DairyNetDefName);
+                        if (dairyNet != null && dairyNet.Stored >= 0.8f)
+                        {
+                            dairyNet.DrawAmongStorage(0.8f, out float drawnMilk, null);
+                            if (drawnMilk >= 0.4f)
+                            {
+                                gotFeed = true;
+                                densityBonusMult = 1.15f; // Rich dairy fat makes smoother Nutri-Gel polymer!
+                            }
+                        }
+                    }
                 }
 
                 if (gotFeed)
                 {
-                    float liters = 1.5f;
+                    float liters = 1.5f * densityBonusMult;
                     // Optional Neutroamine/Chemfuel catalyst boosts synthesis yield +33% without blocking!
                     if (FuelComp != null && FuelComp.Fuel >= 0.02f)
                     {
                         FuelComp.ConsumeFuel(0.02f);
-                        liters = 2.0f;
+                        liters = 2.0f * densityBonusMult;
                     }
                     AddGelToTank(liters, 1.0f);
                     return true;

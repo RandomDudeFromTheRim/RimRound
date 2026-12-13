@@ -402,6 +402,26 @@ namespace RimRound.Utilities
 
                 return new SuccessReport("", true);
             }),
+
+            new Perk("RR_FattyFasting_Title", "RR_FattyFasting_Desc", 3, 3, fatFurnaceIcon,
+            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
+            {
+                if (p.perkLevels.availablePoints >= perk.cost)
+                {
+                    p.SetPerkLevel(perk.perkName, p.GetPerkLevel(perk.perkName) + 1);
+                    p.perkLevels.availablePoints -= perk.cost;
+                }
+            },
+            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
+            {
+                if (p.GetPerkLevel(perk.perkName) >= perk.numberOfLevels)
+                    return new SuccessReport("Max level", false);
+
+                if (perk.cost > p.perkLevels.availablePoints)
+                    return new SuccessReport("Not enough points", false);
+
+                return new SuccessReport("", true);
+            }),
         };
 
         public static List<Perk> advancedPerks = new List<Perk>
@@ -798,6 +818,46 @@ namespace RimRound.Utilities
 
                 return new SuccessReport("", true);
             }),
+
+            new Perk("RR_DigestiveHealing_Title", "RR_DigestiveHealing_Desc", 3, 3, healthyFrameIcon,
+            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
+            {
+                if (p.perkLevels.availablePoints >= perk.cost)
+                {
+                    p.SetPerkLevel(perk.perkName, p.GetPerkLevel(perk.perkName) + 1);
+                    p.perkLevels.availablePoints -= perk.cost;
+                }
+            },
+            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
+            {
+                if (p.GetPerkLevel(perk.perkName) >= perk.numberOfLevels)
+                    return new SuccessReport("Max level", false);
+
+                if (perk.cost > p.perkLevels.availablePoints)
+                    return new SuccessReport("Not enough points", false);
+
+                return new SuccessReport("", true);
+            }),
+
+            new Perk("RR_WellFedProtection_Title", "RR_WellFedProtection_Desc", 4, 3, titanicTankIcon,
+            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
+            {
+                if (p.perkLevels.availablePoints >= perk.cost)
+                {
+                    p.SetPerkLevel(perk.perkName, p.GetPerkLevel(perk.perkName) + 1);
+                    p.perkLevels.availablePoints -= perk.cost;
+                }
+            },
+            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
+            {
+                if (p.GetPerkLevel(perk.perkName) >= perk.numberOfLevels)
+                    return new SuccessReport("Max level", false);
+
+                if (perk.cost > p.perkLevels.availablePoints)
+                    return new SuccessReport("Not enough points", false);
+
+                return new SuccessReport("", true);
+            }),
         };
 
         public static List<Perk> elitePerks = new List<Perk>
@@ -1047,19 +1107,22 @@ namespace RimRound.Utilities
                 {
                     if (bperk.perkName == "RR_SquareOne_Title" ||
                         bperk.perkName == "RR_Diet_Plan_Title" ||
-                        bperk.perkName == "RR_SuddenExpansion_Title")
+                        bperk.perkName == "RR_SuddenExpansion_Title" ||
+                        bperk.perkName == "RR_FattyFasting_Title")
                         continue;
 
-                    if (p.perkLevels.PerkToLevels[bperk.perkName] < bperk.numberOfLevels)
+                    if (p.GetPerkLevel(bperk.perkName) < bperk.numberOfLevels)
                         failureDescription.AppendLine($"Requires {bperk.perkName.Translate()} level {bperk.numberOfLevels}");
                 }
 
                 foreach (var aperk in Perks.advancedPerks)
                 {
-                    if (aperk.perkName == "RR_OneMoreBite_Title")
+                    if (aperk.perkName == "RR_OneMoreBite_Title" ||
+                        aperk.perkName == "RR_DigestiveHealing_Title" ||
+                        aperk.perkName == "RR_WellFedProtection_Title")
                         continue;
 
-                    if (p.perkLevels.PerkToLevels[aperk.perkName] < aperk.numberOfLevels)
+                    if (p.GetPerkLevel(aperk.perkName) < aperk.numberOfLevels)
                         failureDescription.AppendLine($"Requires {aperk.perkName.Translate()} level {aperk.numberOfLevels}");
                 }
 
@@ -1216,7 +1279,25 @@ namespace RimRound.Utilities
 
         public static List<Perk> abilities = new List<Perk>
         {
+            new Perk("RR_StomachSlosh_Title", "RR_StomachSlosh_Desc", 3, 3, gigaGurglingIcon,
+            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
+            {
+                if (p.perkLevels.availablePoints >= perk.cost)
+                {
+                    p.SetPerkLevel(perk.perkName, p.GetPerkLevel(perk.perkName) + 1);
+                    p.perkLevels.availablePoints -= perk.cost;
+                }
+            },
+            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
+            {
+                if (p.GetPerkLevel(perk.perkName) >= perk.numberOfLevels)
+                    return new SuccessReport("Max level", false);
 
+                if (perk.cost > p.perkLevels.availablePoints)
+                    return new SuccessReport("Not enough points", false);
+
+                return new SuccessReport("", true);
+            }),
         };
 
         private static SuccessReport GetInsufficientPerkLevelSuccessReport(string perkName, int neededLevel, FullnessAndDietStats_ThingComp comp)

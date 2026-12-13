@@ -1293,6 +1293,12 @@ namespace RimRound.FatteningRig
                 HediffComp_SalineDistension.TryAdvanceNativeStretch(held);
             }
 
+            // Upgraded IFPs actively neutralize legacy tube-feeding Diluted Acid instead of causing it.
+            if (HasModule(IFPModuleId.PrecisionSlurryRegulator) || HasModule(IFPModuleId.MetabolicAccelerator))
+            {
+                FullnessAndDietStats_ThingComp.FlushDilutedAcid(held, 0.08f);
+            }
+
             // Keep food need full so all digested calories convert into weight.
             if (held.needs?.food != null)
                 held.needs.food.CurLevel = held.needs.food.MaxLevel;

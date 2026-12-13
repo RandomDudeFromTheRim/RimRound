@@ -36,4 +36,43 @@
 			</li>
 		</stages>
 	</HediffDef>
+
+	<HediffDef>
+		<defName>RR_DilutedAcid</defName>
+		<label>diluted stomach acid</label>
+		<labelNoun>diluted stomach acid</labelNoun>
+		<description>Continuous liquid tube feeding has diluted this pawn's gastric juices, temporarily slowing digestion speed until they take a break from the tube. Distilled nutrient concentrates, spacer-grade dispensers, and upgraded Industrial Fattening Platforms minimize or flush this effect.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<defaultLabelColor>(0.78, 0.72, 0.38)</defaultLabelColor>
+		<isBad>true</isBad>
+		<initialSeverity>0.08</initialSeverity>
+		<maxSeverity>1.0</maxSeverity>
+		<comps>
+			<li Class="HediffCompProperties_SeverityPerDay">
+				<severityPerDay>-1.8</severityPerDay>
+			</li>
+		</comps>
+		<stages>
+			<li>
+				<minSeverity>0.01</minSeverity>
+				<label>mild (-8% digestion)</label>
+			</li>
+			<li>
+				<minSeverity>0.20</minSeverity>
+				<label>diluted (-15% digestion)</label>
+			</li>
+			<li>
+				<minSeverity>0.40</minSeverity>
+				<label>watered down (-22% digestion)</label>
+			</li>
+			<li>
+				<minSeverity>0.60</minSeverity>
+				<label>sluggish (-29% digestion)</label>
+			</li>
+			<li>
+				<minSeverity>0.80</minSeverity>
+				<label>saturated (-36% digestion)</label>
+			</li>
+		</stages>
+	</HediffDef>
 </Defs>

@@ -82,4 +82,46 @@ namespace RimRound.Things
             parent.TryGetComp<CompApparelReloadable>()?.UsedOnce();
         }
     }
+
+    /// <summary>Parameters for Flux/Caloric Gorger weapon damage workers.</summary>
+    public class RRFluxBoltExtension : DefModExtension
+    {
+        public float fluxExposure = 0.06f;
+        public float gasPressure = 0.08f;
+        public float kilos = 6f;
+        public int durationTicks = 30000;
+        public float permanentFraction = 0.20f;
+        public Color puffColor = new Color(0.45f, 0.96f, 0.55f, 0.72f);
+    }
+
+    /// <summary>
+    /// Low-lethality Flux/Caloric impact used by refreshed Gorger Horde raiders:
+    /// applies mild injury plus Gluttonium Flux radiation, gas pressure, and sudden swelling.
+    /// </summary>
+    public class DamageWorker_RRFluxBolt : DamageWorker_AddInjury
+    {
+        public override DamageResult Apply(DamageInfo dinfo, Thing victim)
+        {
+            DamageResult result = base.Apply(dinfo, victim);
+            if (!(victim is Pawn p) || p.Dead)
+                return result;
+
+            RRFluxBoltExtension ext = def.GetModExtension<RRFluxBoltExtension>() ?? new RRFluxBoltExtension();
+            ComplexLogistics.FluxLogisticsUtility.ApplyFluxDose(p, ext.fluxExposure, ext.gasPressure, isVoidFlux: false);
+
+            if (p.RaceProps.Humanlike && Utilities.HediffUtility.WeightHediff(p) != null && ext.kilos > 0f)
+            {
+                float kept = ext.kilos * ext.permanentFraction;
+                if (ext.kilos - kept > 0f)
+                    Utilities.HediffUtility.QueueWeightGain(p, ext.kilos - kept, ext.durationTicks);
+                if (kept > 0f)
+                    Utilities.HediffUtility.QueueWeightGain(p, kept);
+            }
+
+            if (p.Spawned && p.Map != null)
+                FleckMaker.ThrowDustPuffThick(p.DrawPos, p.Map, 0.9f, ext.puffColor);
+
+            return result;
+        }
+    }
 }

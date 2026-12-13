@@ -447,6 +447,10 @@
 	<RR_TitaniumStomach_Title>Titanium Stomach</RR_TitaniumStomach_Title>
 	<RR_PeakEvolution_Title>Peak Evolution</RR_PeakEvolution_Title>
 	<RR_OneMoreBite_Title>One More Bite</RR_OneMoreBite_Title>
+	<RR_FattyFasting_Title>Fatty Fasting</RR_FattyFasting_Title>
+	<RR_DigestiveHealing_Title>Digestive Healing</RR_DigestiveHealing_Title>
+	<RR_WellFedProtection_Title>Well-Fed Protection</RR_WellFedProtection_Title>
+	<RR_StomachSlosh_Title>Stomach Slosh</RR_StomachSlosh_Title>
 	
 	<!--Implemented--><RR_GenevaSuggestion_Title>Geneva Suggestion</RR_GenevaSuggestion_Title>
 	<!--Implemented--><RR_EnigmaticExpansion_Title>Enigmatic Expansion</RR_EnigmaticExpansion_Title>
@@ -506,6 +510,17 @@
 	<RR_TitaniumStomach_Desc>+Immunity to food poisoning, +1.0x digestion rate multiplier.\n\n"Having digested such a considerable amount of food, {0}'s stomach even breaks down harmful enzymes and chemicals they may happen to accidentally ingest. In doing so, it has also aided the speed at which nutrition is processed."</RR_TitaniumStomach_Desc>
 	<RR_PeakEvolution_Desc>+1.0 weight gain multiplier\nNot required for "Ascension".\n\n"This is the apex of humanity. {0}'s very cellular structure has completely shifted, resulting in an exceptionally high rate of weight gain. And, not to be outdone by any inferior aliens, they can do it again and again, and again..."</RR_PeakEvolution_Desc>
 	<RR_OneMoreBite_Desc>+1.0L stomach capacity\nNot required for "Ascension".\n\n"There's still so much left to eat, this is no time to be worrying about trivial things like stomach capacity. Just keep going."</RR_OneMoreBite_Desc>
+	<RR_FattyFasting_Desc>When critically hungry (below 15% food), burns surplus body fat directly into nutrition (65% / 85% / 105% efficiency) and cuts malnutrition buildup by 30% / 60% / 90% while fat reserves remain.\nNot required for "Ascension".\n\n"Why starve when you brought your own pantry? {0}'s body taps straight into stored padding during lean times."</RR_FattyFasting_Desc>
+	<RR_DigestiveHealing_Desc>+25% injury healing factor per level while actively digesting food (1.5x stronger while stuffed past soft limit).\nNot required for "Ascension".\n\n"A churning gut keeps {0}'s metabolism roaring—fresh calories go straight into knitting wounds back together."</RR_DigestiveHealing_Desc>
+	<RR_WellFedProtection_Desc>-6% incoming damage per level while well-fed (scales from 50% to 100% soft fullness, up to 1.25x when overstuffed past soft limit).\nNot required for "Ascension".\n\n"A tight, well-packed gut acts like natural ballistic padding—{0} shrugs off blows far better on a full stomach."</RR_WellFedProtection_Desc>
+	<RR_StomachSlosh_Desc>Active ability (pawn gizmo): spend 14% / 12% / 10% rest to forcefully churn and digest 25% / 38% / 51% of current stomach contents in one rapid burst (1.4h / 1.2h / 1.0h cooldown).\nNot required for "Ascension".\n\n"A deliberate heave and a deep, sloshing churn—{0} forces a wave of nutrition straight through their gut on demand."</RR_StomachSlosh_Desc>
+	<RR_StomachSlosh_GizmoCooldown>Stomach Slosh ({0})</RR_StomachSlosh_GizmoCooldown>
+	<RR_StomachSlosh_GizmoDesc>Burn {1}% rest to churn and immediately digest {0}% of current stomach fullness into nutrition and weight ({2} cooldown). Also counts as active digestion for Digestive Healing.</RR_StomachSlosh_GizmoDesc>
+	<RR_StomachSlosh_DisabledUnconscious>Must be awake and conscious.</RR_StomachSlosh_DisabledUnconscious>
+	<RR_StomachSlosh_DisabledCooldown>Recharging ({0} remaining).</RR_StomachSlosh_DisabledCooldown>
+	<RR_StomachSlosh_DisabledEmpty>Stomach is empty.</RR_StomachSlosh_DisabledEmpty>
+	<RR_StomachSlosh_DisabledTired>Too exhausted to churn stomach contents.</RR_StomachSlosh_DisabledTired>
+	<RR_StomachSlosh_Mote>Slosh! -{0}L</RR_StomachSlosh_Mote>
 	
 	<RimRound_Credits_Ascension_Intro>You've done it. Your ceaseless quest for gluttony has allowed you to expand to a size so colossal, that an alien ship was able to spot you from orbit. Intrigued, they came to investigate, and were fascinated with the...results. They decided to assist you, not in leaving the planet, but in making you a test subject.\n</RimRound_Credits_Ascension_Intro>
 	<RimRound_Credits_Ascension_Body>Their technologies and culinary preparations were far beyond comprehension, and the subject had little choice in this new undertaking. In due time, their current size was dwarfed, and their exponential growth continued unimpeded. The world beneath them shrank, until they took its place, becoming the land itself. With only the vast expanse of space to challenge their scale, their conquest did not end there, on the contrary, it was merely beginning.\n\nFattened beyond even mortal understanding, the subject became so immense that even many archotech societies took notice, and, eventually, cultivated a galactic empire using their eternally expanding form. Some say they are there to this very day, in a state of perpetual bliss, their inescapable fate quite literally written in the stars.\n\nYou have chosen your destiny.</RimRound_Credits_Ascension_Body>
@@ -687,9 +702,9 @@ VatgrownHumanRace,defaultSet</RR_RaceData>
 	<RR_FT_DecreaseDensityDesc>Decrease output nutrition concentration (Shift: -0.5x, Ctrl: -2.0x).</RR_FT_DecreaseDensityDesc>
 	<RR_FT_MaximumDensity>Already at maximum concentration.</RR_FT_MaximumDensity>
 	<RR_FT_MinimumDensity>Already at minimum concentration.</RR_FT_MinimumDensity>
-	<RR_FT_PurgeLabel>Purge network</RR_FT_PurgeLabel>
-	<RR_FT_PurgeDesc>Empty all stored liquid food from every tank connected to this network.</RR_FT_PurgeDesc>
-	<RR_FT_ConfirmPurge>Discard all liquid food in the connected food network? This cannot be undone.</RR_FT_ConfirmPurge>
+	<RR_FT_PurgeLabel>Empty vat</RR_FT_PurgeLabel>
+	<RR_FT_PurgeDesc>Discard all liquid food stored inside this container.</RR_FT_PurgeDesc>
+	<RR_FT_ConfirmPurge>Discard all liquid food stored in this vat? This cannot be undone.</RR_FT_ConfirmPurge>
 
 	<!-- Perks Tab -->
 	<RR_Perks_PointsAvailable>Points</RR_Perks_PointsAvailable>

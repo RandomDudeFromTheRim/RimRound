@@ -206,6 +206,62 @@ namespace RimRound.FatteningRig
             return false;
         }
 
+        private struct MapSupervisionCacheEntry
+        {
+            public int SampleTick;
+            public bool NeedsSupervision;
+        }
+
+        private static readonly Dictionary<int, MapSupervisionCacheEntry> supervisionCache = new Dictionary<int, MapSupervisionCacheEntry>();
+        private static ThingDef cachedPlatformDef;
+        private const int SupervisionCacheIntervalTicks = 60;
+
+        public static bool MapHasPlatformNeedingSupervision(Map map)
+        {
+            if (map == null)
+                return false;
+
+            int now = Find.TickManager?.TicksGame ?? 0;
+            if (supervisionCache.TryGetValue(map.uniqueID, out MapSupervisionCacheEntry entry)
+                && now >= entry.SampleTick
+                && now - entry.SampleTick < SupervisionCacheIntervalTicks)
+            {
+                return entry.NeedsSupervision;
+            }
+
+            if (cachedPlatformDef == null)
+                cachedPlatformDef = DefDatabase<ThingDef>.GetNamedSilentFail("RR_FatteningPlatform");
+
+            bool needed = false;
+            if (cachedPlatformDef != null)
+            {
+                List<Thing> things = map.listerThings.ThingsOfDef(cachedPlatformDef);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    if (things[i] is Building_FatteningPlatform bp
+                        && bp.Occupied
+                        && bp.Powered
+                        && (bp.mode >= FatteningPlatformMode.Overload
+                            || bp.fluxOverdriveThrottle > 0.05f
+                            || (bp.mode == FatteningPlatformMode.Stretch && bp.GetStructuralStrainPercent() > 0.10f)))
+                    {
+                        needed = true;
+                        break;
+                    }
+                }
+            }
+
+            if (supervisionCache.Count > 16)
+                supervisionCache.Clear();
+
+            supervisionCache[map.uniqueID] = new MapSupervisionCacheEntry
+            {
+                SampleTick = now,
+                NeedsSupervision = needed
+            };
+            return needed;
+        }
+
         public static List<Building_FatteningPlatform> GetAllPlatformsOnMap(Map map)
         {
             List<Building_FatteningPlatform> result = new List<Building_FatteningPlatform>();
@@ -358,22 +414,8 @@ namespace RimRound.FatteningRig
             {
                 // Auto-staff whenever EITHER a Complex R&D project is active OR any IFP bay needs supervision!
                 bool hasActiveTech = GameComponent_IFPResearch.Instance?.ActiveComplexTech != null;
-                if (!hasActiveTech)
-                {
-                    List<Building_FatteningPlatform> bays = Building_MetabolicConsole.GetAllPlatformsOnMap(console.Map);
-                    bool anyNeedsSupervision = false;
-                    for (int i = 0; i < bays.Count; i++)
-                    {
-                        Building_FatteningPlatform bp = bays[i];
-                        if (bp.Occupied && bp.Powered && (bp.mode >= FatteningPlatformMode.Overload || bp.fluxOverdriveThrottle > 0.05f || (bp.mode == FatteningPlatformMode.Stretch && bp.GetStructuralStrainPercent() > 0.10f)))
-                        {
-                            anyNeedsSupervision = true;
-                            break;
-                        }
-                    }
-                    if (!anyNeedsSupervision)
-                        return false;
-                }
+                if (!hasActiveTech && !Building_MetabolicConsole.MapHasPlatformNeedingSupervision(console.Map))
+                    return false;
             }
             return true;
         }

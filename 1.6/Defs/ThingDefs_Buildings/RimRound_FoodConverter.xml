@@ -5,7 +5,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>RR_FoodConverter</defName>
     <label>food converter</label>
-    <description>Converts nutrient paste from the paste pipe network into liquid food for the feeding tube system — or back; toggle the direction with its gizmo. Converted paste enters at plain-food density; run it through a nutrient distillery to condense it. Place it so it touches both a nutrient paste pipe and a food pipe.</description>
+    <description>Converts nutrient paste from the paste pipe network into liquid food for the feeding tube system — or back; toggle the direction with its gizmo. Also taps into connected Refrigerated Dairy pipes to blend excess milk straight into liquid food (or nutrient paste). Place it so it touches paste, dairy, and/or food pipes.</description>
     <thingClass>RimRound.FeedingTube.Building_FoodConverter</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
@@ -55,6 +55,10 @@
       <!-- VNPE paste net membership (VEF PipeSystem) -->
       <li Class="PipeSystem.CompProperties_Resource">
         <pipeNet>VNPE_NutrientPasteNet</pipeNet>
+      </li>
+      <!-- RimRound Refrigerated Dairy net membership (VEF PipeSystem) -->
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_DairyPipeNet</pipeNet>
       </li>
       <!-- RimRound legacy FoodNet membership (density-aware liters) -->
       <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">

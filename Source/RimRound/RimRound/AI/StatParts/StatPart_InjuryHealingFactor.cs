@@ -1,58 +1,63 @@
 ﻿using RimRound.Comps;
 using RimWorld;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using Verse;
-using static RimRound.Utilities.Perks;
 
 namespace RimRound.AI
 {
     internal class StatPart_InjuryHealingFactor : StatPart
     {
+        private static float GetDigestiveHealingBonus(FullnessAndDietStats_ThingComp comp)
+        {
+            int level = comp.GetPerkLevel("RR_DigestiveHealing_Title");
+            if (level <= 0 || !comp.IsActivelyDigesting)
+                return 0f;
+
+            float bonus = level * 0.25f;
+            if (comp.SoftLimit > 0.001f && comp.CurrentFullness >= comp.SoftLimit)
+                bonus *= 1.5f;
+
+            return bonus;
+        }
+
         public override string ExplanationPart(StatRequest req)
         {
-            if (req.Thing is Pawn pawn)
+            if (req.Thing is Pawn pawn && pawn.RaceProps.Humanlike)
             {
-                if (pawn.RaceProps.Humanlike)
-                {
-                    float val = 0;
-                    FullnessAndDietStats_ThingComp comp = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
-                    if (comp is null)
-                        return "";
+                FullnessAndDietStats_ThingComp comp = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+                if (comp is null)
+                    return "";
 
-                    int rotundRegeneration = comp.perkLevels.PerkToLevels?["RR_RotundRegeneration_Title"] ?? 0;
+                StringBuilder sb = new StringBuilder();
 
-                    if (!Utilities.BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_080_Gigantic))
-                        rotundRegeneration = 0;
+                int rotundRegeneration = comp.GetPerkLevel("RR_RotundRegeneration_Title");
+                if (rotundRegeneration > 0 && Utilities.BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_080_Gigantic))
+                    sb.AppendLine("RR_RotundRegeneration_Title".Translate() + $": +{rotundRegeneration * 50f:f1}%");
 
-                    val += rotundRegeneration * 0.5f;
+                float digestiveHealing = GetDigestiveHealingBonus(comp);
+                if (digestiveHealing > 0.0005f)
+                    sb.AppendLine("RR_DigestiveHealing_Title".Translate() + $": +{digestiveHealing * 100f:f1}%");
 
-                    return "RR_RotundRegeneration_Title".Translate() + $" {(val * 100):f1}%";
-                }
+                return sb.ToString().TrimEnd();
             }
             return "";
         }
 
         public override void TransformValue(StatRequest req, ref float val)
         {
-            if (req.Thing is Pawn pawn)
+            if (req.Thing is Pawn pawn && pawn.RaceProps.Humanlike)
             {
-                if (pawn.RaceProps.Humanlike)
-                {
-                    FullnessAndDietStats_ThingComp comp = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
-                    if (comp is null)
-                        return;
+                FullnessAndDietStats_ThingComp comp = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+                if (comp is null)
+                    return;
 
-                    int rotundRegeneration = comp.perkLevels.PerkToLevels?["RR_RotundRegeneration_Title"] ?? 0;
-
-                    if (!Utilities.BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_080_Gigantic))
-                        rotundRegeneration = 0;
-
+                int rotundRegeneration = comp.GetPerkLevel("RR_RotundRegeneration_Title");
+                if (rotundRegeneration > 0 && Utilities.BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_080_Gigantic))
                     val += rotundRegeneration * 0.5f;
-                }
+
+                float digestiveHealing = GetDigestiveHealingBonus(comp);
+                if (digestiveHealing > 0f)
+                    val += digestiveHealing;
             }
         }
     }

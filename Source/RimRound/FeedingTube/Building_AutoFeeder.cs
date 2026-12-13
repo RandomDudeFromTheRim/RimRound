@@ -351,6 +351,9 @@ namespace RimRound.FeedingTube
         }
 
 
+        protected virtual float DilutedAcidPerLiter => 0.045f;
+        protected virtual float DilutedAcidMaxSeverity => 1.0f;
+
         private void FillPawnStomachTo(FullnessAndDietStats_ThingComp pawnFNDComp, float percentToFillTo) 
         {
             if (pawnFNDComp == null || FoodNetTrader?.FoodNet == null)
@@ -377,6 +380,13 @@ namespace RimRound.FeedingTube
             {
                 pawnFNDComp.UpdateRatio(drained / netNutritionDensity, netNutritionDensity);
                 pawnFNDComp.CurrentFullness = currentFullness + drained;
+
+                // Continuous tube feeding dilutes gastric acid (distilled concentrate & spacer dispensers reduce this).
+                float modeScale = (CurrentMode == AutoFeederMode.gain || CurrentMode == AutoFeederMode.maxgain) ? 1.0f : 0.35f;
+                float waterFactor = Mathf.Clamp(netNutritionDensity, 0.25f, 1.25f);
+                float acidDelta = drained * DilutedAcidPerLiter * modeScale * waterFactor;
+                if (acidDelta > 0.001f)
+                    FullnessAndDietStats_ThingComp.ApplyDilutedAcid(CurrentPawn, acidDelta, DilutedAcidMaxSeverity);
             }
         }
 
@@ -430,71 +440,98 @@ namespace RimRound.FeedingTube
 
 
 
-        Command_Action GetModeSwitchGizmo() 
+        public override string GetInspectString()
         {
-            Command_Action command_Action = new Command_Action();
+            StringBuilder sb = new StringBuilder(base.GetInspectString());
+            if (sb.Length > 0) sb.AppendLine();
 
-            switch (CurrentMode) 
+            string modeLabel = GetModeLabel(CurrentMode);
+            if (forcedTarget.IsValid && CurrentPawn != null)
             {
-                case AutoFeederMode.off:
-                    command_Action.defaultLabel = "FeedingTubeModeLabel_off".Translate();
-                    command_Action.defaultDesc = "FeedingTubeModeLabel_offDesc".Translate();
-                    command_Action.icon = offIcon;
-                    command_Action.action = delegate ()
-                    {
-                        CurrentMode = AutoFeederMode.lose;
-                        SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
-                    };
-
-                    break;
-                case AutoFeederMode.lose:
-
-                    command_Action.defaultLabel = "FeedingTubeModeLabel_lose".Translate();
-                    command_Action.defaultDesc = "FeedingTubeModeLabel_loseDesc".Translate();
-                    command_Action.icon = loseIcon;
-                    command_Action.action = delegate ()
-                    {
-                        CurrentMode = AutoFeederMode.maintain;
-                        SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
-                    };
-
-                    break;
-                case AutoFeederMode.maintain:
-                    command_Action.defaultLabel = "FeedingTubeModeLabel_maintain".Translate();
-                    command_Action.defaultDesc = "FeedingTubeModeLabel_maintainDesc".Translate();
-                    command_Action.icon = maintainIcon;
-                    command_Action.action = delegate ()
-                    {
-                        CurrentMode = AutoFeederMode.gain;
-                        SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
-                    };
-
-                    break;
-                case AutoFeederMode.gain:
-                    command_Action.defaultLabel = "FeedingTubeModeLabel_gain".Translate();
-                    command_Action.defaultDesc = "FeedingTubeModeLabel_gainDesc".Translate();
-                    command_Action.icon = gainIcon;
-                    command_Action.action = delegate ()
-                    {
-                        CurrentMode = AutoFeederMode.maxgain;
-                        SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
-                    };
-
-                    break;
-                case AutoFeederMode.maxgain:
-                    command_Action.defaultLabel = "FeedingTubeModeLabel_maxgain".Translate();
-                    command_Action.defaultDesc = "FeedingTubeModeLabel_maxgainDesc".Translate();
-                    command_Action.icon = forceGainIcon;
-                    command_Action.action = delegate ()
-                    {
-                        CurrentMode = AutoFeederMode.off;
-                        SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
-                    };
-
-                    break;
+                float acidMult = FullnessAndDietStats_ThingComp.GetDilutedAcidDigestionMultiplier(CurrentPawn);
+                string acidNote = acidMult < 0.99f ? $" | Acid dilution: {Mathf.RoundToInt((1f - acidMult) * 100f)}% slower digestion" : "";
+                sb.Append($"Target: {CurrentPawn.LabelShortCap} | Mode: {modeLabel}{acidNote}");
+            }
+            else
+            {
+                sb.Append($"Target: None | Mode: {modeLabel}");
             }
 
-            return command_Action;
+            if (FoodNetTrader?.FoodNet != null)
+            {
+                FoodNet net = FoodNetTrader.FoodNet;
+                sb.AppendLine();
+                sb.Append($"Connected slurry: {net.Stored:F1}L / {net.StorageCapacity:F0}L ({net.NutritionToFullnessRatio:F1}x density)");
+            }
+            return sb.ToString().TrimEndNewlines();
+        }
+
+        private static string GetModeLabel(AutoFeederMode mode)
+        {
+            switch (mode)
+            {
+                case AutoFeederMode.lose: return "FeedingTubeModeLabel_lose".Translate();
+                case AutoFeederMode.maintain: return "FeedingTubeModeLabel_maintain".Translate();
+                case AutoFeederMode.gain: return "FeedingTubeModeLabel_gain".Translate();
+                case AutoFeederMode.maxgain: return "FeedingTubeModeLabel_maxgain".Translate();
+                default: return "FeedingTubeModeLabel_off".Translate();
+            }
+        }
+
+        private static string GetModeDesc(AutoFeederMode mode)
+        {
+            switch (mode)
+            {
+                case AutoFeederMode.lose: return "FeedingTubeModeLabel_loseDesc".Translate();
+                case AutoFeederMode.maintain: return "FeedingTubeModeLabel_maintainDesc".Translate();
+                case AutoFeederMode.gain: return "FeedingTubeModeLabel_gainDesc".Translate();
+                case AutoFeederMode.maxgain: return "FeedingTubeModeLabel_maxgainDesc".Translate();
+                default: return "FeedingTubeModeLabel_offDesc".Translate();
+            }
+        }
+
+        private static Texture2D GetModeIcon(AutoFeederMode mode)
+        {
+            switch (mode)
+            {
+                case AutoFeederMode.lose: return loseIcon;
+                case AutoFeederMode.maintain: return maintainIcon;
+                case AutoFeederMode.gain: return gainIcon;
+                case AutoFeederMode.maxgain: return forceGainIcon;
+                default: return offIcon;
+            }
+        }
+
+        Command_Action GetModeSwitchGizmo()
+        {
+            return new Command_Action
+            {
+                defaultLabel = GetModeLabel(CurrentMode),
+                defaultDesc = GetModeDesc(CurrentMode) + "\n\nLeft-click to cycle mode. Right-click to pick directly.",
+                icon = GetModeIcon(CurrentMode),
+                action = () =>
+                {
+                    if (Event.current?.button == 1)
+                    {
+                        List<FloatMenuOption> opts = new List<FloatMenuOption>();
+                        foreach (AutoFeederMode m in Enum.GetValues(typeof(AutoFeederMode)))
+                        {
+                            AutoFeederMode captured = m;
+                            opts.Add(new FloatMenuOption(GetModeLabel(captured), () =>
+                            {
+                                CurrentMode = captured;
+                                SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
+                            }));
+                        }
+                        Find.WindowStack.Add(new FloatMenu(opts));
+                    }
+                    else
+                    {
+                        CurrentMode = (AutoFeederMode)(((int)CurrentMode + 1) % 5);
+                        SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
+                    }
+                }
+            };
         }
 
         Command_Action GetStartActionGizmo() 

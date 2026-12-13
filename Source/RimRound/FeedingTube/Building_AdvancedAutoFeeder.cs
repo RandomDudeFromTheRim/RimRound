@@ -12,6 +12,10 @@ namespace RimRound.FeedingTube
 {
     public class Building_AdvancedAutoFeeder : Building_AutoFeeder
     {
+        // Spacer-grade metering cuts gastric acid dilution by >50% and caps it at mild/moderate levels.
+        protected override float DilutedAcidPerLiter => 0.020f;
+        protected override float DilutedAcidMaxSeverity => 0.55f;
+
         public override Vector3 GetAutoFeederLocationVector()
         {
             Vector3 autoFeederHoseAttachPoint = this.TrueCenter();

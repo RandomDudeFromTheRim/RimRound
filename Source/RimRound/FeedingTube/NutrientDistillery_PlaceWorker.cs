@@ -15,8 +15,7 @@ namespace RimRound.FeedingTube
         {
             base.DrawGhost(def, center, rot, ghostCol, thing);
 
-            IntVec3 input = center + IntVec3.West + IntVec3.South;
-            IntVec3 output = center + 2 * IntVec3.East + IntVec3.South;
+            Building_NutrientDistillery.GetPortCells(center, rot, def.size, out IntVec3 input, out IntVec3 output);
             GenDraw.DrawFieldEdges(new List<IntVec3>
             {
                 input

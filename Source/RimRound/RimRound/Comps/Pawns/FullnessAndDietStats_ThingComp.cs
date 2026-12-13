@@ -69,6 +69,8 @@ namespace RimRound.Comps
             Scribe_Values.Look<float>(ref cumulativeSeverityGained, "suddenWGCumSeverity");
 
             Scribe_Values.Look<float>(ref debugSoftLimitDelta, "debugSoftLimitDelta");
+            Scribe_Values.Look<int>(ref sloshAbilityCooldownUntilTick, "rrSloshCooldownUntilTick", 0);
+            Scribe_Values.Look<int>(ref lastActiveDigestionTick, "rrLastActiveDigestionTick", -10000);
 
             ExposeStatBonuses();
             ExposePerkLevels();
@@ -159,11 +161,18 @@ namespace RimRound.Comps
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
-            if (Disabled || (!this.parent.AsPawn().IsColonist && !this.parent.AsPawn().IsPrisonerOfColony && !Prefs.DevMode)) { yield break; }
+            Pawn pawn = this.parent.AsPawn();
+            if (Disabled || pawn == null || (!pawn.IsColonist && !pawn.IsPrisonerOfColony && !Prefs.DevMode)) { yield break; }
 
             // only made for pawns that eat (InitBarsIfNull); a null gizmo breaks the whole gizmo grid
             if (GlobalSettings.showPawnDietManagementGizmo && this.weightGizmo != null && ShouldShowWeightGizmo())
                 yield return this.weightGizmo;
+
+            if ((pawn.IsColonistPlayerControlled || (pawn.IsColonist && pawn.Spawned) || Prefs.DevMode)
+                && GetPerkLevel("RR_StomachSlosh_Title") > 0)
+            {
+                yield return BuildStomachSloshGizmo(pawn);
+            }
         }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -210,10 +219,13 @@ namespace RimRound.Comps
             if (parent?.IsHashIntervalTick(GlobalSettings.ticksPerHungerCheck.threshold) ?? false)
             {
                 float digestedAmt = DigestionTick() / CurrentFullnessToNutritionRatio;
+                if (digestedAmt > 0.0001f)
+                    lastActiveDigestionTick = Find.TickManager.TicksGame;
                 ((Pawn)parent).needs.food.CurLevel += digestedAmt;
                 ConsumedNutrition += digestedAmt;
                 ActiveWeightGainTick(digestedAmt);
                 PassiveWeightLossTick();
+                FattyFastingTick();
                 FullnessCheckTick();
                 StomachGrowthTick();
 
@@ -420,27 +432,18 @@ namespace RimRound.Comps
             if (perkLevels is null)
                 perkLevels = new PerkLevels();
 
-            if (!(perkLevels.PerkToLevels is null))
+            bool freshDictionary = perkLevels.PerkToLevels is null;
+            if (freshDictionary)
+                perkLevels.PerkToLevels = new Dictionary<string, int>();
+
+            EnsurePerkListRegistered(Perks.basicPerks);
+            EnsurePerkListRegistered(Perks.advancedPerks);
+            EnsurePerkListRegistered(Perks.elitePerks);
+            EnsurePerkListRegistered(Perks.ultimatePerks);
+            EnsurePerkListRegistered(Perks.abilities);
+
+            if (!freshDictionary)
                 return;
-
-            perkLevels.PerkToLevels = new Dictionary<string, int>() { };
-
-            for (int i = 0; i < Perks.basicPerks.Count; ++i)
-            {
-                perkLevels.PerkToLevels.Add(Perks.basicPerks[i].perkName, 0);
-            }
-            for (int i = 0; i < Perks.advancedPerks.Count; ++i)
-            {
-                perkLevels.PerkToLevels.Add(Perks.advancedPerks[i].perkName, 0);
-            }
-            for (int i = 0; i < Perks.elitePerks.Count; ++i)
-            {
-                perkLevels.PerkToLevels.Add(Perks.elitePerks[i].perkName, 0);
-            }
-            for (int i = 0; i < Perks.ultimatePerks.Count; ++i)
-            {
-                perkLevels.PerkToLevels.Add(Perks.ultimatePerks[i].perkName, 0);
-            }
 
             // Set values from save
             if (_perkNamesForSaving is null || _perkLevelValuesForSaving is null || _perkNamesForSaving.Count() == 0 || _perkLevelValuesForSaving.Count() == 0)
@@ -454,6 +457,18 @@ namespace RimRound.Comps
             {
                 if (perkLevels.PerkToLevels.ContainsKey(_perkNamesForSaving[i]))
                     perkLevels.PerkToLevels[_perkNamesForSaving[i]] = _perkLevelValuesForSaving[i];
+            }
+        }
+
+        private void EnsurePerkListRegistered(List<Perks.Perk> list)
+        {
+            if (list == null || perkLevels?.PerkToLevels == null)
+                return;
+            for (int i = 0; i < list.Count; ++i)
+            {
+                string key = list[i].perkName;
+                if (!string.IsNullOrEmpty(key) && !perkLevels.PerkToLevels.ContainsKey(key))
+                    perkLevels.PerkToLevels.Add(key, 0);
             }
         }
 
@@ -583,6 +598,150 @@ namespace RimRound.Comps
                 Defs.HediffDefOf.RimRound_Weight,
                 ((Pawn)parent),
                 Utilities.HediffUtility.NutritionToSeverity(nutrition));
+        }
+
+        public static float MinFattyFastingSeverity()
+        {
+            float minSettingSev = Utilities.HediffUtility.KilosToSeverityWithBaseWeight(GlobalSettings.minWeight.threshold);
+            return Mathf.Max(0.015f, minSettingSev + 0.015f);
+        }
+
+        public bool HasFattyFastingReserves()
+        {
+            Pawn pawn = parent as Pawn;
+            Hediff weight = pawn?.WeightHediff();
+            return weight != null && weight.Severity > MinFattyFastingSeverity();
+        }
+
+        private void FattyFastingTick()
+        {
+            int level = GetPerkLevel("RR_FattyFasting_Title");
+            if (level <= 0)
+                return;
+
+            Pawn pawn = parent as Pawn;
+            Need_Food food = pawn?.needs?.food;
+            if (food == null || food.CurLevelPercentage > 0.15f)
+                return;
+
+            Hediff weight = pawn.WeightHediff();
+            if (weight == null)
+                return;
+
+            float minSev = MinFattyFastingSeverity();
+            float availableSev = weight.Severity - minSev;
+            if (availableSev <= 0.0001f)
+                return;
+
+            float efficiency = 0.45f + 0.20f * level; // L1: 65%, L2: 85%, L3: 105%
+            float targetLevel = food.MaxLevel * 0.22f;
+            float maxNutritionPerTick = 0.03f * level;
+            float desiredNutrition = Mathf.Clamp(targetLevel - food.CurLevel, 0f, maxNutritionPerTick);
+            if (desiredNutrition <= 0.0001f)
+                return;
+
+            float kilosNeeded = (desiredNutrition / Values.nutritionPerKilo) / efficiency;
+            float sevToBurn = Mathf.Min(Utilities.HediffUtility.KilosToSeverityWithoutBaseWeight(kilosNeeded), availableSev);
+            if (sevToBurn <= 0.00001f)
+                return;
+
+            float beforeSev = weight.Severity;
+            Utilities.HediffUtility.AddHediffSeverity(weight, pawn, -sevToBurn, triggerMessages: false, useWeightMultipliers: false);
+            float burnedSev = Mathf.Max(0f, beforeSev - weight.Severity);
+            if (burnedSev <= 0f)
+                return;
+
+            float burnedKilos = Utilities.HediffUtility.SeverityToKilosWithoutBaseWeight(burnedSev);
+            float gainedNutrition = burnedKilos * Values.nutritionPerKilo * efficiency;
+            food.CurLevel = Mathf.Min(food.MaxLevel, food.CurLevel + gainedNutrition);
+        }
+
+        public bool IsActivelyDigesting =>
+            CurrentFullness > 0.01f
+            || (lastActiveDigestionTick >= 0 && Find.TickManager != null && Find.TickManager.TicksGame - lastActiveDigestionTick <= 600);
+
+        private Command_Action BuildStomachSloshGizmo(Pawn pawn)
+        {
+            int level = Mathf.Clamp(GetPerkLevel("RR_StomachSlosh_Title"), 1, 3);
+            float restCost = 0.16f - 0.02f * level;      // L1: 14%, L2: 12%, L3: 10%
+            float burstFraction = 0.12f + 0.13f * level; // L1: 25%, L2: 38%, L3: 51%
+            int cooldownTicks = 4200 - 600 * level;      // L1: 3600, L2: 3000, L3: 2400
+
+            int now = Find.TickManager?.TicksGame ?? 0;
+            int remainingCooldown = Mathf.Max(0, sloshAbilityCooldownUntilTick - now);
+
+            var cmd = new Command_Action
+            {
+                defaultLabel = remainingCooldown > 0
+                    ? "RR_StomachSlosh_GizmoCooldown".Translate(remainingCooldown.ToStringTicksToPeriod(allowSeconds: true, shortForm: true))
+                    : "RR_StomachSlosh_Title".Translate(),
+                defaultDesc = "RR_StomachSlosh_GizmoDesc".Translate(
+                    Mathf.RoundToInt(burstFraction * 100f),
+                    Mathf.RoundToInt(restCost * 100f),
+                    cooldownTicks.ToStringTicksToPeriod(allowSeconds: false, shortForm: true)),
+                icon = Perks.gigaGurglingIcon,
+                action = () => TriggerStomachSlosh(pawn, level, burstFraction, restCost, cooldownTicks)
+            };
+
+            if (pawn.Dead || !pawn.Awake() || pawn.health?.capacities?.GetLevel(RimWorld.PawnCapacityDefOf.Consciousness) < 0.30f)
+                cmd.Disable("RR_StomachSlosh_DisabledUnconscious".Translate());
+            else if (remainingCooldown > 0 && !Prefs.DevMode)
+                cmd.Disable("RR_StomachSlosh_DisabledCooldown".Translate(remainingCooldown.ToStringTicksToPeriod(allowSeconds: true, shortForm: true)));
+            else if (CurrentFullness < 0.05f)
+                cmd.Disable("RR_StomachSlosh_DisabledEmpty".Translate());
+            else if (pawn.needs?.rest != null && pawn.needs.rest.CurLevel < restCost)
+                cmd.Disable("RR_StomachSlosh_DisabledTired".Translate());
+
+            return cmd;
+        }
+
+        public void TriggerStomachSlosh(Pawn pawn, int level, float burstFraction, float restCost, int cooldownTicks)
+        {
+            if (pawn == null || CurrentFullness < 0.02f)
+                return;
+
+            if (pawn.needs?.rest != null)
+            {
+                if (pawn.needs.rest.CurLevel < restCost)
+                    return;
+                pawn.needs.rest.CurLevel = Mathf.Max(0f, pawn.needs.rest.CurLevel - restCost);
+            }
+            else
+            {
+                // Pawns without a rest need (e.g. sleepless xenotype) take a slightly longer cooldown instead.
+                cooldownTicks = Mathf.RoundToInt(cooldownTicks * 1.25f);
+            }
+
+            float litersToDigest = Mathf.Clamp(Mathf.Max(CurrentFullness * burstFraction, 0.20f), 0f, CurrentFullness);
+            CurrentFullness = Mathf.Max(0f, CurrentFullness - litersToDigest);
+
+            float safeRatio = CurrentFullnessToNutritionRatio > 0.0001f ? CurrentFullnessToNutritionRatio : defaultFullnessToNutritionRatio;
+            float digestedNutrition = litersToDigest / safeRatio;
+
+            if (pawn.needs?.food != null)
+                pawn.needs.food.CurLevel = Mathf.Min(pawn.needs.food.MaxLevel, pawn.needs.food.CurLevel + digestedNutrition);
+
+            ConsumedNutrition += digestedNutrition;
+            ActiveWeightGainTick(digestedNutrition);
+            FullnessCheckTick();
+
+            int now = Find.TickManager?.TicksGame ?? 0;
+            lastActiveDigestionTick = now;
+            sloshAbilityCooldownUntilTick = now + cooldownTicks;
+
+            SloshStartTick = Find.TickManager?.TicksAbs ?? 0;
+            SloshDurationSeconds = 3.5f;
+
+            Map map = pawn.MapHeld;
+            IntVec3 pos = pawn.PositionHeld;
+            if (map != null && pos.IsValid)
+            {
+                SoundDef gurgle = SoundUtility.GetStomachGurgleSoundsByWeight(this);
+                if (gurgle != null && SoundUtility.PawnShouldPlaySound(pawn))
+                    gurgle.PlayOneShot(SoundInfo.InMap(new TargetInfo(pos, map)));
+
+                MoteMaker.ThrowText(pos.ToVector3Shifted(), map, "RR_StomachSlosh_Mote".Translate(litersToDigest.ToString("F2")), new Color(1f, 0.85f, 0.45f), 2.5f);
+            }
         }
 
         public void FullnessCheckTick()
@@ -792,6 +951,18 @@ namespace RimRound.Comps
             return perkLevels.PerkToLevels.TryGetValue(perkKey, out int level) ? level : 0;
         }
 
+        public void SetPerkLevel(string perkKey, int level)
+        {
+            if (string.IsNullOrEmpty(perkKey))
+                return;
+            if (perkLevels == null)
+                perkLevels = new PerkLevels();
+            if (perkLevels.PerkToLevels == null)
+                perkLevels.PerkToLevels = new Dictionary<string, int>();
+
+            perkLevels.PerkToLevels[perkKey] = Mathf.Max(0, level);
+        }
+
         //How much (in liters) the stomach grows when over the softlimit per tick.
         public float StomachElasticity
         {
@@ -828,11 +999,13 @@ namespace RimRound.Comps
                 float platformDigestionMult = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform digPlat
                     ? digPlat.GetDigestionRateMultiplier()
                     : 1f;
+                float dilutedAcidMult = GetDilutedAcidDigestionMultiplier(this.parent.AsPawn());
 
                 return Mathf.Clamp(
                         (GlobalSettings.digestionRateMultiplier.threshold *
                         baseDigestionRate *
                         platformDigestionMult *
+                        dilutedAcidMult *
                         (float)(this.parent.AsPawn().needs.food.FoodFallPerTickAssumingCategory(HungerCategory.Fed, true)) *
                         (1 + statBonuses.digestionRateMultiplier + gigaGurglingMult + digestionBeyondQuestionMult + titaniumStomachMultBonus) *
                         HungerDroneUtility.GetCurrentHungerMultiplierFromDrone(this.parent.AsPawn())) +
@@ -840,6 +1013,66 @@ namespace RimRound.Comps
                     0,
                     float.MaxValue);
             }
+        }
+
+        public static float GetDilutedAcidDigestionMultiplier(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null)
+                return 1f;
+
+            HediffDef acidDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_DilutedAcid");
+            if (acidDef == null)
+                return 1f;
+
+            Hediff h = pawn.health.hediffSet.GetFirstHediffOfDef(acidDef);
+            if (h == null || h.Severity < 0.01f)
+                return 1f;
+
+            if (h.Severity >= 0.80f) return 0.64f;
+            if (h.Severity >= 0.60f) return 0.71f;
+            if (h.Severity >= 0.40f) return 0.78f;
+            if (h.Severity >= 0.20f) return 0.85f;
+            return 0.92f;
+        }
+
+        public static void ApplyDilutedAcid(Pawn pawn, float severityDelta, float maxSeverity = 1.0f)
+        {
+            if (pawn == null || pawn.Dead || pawn.health?.hediffSet == null || severityDelta <= 0f)
+                return;
+
+            HediffDef acidDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_DilutedAcid");
+            if (acidDef == null)
+                return;
+
+            Hediff h = pawn.health.hediffSet.GetFirstHediffOfDef(acidDef);
+            if (h == null)
+            {
+                h = HediffMaker.MakeHediff(acidDef, pawn);
+                h.Severity = Mathf.Min(maxSeverity, severityDelta);
+                pawn.health.AddHediff(h);
+            }
+            else if (h.Severity < maxSeverity)
+            {
+                h.Severity = Mathf.Min(maxSeverity, h.Severity + severityDelta);
+            }
+        }
+
+        public static void FlushDilutedAcid(Pawn pawn, float amount)
+        {
+            if (pawn == null || pawn.Dead || pawn.health?.hediffSet == null || amount <= 0f)
+                return;
+
+            HediffDef acidDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_DilutedAcid");
+            if (acidDef == null)
+                return;
+
+            Hediff h = pawn.health.hediffSet.GetFirstHediffOfDef(acidDef);
+            if (h == null)
+                return;
+
+            h.Severity = Mathf.Max(0f, h.Severity - amount);
+            if (h.Severity <= 0.005f)
+                pawn.health.RemoveHediff(h);
         }
 
         public float WeightGainMultiplier
@@ -1187,6 +1420,9 @@ namespace RimRound.Comps
 
         public const float severityUntilImmunity = 400;
         public const float immunitySeverityDecay = 0.5f;
+
+        private int sloshAbilityCooldownUntilTick = 0;
+        private int lastActiveDigestionTick = -10000;
 
         private Sustainer sloshSound;
         private Sustainer breathSound;

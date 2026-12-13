@@ -2,8 +2,9 @@
   <ThingDef ParentName="BuildingBase">
     <defName>RR_ZenithOrb</defName>
     <label>zenith orb</label>
-    <description>A mysterious pulsing orb that hums with warm energy. Its presence comforts those around it, boosting mood and reducing the need for food. The effect is subtle but cumulative over time.</description>
+    <description>A mysterious pulsing orb that hums with warm psychic energy. Attune it to a target within range to project relentless caloric mass directly onto them.\n\nCan be plumbed into Gluttonium Flux or Bioferrite Void-Flux conduits to act as a psychic Flux amplifier—extending effective range, boosting weight projection, radiating a soft fattening resonance around the target, and streaming modest Metabolic Data to an online Metabolic Control Console.</description>
     <thingClass>RimRound.Things.Building_ZenithOrb</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
 		<tickerType>Normal</tickerType>
     <stuffCategories />
     <graphicData>
@@ -39,6 +40,12 @@
                 <shortCircuitInRain>false</shortCircuitInRain>
             </li>
             <li Class="CompProperties_Flickable"/>
+            <li Class="PipeSystem.CompProperties_Resource">
+                <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+            </li>
+            <li Class="PipeSystem.CompProperties_Resource" MayRequire="Ludeon.RimWorld.Anomaly">
+                <pipeNet>RR_VoidFluxNet</pipeNet>
+            </li>
         </comps>		
         <statBases>
             <MaxHitPoints>250</MaxHitPoints>
