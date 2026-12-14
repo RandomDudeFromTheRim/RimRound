@@ -503,7 +503,9 @@
     <Compile Include="RimRound\Hediffs\Hediff_InfectiousRupture.cs" />
     <Compile Include="RimRound\Utilities\LactationTiersAndMootagen.cs" />
     <Compile Include="RimRound\Incidents\GluttoniumRainAndPonderous.cs" />
+    <Compile Include="RimRound\Incidents\GluttoniumFallout.cs" />
     <Compile Include="RimRound\Things\CaloriumSystems.cs" />
+    <Compile Include="RimRound\FatteningRig\BioRanchingSystems.cs" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

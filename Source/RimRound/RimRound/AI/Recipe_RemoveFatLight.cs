@@ -28,10 +28,15 @@ namespace RimRound.AI
 				});
 			}
 
+			Hediff weight = Utilities.HediffUtility.GetHediffOfDefFrom(Defs.HediffDefOf.RimRound_Weight, pawn);
+			float beforeSev = weight?.Severity ?? 0f;
 			Utilities.HediffUtility.AddHediffSeverity(
 				Defs.HediffDefOf.RimRound_Weight,
 				pawn,
-				-1 * (Utilities.HediffUtility.GetHediffOfDefFrom(Defs.HediffDefOf.RimRound_Weight, pawn)?.Severity ?? 0) * Values.RandomFloat(variationPercent, 1.0f + variationPercent) * fatRemovedMultiplier);
+				-1 * beforeSev * Values.RandomFloat(variationPercent, 1.0f + variationPercent) * fatRemovedMultiplier);
+			float removedSev = UnityEngine.Mathf.Max(0f, beforeSev - (weight?.Severity ?? 0f));
+			if (removedSev > 0.0001f)
+				RimRound.FatteningRig.BioRanchingUtility.SpawnLiposuctionTallow(pawn, Utilities.HediffUtility.SeverityToKilosWithoutBaseWeight(removedSev));
 		}
 
 		private static float fatRemovedMultiplier = 0.2f;

@@ -23,7 +23,8 @@ namespace RimRound.FatteningRig
         SpacerChassisRetrofit = 8,
         PharmaInfusionBus = 9,
         DairyVacuumExtractor = 10,
-        CaloriumExtractionUnit = 11
+        CaloriumExtractionUnit = 11,
+        BioHarvestingArm = 12
     }
 
     public enum IFPChassisTier : byte
@@ -219,6 +220,14 @@ namespace RimRound.FatteningRig
                 prereq: IFPModuleId.PrecisionSlurryRegulator),
 
             new IFPModuleSpec(
+                IFPModuleId.BioHarvestingArm, "BioHarvestingArm", "Automated Bio-Excision Arm", "Metabolism", 2,
+                "RR_Research_IFP_AdvancedDigestion",
+                "Auto-harvests adipose/neutroamine growths + Pharma life-support",
+                "Questionable-ethics surgical manipulator bolted to the south-east cradle rail. Automatically excises mature Adipose Growth Catalyst & Lipid-Neutroamine Gland sacs (plus War Crimes Expanded 2 growths if installed!) into racial meat, leather, tallow, Prime Marbled Cuts, or Neutroamine. While linked to an active Pharma Manifold, suppresses chemical organ wear so subjects stay stable long-term.",
+                steel: 55, plasteel: 15, indComp: 3, spacerComp: 0, bioferrite: 0, workAmount: 480,
+                prereq: IFPModuleId.PharmaInfusionBus),
+
+            new IFPModuleSpec(
                 IFPModuleId.PharmaInfusionBus, "PharmaInfusionBus", "Precision Pharma Infusion Bus", "Metabolism", 1,
                 "RR_Research_IFP_Metabolism",
                 "Micro-dosing IV bus (-50% drug use, +comfort & +15% gel flow)",
@@ -362,7 +371,7 @@ namespace RimRound.FatteningRig
             new IFPTechNodeInfo(
                 "RR_Research_IFP_AdvancedDigestion", "Advanced digestion", "Tier II", 2, 1, 6500f, 650f, false,
                 new[] { "RR_Research_IFP_Metabolism" },
-                "Unlocks Parenteral Saline Bypass & Nutrient Recovery (+35% efficiency, +125% digestion, +30% gel flow) and Tier II Gastric Relaxant Pharma protocols."),
+                "Unlocks Parenteral Saline Bypass & Nutrient Recovery, Reverse Calorium Extraction, Automated Bio-Excision Arm, questionable-ethics Adipose Catalyst & Neutroamine Gland implants, and Tier II Gastric Relaxant Pharma protocols."),
             new IFPTechNodeInfo(
                 "RR_Research_IFP_SmartController", "Smart controller", "Tier II", 2, 2, 6500f, 650f, false,
                 new[] { "RR_Research_IFP_Monitoring" },

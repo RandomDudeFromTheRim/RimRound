@@ -17,7 +17,8 @@ namespace RimRoundRimatomics
         {
             var harmony = new Harmony("RimRound.RimatomicsCompat");
             harmony.PatchAll();
-            Log.Message("[RimRoundRimatomics] Loaded Rimatomics compat assembly (Tier 1-3 Gluttonium Cores + Chain-Burst Sabot).");
+            RimatomicsSafetyParity.Register();
+            Log.Message("[RimRoundRimatomics] Loaded Rimatomics compat assembly (Tier 1-3 Gluttonium Cores, Safety Parity, Cooling Plumes, Caloric Turret Mods, ADS, ICBM & Chain-Burst Sabot).");
         }
     }
 

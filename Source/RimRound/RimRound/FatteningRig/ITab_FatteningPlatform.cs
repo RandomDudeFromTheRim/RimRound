@@ -221,17 +221,21 @@ namespace RimRound.FatteningRig
                 Widgets.Label(portrait, "Empty bay");
             Widgets.Label(new Rect(portrait.x, portrait.yMax, portrait.width, 22f), p.HeldPawn?.LabelShortCap.ToString() ?? "");
 
+            int rowCount = (IFPUpgradeCatalog.All.Length + 1) / 2;
+            float rowStep = Mathf.Min(54f, Mathf.Max(42f, (area.height - 68f) / Mathf.Max(1, rowCount)));
+            float nodeH = Mathf.Min(42f, rowStep - 6f);
             for (int i = 0; i < IFPUpgradeCatalog.All.Length; i++)
             {
                 var spec = IFPUpgradeCatalog.All[i];
                 bool left = i % 2 == 0;
-                Rect node = new Rect(left ? area.x : area.xMax - 154f, area.y + 65f + i / 2 * 57f, 154f, 44f);
+                Rect node = new Rect(left ? area.x : area.xMax - 154f, area.y + 62f + (i / 2) * rowStep, 154f, nodeH);
                 bool installed = p.HasModule(spec.Id);
                 bool active = installed && p.Running;
                 switch (spec.Id)
                 {
                     case IFPModuleId.CaloriumExtractionUnit: active &= p.ExtractionFlow; break;
                     case IFPModuleId.DairyVacuumExtractor: active &= p.DairyFlow; break;
+                    case IFPModuleId.BioHarvestingArm: active &= p.BioHarvestFlow || p.GetActiveStabilizationFactor() > 0.25f; break;
                     case IFPModuleId.PrecisionSlurryRegulator:
                     case IFPModuleId.ParenteralSalineBypass: active &= p.Feeding && p.IsPumpingRecently; break;
                     case IFPModuleId.MetabolicAccelerator:
@@ -239,10 +243,10 @@ namespace RimRound.FatteningRig
                     case IFPModuleId.PharmaInfusionBus: active &= p.GetActiveStabilizationFactor() > 0f || p.DairyFlow; break;
                     case IFPModuleId.AnomalousInterface: active &= p.Feeding && p.mode == FatteningPlatformMode.StressLimit; break;
                 }
-                Color tint = active ? (spec.Id == IFPModuleId.CaloriumExtractionUnit ? AccentGold : AccentCyan)
+                Color tint = active ? (spec.Id == IFPModuleId.CaloriumExtractionUnit ? AccentGold : (spec.Id == IFPModuleId.BioHarvestingArm ? AccentCoral : AccentCyan))
                     : installed ? TextMuted : BorderSubtle;
                 Vector2 port = new Vector2(left ? node.xMax : node.x, node.center.y);
-                Vector2 socket = new Vector2(left ? portrait.x : portrait.xMax, center.y + (i / 2 - 2.5f) * 19f);
+                Vector2 socket = new Vector2(left ? portrait.x : portrait.xMax, center.y + (i / 2 - (rowCount - 1) * 0.5f) * 16f);
                 Widgets.DrawLine(port, socket, tint, active ? 2f : 1f);
                 Widgets.DrawBoxSolid(new Rect(socket.x - 2f, socket.y - 2f, 5f, 5f), tint);
                 Widgets.DrawBoxSolid(node, installed ? BgCardAlt : BgCard);

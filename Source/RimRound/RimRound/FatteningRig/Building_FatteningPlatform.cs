@@ -78,6 +78,7 @@ namespace RimRound.FatteningRig
         public float sessionNutritionConsumed = 0f;
         public float lastIncomingDensity = 1.0f;
         public int lastPumpTick = -9999;
+        public int lastBioHarvestTick = -9999;
         public int calibrationTicksRemaining = 0;
         public int blowoutCooldownTicks = 0;
         internal int stageUpJoltTicks = 0;
@@ -138,6 +139,7 @@ namespace RimRound.FatteningRig
         public CompBreakdownable BreakdownComp => breakdownComp ?? (breakdownComp = GetComp<CompBreakdownable>());
         public bool Powered => (PowerComp == null || PowerComp.PowerOn) && (BreakdownComp == null || !BreakdownComp.BrokenDown);
         public bool IsPumpingRecently => Feeding && Find.TickManager != null && (Find.TickManager.TicksGame - lastPumpTick) <= 100;
+        public bool BioHarvestFlow => Running && HasModule(IFPModuleId.BioHarvestingArm) && Find.TickManager != null && (Find.TickManager.TicksGame - lastBioHarvestTick) <= 360;
         public bool IsCalibrated => calibrationTicksRemaining > 0;
 
         public string UnitDisplayName => $"IFP — Unit {(unitSerial > 0 ? unitSerial : 1):D3}";
@@ -1078,6 +1080,13 @@ namespace RimRound.FatteningRig
                     }
                 }
 
+                // Automated Bio-Excision Arm (A2: standalone RimRound bio-harvesting + optional WCE2 synergy!)
+                if (HasModule(IFPModuleId.BioHarvestingArm) && Running && this.IsHashIntervalTick(300))
+                {
+                    if (BioRanchingUtility.TickPlatformBioHarvester(this, held))
+                        lastBioHarvestTick = Find.TickManager?.TicksGame ?? 0;
+                }
+
                 TickFluxOverdrive(held);
                 if (!Occupied || held.Dead || held.Destroyed)
                     return;
@@ -1478,6 +1487,10 @@ namespace RimRound.FatteningRig
             lastPumpTick = Find.TickManager?.TicksGame ?? 0;
             sessionNutritionConsumed += totalConsumed;
 
+            // A1: Sustained dense IFP feeding gradually builds Prime Marbling on organic occupants
+            bool hasNutriGel = held.health?.hediffSet?.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamedSilentFail("RR_SalineDistension")) != null;
+            BioRanchingUtility.AdvancePrimeMarbling(held, effectiveRatio, totalConsumed, hasNutriGel);
+
             // Real risk/reward mode conversion bonus: Stretch (+40%), Overload (+95%), StressLimit (+115%)
             // directly convert extra adipose gain per unit pumped so pushing harder yields visibly faster fattening!
             float modeBonusFrac = mode == FatteningPlatformMode.StressLimit ? 1.15f
@@ -1487,12 +1500,6 @@ namespace RimRound.FatteningRig
             {
                 float bonusSev = Utilities.HediffUtility.NutritionToSeverity(actualStomachNutrition * modeBonusFrac);
                 Utilities.HediffUtility.AddHediffSeverity(Defs.HediffDefOf.RimRound_Weight, held, bonusSev, triggerMessages: true, useWeightMultipliers: true);
-            }
-
-            // Stretch mode gently conditions native RimRound RR_StretchedBeyond stomach resilience!
-            if (mode == FatteningPlatformMode.Stretch && fnd.CurrentFullness >= fnd.SoftLimit * 0.95f && Rand.Chance(0.015f))
-            {
-                HediffComp_SalineDistension.TryAdvanceNativeStretch(held);
             }
 
             // Upgraded IFPs actively neutralize legacy tube-feeding Diluted Acid instead of causing it.

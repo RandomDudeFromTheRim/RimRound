@@ -132,11 +132,14 @@ namespace RimRound.Hediffs
             }
         }
 
+        public const float TearingAtTheSeamsThreshold = 0.75f;
+
         public override void PostRemoved()
         {
             base.PostRemoved();
-            // eased off without bursting: the body stays stretched for good
-            if (pawn == null || pawn.Dead || !pumped || gaveWay || peak < 0.2f)
+            // Only earned if the pawn actually reached "tearing at the seams" (>= 0.75 severity)
+            // and eased all the way back down without bursting or rupturing.
+            if (pawn == null || pawn.Dead || gaveWay || peak < TearingAtTheSeamsThreshold)
                 return;
             Hediff s = pawn.health.hediffSet.GetFirstHediffOfDef(Defs.HediffDefOf.RR_StretchedBeyond);
             if (s == null)
@@ -149,8 +152,13 @@ namespace RimRound.Hediffs
             {
                 s.Severity += 1f;
             }
+            else
+            {
+                return;
+            }
+            string verb = pumped ? "pumped" : "pushed";
             Find.LetterStack.ReceiveLetter("Stretched beyond",
-                $"{pawn.LabelShort} was pumped past the point that should have burst {pawn.ProObj()} - and held. The strain has eased, and {pawn.Possessive()} body has stretched to hold everything it was given.\n\n{pawn.ProSubj().CapitalizeFirst()} could take even more before bursting now.",
+                $"{pawn.LabelShort} was {verb} all the way to tearing at the seams — and held without bursting. The strain has eased, and {pawn.Possessive()} body has permanently stretched to handle even more.\n\n{pawn.ProSubj().CapitalizeFirst()} can now endure an extra Gelatinous tier before bursting (level {Mathf.RoundToInt(s.Severity)}/{MaxStretched}).",
                 LetterDefOf.PositiveEvent, new LookTargets(pawn));
         }
 

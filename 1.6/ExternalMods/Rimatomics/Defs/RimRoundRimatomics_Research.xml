@@ -226,4 +226,199 @@
     <GatherDataFor>RR_VoidSabot</GatherDataFor>
   </Def>
 
+  <!-- ====================================================================== -->
+  <!-- B1: Rimatomics Research Tree: Caloric Denial System (Gluttonium ADS)   -->
+  <!-- ====================================================================== -->
+
+  <Def Class="RimRoundRimatomics.RimatomicResearchDef_AllPrereqs">
+    <defName>RR_Rimatomics_CaloricADS</defName>
+    <ResearchLabel>Caloric ADS</ResearchLabel>
+    <ProjTypeLabel>Energy Weapon</ProjTypeLabel>
+    <ResearchDesc>Adapt the RA-22 Active Denial System to run on pressurized Lead-Lined Gluttonium Flux (45 Flux/pulse) and PPC power. Projects an over-the-wall magenta microwave cone that non-lethally inflates organic raiders into helpless immobile capture targets (75% temporary capture-bloat over ~15h, 25% permanent) while ignoring Androids.</ResearchDesc>
+    <ResearchDescDisc>You can now construct RA-22G Caloric ADS dishes in the Rimatomics architect tab. Pipe Lead-Lined Gluttonium Flux and link SACS + PPC to operate.</ResearchDescDisc>
+    <price>1400</price>
+    <previewImageURL>Things/Building/Complex/RR_CaloricADS_Icon</previewImageURL>
+    <prerequisites>
+      <li>ADS</li>
+      <li>RR_Rimatomics_IsotopeCore</li>
+    </prerequisites>
+    <Steps>
+      <li>RR_RimaStep_CaloricADS_Study</li>
+      <li>RR_RimaStep_CaloricADS_Build</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_CaloricADS_Study</defName>
+    <PointCost>900</PointCost>
+    <label>Research caloric microwave waveguides</label>
+    <description>Calibrate non-lethal Gluttonium microwave waveguides on the Rimatomics Research Bench to unlock the RA-22G Caloric ADS dish.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>7</SkillLevel>
+    <Unlocks>
+      <li>RR_GluttoniumADS</li>
+    </Unlocks>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_CaloricADS_Build</defName>
+    <label>Construct a Caloric ADS dish</label>
+    <description>Build an RA-22G Caloric ADS dish and plumb it to Lead-Lined Gluttonium Flux conduits + PPC power.</description>
+    <RequiredThings>
+      <li>RR_GluttoniumADS</li>
+    </RequiredThings>
+  </Def>
+
+  <!-- ====================================================================== -->
+  <!-- B3: Native Rimatomics Energy Weapon Gluttonium Upgrade Modules         -->
+  <!--     (Cheap, fast, single-step upgrades strictly gated per weapon!)     -->
+  <!-- ====================================================================== -->
+
+  <Def Class="RimRoundRimatomics.RimatomicResearchDef_AllPrereqs">
+    <defName>RR_Rimatomics_TeslaCaloric</defName>
+    <ResearchLabel>Adipose Arc Modulator</ResearchLabel>
+    <UnlockStep>RR_RimaStep_TeslaCaloric_1</UnlockStep>
+    <Upgrade>true</Upgrade>
+    <part>RR_TeslaFluxCoil</part>
+    <ProjTypeLabel>Upgrade</ProjTypeLabel>
+    <stats>
+      <li>Unlocks toggleable Caloric Flux Arcs (chains up to 4 targets, ~220 Wd PPC)</li>
+    </stats>
+    <ResearchDesc>Engineer an affordable Gluttonium arc modulator (12 Gluttonium, 20 Plasteel, 1 Comp) for Rimatomics Tesla Coils. Lets you toggle between lethal lightning and cheap chaining magenta Caloric Flux Arcs (~220 Wd PPC) that bloat clustered organic raiders without harming Androids.</ResearchDesc>
+    <ResearchDescDisc>You can now craft Adipose Arc Modulators at the Rimatomics Machining Table and install them directly into any Tesla Coil.</ResearchDescDisc>
+    <price>700</price>
+    <previewImageURL>Things/Item/Resource/RR_TeslaFluxCoil</previewImageURL>
+    <prerequisites>
+      <li>TeslaCoil</li>
+      <li>RR_Rimatomics_IsotopeCore</li>
+    </prerequisites>
+    <Steps>
+      <li>RR_RimaStep_TeslaCaloric_1</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_TeslaCaloric_1</defName>
+    <PointCost>600</PointCost>
+    <label>Design Adipose Arc Modulator</label>
+    <description>Adapt Tesla Coil arc coils for low-PPC Gluttonium caloric discharges.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>7</SkillLevel>
+    <RecipeUnlocks>
+      <li>Make_RR_TeslaFluxCoil</li>
+    </RecipeUnlocks>
+  </Def>
+
+  <Def Class="RimRoundRimatomics.RimatomicResearchDef_AllPrereqs">
+    <defName>RR_Rimatomics_ObeliskCaloric</defName>
+    <ResearchLabel>Caloric Prism Lens</ResearchLabel>
+    <UnlockStep>RR_RimaStep_ObeliskCaloric_1</UnlockStep>
+    <Upgrade>true</Upgrade>
+    <part>RR_ObeliskCaloricLens</part>
+    <ProjTypeLabel>Upgrade</ProjTypeLabel>
+    <stats>
+      <li>Unlocks toggleable Armor-Piercing Caloric Beam (~380 Wd PPC)</li>
+    </stats>
+    <ResearchDesc>Craft a faceted Gluttonium optical prism (15 Gluttonium, 20 Plasteel, 1 Comp) for Rimatomics Obelisks. Unlocks toggleable Caloric Prism Beam mode (~380 Wd PPC) that punches through heavy armor to rapidly inflate high-value targets instead of vaporizing them.</ResearchDesc>
+    <ResearchDescDisc>You can now craft Caloric Prism Lenses at the Rimatomics Machining Table and install them into any Obelisk.</ResearchDescDisc>
+    <price>850</price>
+    <previewImageURL>Things/Item/Resource/RR_ObeliskCaloricLens</previewImageURL>
+    <prerequisites>
+      <li>Obelisk</li>
+      <li>RR_Rimatomics_IsotopeCore</li>
+    </prerequisites>
+    <Steps>
+      <li>RR_RimaStep_ObeliskCaloric_1</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_ObeliskCaloric_1</defName>
+    <PointCost>700</PointCost>
+    <label>Design Caloric Prism Lens</label>
+    <description>Calibrate Gluttonium prism optics for low-PPC Obelisk caloric beams.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>7</SkillLevel>
+    <RecipeUnlocks>
+      <li>Make_RR_ObeliskCaloricLens</li>
+    </RecipeUnlocks>
+  </Def>
+
+  <Def Class="RimRoundRimatomics.RimatomicResearchDef_AllPrereqs">
+    <defName>RR_Rimatomics_MarauderCaloric</defName>
+    <ResearchLabel>Caloric Plasma Modulator</ResearchLabel>
+    <UnlockStep>RR_RimaStep_MarauderCaloric_1</UnlockStep>
+    <Upgrade>true</Upgrade>
+    <part>RR_MarauderCaloricCore</part>
+    <ProjTypeLabel>Upgrade</ProjTypeLabel>
+    <stats>
+      <li>Unlocks toggleable Caloric Plasma Toroids (fattening gas splash, ~160 Wd PPC)</li>
+    </stats>
+    <ResearchDesc>Build a Gluttonium plasma modulator (18 Gluttonium, 25 Plasteel, 2 Comp) for Rimatomics Marauders. Unlocks toggleable Caloric Plasma mode (~160 Wd PPC per toroid) that splashes fattening gas and rapid weight gain across siege camps without destroying loot.</ResearchDesc>
+    <ResearchDescDisc>You can now craft Caloric Plasma Modulators at the Rimatomics Machining Table and install them into any Marauder.</ResearchDescDisc>
+    <price>950</price>
+    <previewImageURL>Things/Item/Resource/RR_MarauderCaloricCore</previewImageURL>
+    <prerequisites>
+      <li>Marauder</li>
+      <li>RR_Rimatomics_IsotopeCore</li>
+    </prerequisites>
+    <Steps>
+      <li>RR_RimaStep_MarauderCaloric_1</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_MarauderCaloric_1</defName>
+    <PointCost>750</PointCost>
+    <label>Design Caloric Plasma Modulator</label>
+    <description>Adapt Marauder plasma rails for cheap caloric toroid volleys.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>8</SkillLevel>
+    <RecipeUnlocks>
+      <li>Make_RR_MarauderCaloricCore</li>
+    </RecipeUnlocks>
+  </Def>
+
+  <!-- ====================================================================== -->
+  <!-- B5: Liberator Caloric Saturation ICBM (Cheaper than a Nuke!)           -->
+  <!-- ====================================================================== -->
+
+  <Def Class="RimRoundRimatomics.RimatomicResearchDef_AllPrereqs">
+    <defName>RR_Rimatomics_CaloricICBM</defName>
+    <ResearchLabel>Caloric Saturation ICBM</ResearchLabel>
+    <ProjTypeLabel>Energy Weapon</ProjTypeLabel>
+    <ResearchDesc>Weaponize pressurized Gluttonium aerosol inside an affordable Liberator warhead (28 Gluttonium, 55 Steel, 2 Comp, 35 Chemfuel — no Plutonium needed!). Detonation inflicts severe +120 to +440 kg bloat across 42 cells plus multi-day Severe Gluttonium Fallout while leaving buildings and loot intact. Firing at an enemy world settlement pre-bloats defenders for effortless capture!</ResearchDesc>
+    <ResearchDescDisc>You can now fabricate Gluttonium Saturation Warheads at the Rimatomics Machining Table (or Gluttonium Fabricator) and arm them directly inside any Liberator Missile Silo.</ResearchDescDisc>
+    <price>1800</price>
+    <previewImageURL>Things/Item/Resource/RR_GluttoniumWarhead</previewImageURL>
+    <prerequisites>
+      <li>ICBM</li>
+      <li>RR_Rimatomics_IsotopeCore</li>
+    </prerequisites>
+    <Steps>
+      <li>RR_RimaStep_CaloricICBM_Study</li>
+      <li>RR_RimaStep_CaloricICBM_Test</li>
+    </Steps>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_CaloricICBM_Study</defName>
+    <PointCost>1200</PointCost>
+    <label>Engineer caloric saturation warheads</label>
+    <description>Design pressurized aerosol dispersion cones and cheap chemfuel boosters for Gluttonium Saturation Warheads.</description>
+    <WorkType>Research</WorkType>
+    <SkillLevel>8</SkillLevel>
+    <RecipeUnlocks>
+      <li>Make_RR_GluttoniumWarhead</li>
+    </RecipeUnlocks>
+  </Def>
+
+  <Def Class="Rimatomics.ResearchStepDef">
+    <defName>RR_RimaStep_CaloricICBM_Test</defName>
+    <PointCost>50</PointCost>
+    <label>Test-launch a Caloric Saturation ICBM</label>
+    <description>Arm a Gluttonium Saturation Warhead in a Liberator Missile Silo and perform a live test launch.</description>
+    <GatherDataFor>RR_CaloricICBM</GatherDataFor>
+  </Def>
+
 </Defs>

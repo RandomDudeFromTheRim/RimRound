@@ -420,19 +420,15 @@ namespace RimRound.FatteningRig
                     useWeightMultipliers: false);
                 RefreshPawnSprite();
             }
-
-            // Safely condition native RimRound RR_StretchedBeyond capacity over time!
-            stretchConditioningProgress += surge ? 0.022f : 0.010f;
-            if (stretchConditioningProgress >= 1.0f)
-            {
-                stretchConditioningProgress = 0f;
-                TryAdvanceNativeStretch(Pawn);
-            }
         }
 
         internal static void TryAdvanceNativeStretch(Pawn pawn)
         {
             if (pawn?.health?.hediffSet == null || Defs.HediffDefOf.RR_StretchedBeyond == null)
+                return;
+            // Guardrail: RR_StretchedBeyond is strictly earned by surviving "tearing at the seams" (>= 0.75 RR_Overfilled).
+            Hediff over = pawn.health.hediffSet.GetFirstHediffOfDef(Defs.HediffDefOf.RR_Overfilled);
+            if (over == null || over.Severity < Hediffs.Hediff_RROverfilled.TearingAtTheSeamsThreshold)
                 return;
             int curLevel = Hediffs.Hediff_RROverfilled.StretchedLevel(pawn);
             if (curLevel >= Hediffs.Hediff_RROverfilled.MaxStretched)
@@ -755,6 +751,8 @@ namespace RimRound.FatteningRig
                         FuelComp.ConsumeFuel(0.02f);
                         liters = 2.0f * densityBonusMult;
                     }
+                    if (Things.Building_CaloriumBathVat.HasActiveFluxBathNear(Map, Position, 4.5f))
+                        liters *= 1.25f;
                     AddGelToTank(liters, 1.0f);
                     return true;
                 }

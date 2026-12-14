@@ -213,6 +213,10 @@ namespace RimRoundRimatomics
                 bool voidSpill = hasVoidRods && FinalFlux >= 0.45f;
                 FluxLogisticsUtility.ApplyFluxDose(p, dose, gasPressureDose: 0f, isVoidFlux: voidSpill);
             }
+
+            // B6: Notify Rimatomics Radiation Detectors in range of active Gluttonium/Void flux!
+            if (peakDose > 0.02f)
+                FluxLogisticsUtility.NotifyFluxFieldEmitted(Map, Position, fieldRadius, peakDose * 45f);
         }
 
         private void TickVoidRodSideEffects(int voidRods)

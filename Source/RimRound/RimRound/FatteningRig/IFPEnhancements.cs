@@ -560,6 +560,7 @@ namespace RimRound.FatteningRig
         private static readonly Material MatCaloriumSiphon = MaterialPool.MatFrom(ModTexRoot + "RR_IFPMod_CaloriumSiphon", ShaderDatabase.Cutout);
         private static readonly Material MatAnomalyNode = MaterialPool.MatFrom(ModTexRoot + "RR_IFPMod_AnomalyNode", ShaderDatabase.Cutout);
         private static readonly Material MatSpacerPylon = MaterialPool.MatFrom(ModTexRoot + "RR_IFPMod_SpacerPylon", ShaderDatabase.Cutout);
+        private static readonly Material MatBioHarvester = MaterialPool.MatFrom(ModTexRoot + "RR_IFPMod_BioHarvester", ShaderDatabase.Cutout);
 
         // Dynamic animated beam / hose accent materials (only for live energy/fluid motion)
         private static readonly Material ScanLaserMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.28f, 0.95f, 0.96f, 0.22f));
@@ -676,6 +677,19 @@ namespace RimRound.FatteningRig
                 DrawAttachment(mount, new Vector2(0.48f * s, 0.48f * s), MatMaintTurret);
                 float armRot = active ? (Mathf.Sin(t * 1.85f) * 34f) : 0f;
                 DrawAttachment(mount + Vector3.up * 0.012f, new Vector2(0.68f * s, 0.68f * s), MatMaintArm, armRot);
+            }
+
+            // 4d. Automated Bio-Excision Arm (South-East surgical rim housing)
+            if (p.HasModule(IFPModuleId.BioHarvestingArm))
+            {
+                Vector3 bhPos = new Vector3(drawLoc.x + 0.64f * padScale, yRim + 0.012f, drawLoc.z - 1.24f * padScale);
+                float bhPulse = p.BioHarvestFlow ? (1f + 0.04f * Mathf.Sin(t * 12f)) : 1f;
+                DrawAttachment(bhPos, new Vector2(0.56f * s * bhPulse, 0.50f * s * bhPulse), MatBioHarvester);
+                if (p.BioHarvestFlow && p.Occupied)
+                {
+                    Vector3 target = new Vector3(drawLoc.x + 0.14f * s, drawLoc.y + 0.125f, drawLoc.z - 0.12f * s);
+                    GenDraw.DrawLineBetween(bhPos + Vector3.up * 0.01f, target, ScanLaserCoreMat, 0.055f);
+                }
             }
 
             // 5. North Rim (3 exclusive slots: Left -0.78, Center 0.0, Right +0.76)

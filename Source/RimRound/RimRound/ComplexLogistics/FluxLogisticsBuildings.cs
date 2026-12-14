@@ -28,6 +28,40 @@ namespace RimRound.ComplexLogistics
         public const string DairyNetDefName = "RR_DairyPipeNet";
         public const string StabilizerNetDefName = "RR_StabilizerPipeNet";
 
+        /// <summary>External mod hooks (e.g. Rimatomics RadSuit/MOPP/PotassiumIodide) returning 0..1 Flux shielding.</summary>
+        public static readonly List<Func<Pawn, float>> CustomFluxProtectionEvaluators = new List<Func<Pawn, float>>();
+
+        /// <summary>External mod hooks (e.g. Rimatomics Building_RadDetector) notified when a Flux field pulses.</summary>
+        public static readonly List<Action<Map, IntVec3, float, float>> OnFluxFieldEmitted = new List<Action<Map, IntVec3, float, float>>();
+
+        public static float GetExternalFluxProtection(Pawn p)
+        {
+            if (p == null || CustomFluxProtectionEvaluators.Count == 0)
+                return 0f;
+            float best = 0f;
+            for (int i = 0; i < CustomFluxProtectionEvaluators.Count; i++)
+            {
+                try
+                {
+                    float val = Mathf.Clamp01(CustomFluxProtectionEvaluators[i](p));
+                    if (val > best)
+                        best = val;
+                }
+                catch { }
+            }
+            return best;
+        }
+
+        public static void NotifyFluxFieldEmitted(Map map, IntVec3 pos, float radius, float strength)
+        {
+            if (map == null || strength <= 0f || OnFluxFieldEmitted.Count == 0)
+                return;
+            for (int i = 0; i < OnFluxFieldEmitted.Count; i++)
+            {
+                try { OnFluxFieldEmitted[i](map, pos, radius, strength); } catch { }
+            }
+        }
+
         public static PipeSystem.CompResource GetPipeComp(Thing thing, string netDefName)
         {
             if (!(thing is ThingWithComps twc) || twc.AllComps == null)
@@ -146,7 +180,9 @@ namespace RimRound.ComplexLogistics
 
             bool organic = Hediff_GluttoniumExposure.SupportsGluttoniumWeightGain(p);
             float resist = organic ? Mathf.Clamp01(p.GetStatValue(StatDefOf.ToxicResistance)) : 0f;
-            float effExp = exposureDose * (organic ? (1f - resist) : 2.1f);
+            float extShield = organic ? GetExternalFluxProtection(p) : 0f;
+            float totalResist = Mathf.Clamp01(1f - (1f - resist) * (1f - extShield));
+            float effExp = exposureDose * (organic ? (1f - totalResist) : 2.1f);
             float maxCap = organic ? 1.5f : 5.0f;
 
             if (effExp > 0.0005f)

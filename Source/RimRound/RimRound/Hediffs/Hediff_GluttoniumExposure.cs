@@ -14,6 +14,7 @@ namespace RimRound.Hediffs
 
         public static readonly List<Predicate<Pawn>> CustomWeightSupportCheckers = new List<Predicate<Pawn>>();
         public static readonly List<CustomGluttoniumWeightHandler> CustomWeightHandlers = new List<CustomGluttoniumWeightHandler>();
+        public static readonly List<Func<Pawn, float>> CustomExposureDecayMultipliers = new List<Func<Pawn, float>>();
 
         int ticksUntilNextWG = 0;
 
@@ -101,6 +102,10 @@ namespace RimRound.Hediffs
             }
 
             float decay = supportsWeight ? 0.001f : 0.0008f;
+            for (int i = 0; i < CustomExposureDecayMultipliers.Count; i++)
+            {
+                try { decay *= Mathf.Max(0.1f, CustomExposureDecayMultipliers[i](pawn)); } catch { }
+            }
             this.Severity = Mathf.Max(0f, this.Severity - decay);
             if (this.Severity <= 0f)
             {
@@ -143,12 +148,14 @@ namespace RimRound.Hediffs
                     continue;
 
                 float toxicRes = Mathf.Clamp01(other.GetStatValue(StatDefOf.ToxicResistance));
-                if (toxicRes >= 1f)
+                float extShield = ComplexLogistics.FluxLogisticsUtility.GetExternalFluxProtection(other);
+                float combinedRes = Mathf.Clamp01(1f - (1f - toxicRes) * (1f - extShield));
+                if (combinedRes >= 0.99f)
                     continue;
 
                 float dist = Mathf.Sqrt(distSq);
                 float attenuation = Mathf.Clamp01(1f - dist / (radius + 0.5f));
-                float dose = baseDose * attenuation * (1f - toxicRes);
+                float dose = baseDose * attenuation * (1f - combinedRes);
                 if (dose <= 0.0001f)
                     continue;
 

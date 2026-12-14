@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- B2 & B5: Gluttonium Fallout GameCondition (Ambient WG Toxic-Fallout    -->
+  <!-- Alternative driven by Cooling Tower Open-Loop Venting or Caloric ICBMs)-->
+  <!-- ====================================================================== -->
+
+  <GameConditionDef>
+    <defName>RR_GluttoniumFallout</defName>
+    <conditionClass>RimRound.Incidents.GameCondition_GluttoniumFallout</conditionClass>
+    <label>gluttonium fallout</label>
+    <description>A luminous magenta cloud of aerosolized gluttonium isotopes hangs over the region.\n\nAnyone outdoors without a roof, sealed Radiation/MOPP suit, or non-flesh immunity absorbs heavy gluttonium exposure and steadily gains weight over time. Unlike toxic fallout, it spares crops and androids — turning the exterior into an industrial fattening zone.</description>
+    <endMessage>The gluttonium fallout plume has dispersed.</endMessage>
+    <letterText>An atmospheric cloud of aerosolized gluttonium isotopes has blanketed the area.\n\nUnroofed organic pawns will absorb gluttonium exposure and steadily gain weight unless sheltered indoors, protected by Radiation/MOPP gear, or medicated with Potassium Iodide.</letterText>
+    <letterDef>ThreatSmall</letterDef>
+    <canBePermanent>true</canBePermanent>
+  </GameConditionDef>
+</Defs>

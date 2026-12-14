@@ -1,0 +1,557 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- A1 & A2: Weight-Scaled Butchery, IFP Prime Marbling & Standalone       -->
+  <!-- Questionable-Ethics Bio-Harvesting (zero WCE2 dependency, with bonus   -->
+  <!-- synergy when War Crimes Expanded 2 Core is also installed).            -->
+  <!-- ====================================================================== -->
+
+  <!-- Rendered Adipose Tallow (always loaded, usable in FoodNet, cooking, Chemfuel) -->
+  <ThingDef ParentName="OrganicProductBase">
+    <defName>RR_RenderedTallow</defName>
+    <label>rendered tallow</label>
+    <description>Dense, pale-gold cakes of rendered adipose fat obtained from liposuction, bio-harvesting, or butchering heavily fattened subjects. Too rich to eat comfortably raw, but valuable for dense FoodNet slurry, cooking, or cracking into industrial Chemfuel.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_RenderedTallow</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <socialPropernessMatters>true</socialPropernessMatters>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>1.8</MarketValue>
+      <Mass>0.04</Mass>
+      <Nutrition>0.06</Nutrition>
+      <Flammability>1.5</Flammability>
+      <FoodPoisonChanceFixedHuman>0.01</FoodPoisonChanceFixedHuman>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Rottable">
+        <daysToRotStart>35</daysToRotStart>
+        <rotDestroys>true</rotDestroys>
+      </li>
+      <li Class="RimRound.Comps.CompProperties_FoodItems_NutritionDensity">
+        <compClass>RimRound.Comps.ThingComp_FoodItems_NutritionDensity</compClass>
+        <fullnessToNutritionRatio>0.45</fullnessToNutritionRatio>
+      </li>
+    </comps>
+    <ingestible>
+      <foodType>AnimalProduct</foodType>
+      <preferability>RawBad</preferability>
+      <ingestEffect>EatMeat</ingestEffect>
+      <ingestSound>RawMeat_Eat</ingestSound>
+    </ingestible>
+    <thingCategories>
+      <li>AnimalProductRaw</li>
+    </thingCategories>
+    <tradeTags>
+      <li>ExoticMisc</li>
+    </tradeTags>
+  </ThingDef>
+
+  <!-- Prime Marbled Cut (gourmet luxury yield from IFP-marbled subjects) -->
+  <ThingDef ParentName="OrganicProductBase">
+    <defName>RR_MarbledPrimeCut</defName>
+    <label>prime marbled cut</label>
+    <description>An extraordinarily rich, intricately marbled luxury cut conditioned through sustained high-density Industrial Fattening Platform feeding. Prized by glitterworld epicures and exotic traders for high silver value, lavish meals, or ultra-dense FoodNet slurry.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_MarbledPrimeCut</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <socialPropernessMatters>true</socialPropernessMatters>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <MarketValue>6.2</MarketValue>
+      <Mass>0.04</Mass>
+      <Nutrition>0.08</Nutrition>
+      <Flammability>0.5</Flammability>
+      <FoodPoisonChanceFixedHuman>0.0</FoodPoisonChanceFixedHuman>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Rottable">
+        <daysToRotStart>4</daysToRotStart>
+        <rotDestroys>true</rotDestroys>
+      </li>
+      <li Class="RimRound.Comps.CompProperties_FoodItems_NutritionDensity">
+        <compClass>RimRound.Comps.ThingComp_FoodItems_NutritionDensity</compClass>
+        <fullnessToNutritionRatio>0.40</fullnessToNutritionRatio>
+      </li>
+    </comps>
+    <ingestible>
+      <foodType>Meat</foodType>
+      <preferability>RawBad</preferability>
+      <tasteThought>RR_Thought_AtePrimeMarbledCut</tasteThought>
+      <ingestEffect>EatMeat</ingestEffect>
+      <ingestSound>RawMeat_Eat</ingestSound>
+    </ingestible>
+    <thingCategories>
+      <li>MeatRaw</li>
+    </thingCategories>
+    <tradeTags>
+      <li>ExoticMisc</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_AtePrimeMarbledCut</defName>
+    <durationDays>0.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>ate prime marbled cut</label>
+        <description>Rich, meltingly tender, and decadent beyond belief.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- Tallow -> Chemfuel Refinery Recipe -->
+  <RecipeDef>
+    <defName>RR_Recipe_TallowToChemfuel</defName>
+    <label>render tallow into chemfuel</label>
+    <description>Hydro-crack 25 rendered tallow cakes into 18 units of industrial Chemfuel.</description>
+    <jobString>Refining tallow into chemfuel.</jobString>
+    <workAmount>550</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Cremate</effectWorking>
+    <soundWorking>Recipe_Cremate</soundWorking>
+    <ingredients>
+      <li>
+        <filter><thingDefs><li>RR_RenderedTallow</li></thingDefs></filter>
+        <count>25</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs><li>RR_RenderedTallow</li></thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <Chemfuel>18</Chemfuel>
+    </products>
+    <recipeUsers>
+      <li>BiofuelRefinery</li>
+    </recipeUsers>
+  </RecipeDef>
+
+  <!-- ====================================================================== -->
+  <!-- A1: IFP Prime Marbling Hediff                                          -->
+  <!-- ====================================================================== -->
+  <HediffDef>
+    <defName>RR_PrimeMarbling</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>prime marbling</label>
+    <description>Sustained high-density slurry and polymer conditioning on an Industrial Fattening Platform has woven rich intramuscular adipose marbling throughout this body.\n\nIncreases butcher meat/tallow yields and upgrades a portion of butchered or bio-harvested meat into high-value Prime Marbled Cuts. Slowly fades if left off-platform.</description>
+    <defaultLabelColor>(0.96, 0.76, 0.56)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>0.01</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-0.025</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>lightly marbled</label>
+      </li>
+      <li>
+        <minSeverity>0.30</minSeverity>
+        <label>well-marbled</label>
+      </li>
+      <li>
+        <minSeverity>0.65</minSeverity>
+        <label>prime marbled</label>
+      </li>
+      <li>
+        <minSeverity>0.90</minSeverity>
+        <label>exquisite grade</label>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ====================================================================== -->
+  <!-- A2: Standalone Questionable-Ethics Bio-Harvesting Implants & Growths   -->
+  <!-- ====================================================================== -->
+
+  <!-- Craftable Implant Item: Adipose Growth Catalyst -->
+  <ThingDef ParentName="BodyPartBionicBase">
+    <defName>RR_AdiposeGrowthCatalyst</defName>
+    <label>adipose growth catalyst</label>
+    <description>A questionable-ethics subdermal bioreactor implanted into the torso. Diverts surplus body fat and IFP slurry into rapidly regenerating marbled adipose growths that can be surgically excised (or automatically harvested by an IFP Automated Bio-Excision Arm) for racial meat, leather, rendered tallow, and Prime Marbled Cuts.\n\nProlonged operation without IFP Pharma Stabilization risks chemical organ wear.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_BioCatalystImplant</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>480</MarketValue>
+      <Mass>1.2</Mass>
+    </statBases>
+    <costList>
+      <Steel>35</Steel>
+      <Plasteel>15</Plasteel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+      <Neutroamine>6</Neutroamine>
+      <RR_Gluttonium>4</RR_Gluttonium>
+    </costList>
+    <recipeMaker>
+      <workAmount>3600</workAmount>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <recipeUsers>
+        <li>TableMachining</li>
+        <li>DrugLab</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Crafting>6</Crafting>
+        <Medicine>5</Medicine>
+      </skillRequirements>
+      <researchPrerequisite>RR_Research_IndustrialFatteningRig</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_AdvancedDigestion</techId>
+        <techLabel>Advanced digestion (IFP Tier II)</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Craftable Implant Item: Lipid-Neutroamine Bioreactor Gland -->
+  <ThingDef ParentName="BodyPartBionicBase">
+    <defName>RR_NeutroamineGland</defName>
+    <label>lipid-neutroamine gland</label>
+    <description>A questionable-ethics biosynthetic gland implanted into the torso. Converts excess dietary lipids and body mass into harvestable Neutroamine sacs. Grows much faster on heavily fattened IFP subjects.\n\nUnstabilized hosts risk chemical organ strain over time; pair with an IFP Pharma Manifold and Automated Bio-Excision Arm for safe long-term production.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_NeutroamineGlandImplant</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>620</MarketValue>
+      <Mass>1.1</Mass>
+    </statBases>
+    <costList>
+      <Steel>30</Steel>
+      <Plasteel>15</Plasteel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+      <Neutroamine>12</Neutroamine>
+      <RR_Gluttonium>6</RR_Gluttonium>
+    </costList>
+    <recipeMaker>
+      <workAmount>4200</workAmount>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <recipeUsers>
+        <li>TableMachining</li>
+        <li>DrugLab</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Crafting>7</Crafting>
+        <Medicine>6</Medicine>
+      </skillRequirements>
+      <researchPrerequisite>RR_Research_IndustrialFatteningRig</researchPrerequisite>
+    </recipeMaker>
+    <modExtensions>
+      <li Class="RimRound.FatteningRig.DefModExtension_ComplexTechReq">
+        <techId>RR_Research_IFP_AdvancedDigestion</techId>
+        <techLabel>Advanced digestion (IFP Tier II)</techLabel>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Implant Hediff: Adipose Growth Catalyst -->
+  <HediffDef>
+    <defName>RR_AdiposeCatalystImplant</defName>
+    <hediffClass>RimRound.FatteningRig.Hediff_BioCatalystImplant</hediffClass>
+    <label>adipose growth catalyst</label>
+    <labelNoun>an adipose growth catalyst</labelNoun>
+    <description>A subdermal bioreactor diverting surplus calories and fat reserves into harvestable marbled biomass growths. Stable while supported by an IFP Pharma Manifold; risks gradual chemical wear if left unstabilized.</description>
+    <defaultLabelColor>(0.88, 0.44, 0.44)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>RR_AdiposeGrowthCatalyst</spawnThingOnRemoved>
+    <stages>
+      <li>
+        <painOffset>0.08</painOffset>
+        <hungerRateFactor>1.18</hungerRateFactor>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Implant Hediff: Lipid-Neutroamine Bioreactor Gland -->
+  <HediffDef>
+    <defName>RR_NeutroamineGlandImplant</defName>
+    <hediffClass>RimRound.FatteningRig.Hediff_BioCatalystImplant</hediffClass>
+    <label>lipid-neutroamine gland</label>
+    <labelNoun>a lipid-neutroamine gland</labelNoun>
+    <description>A biosynthetic bioreactor converting excess adipose reserves into harvestable Neutroamine sacs. Stable while supported by an IFP Pharma Manifold; risks chemical organ wear if left unstabilized.</description>
+    <defaultLabelColor>(0.42, 0.78, 0.88)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>RR_NeutroamineGland</spawnThingOnRemoved>
+    <stages>
+      <li>
+        <painOffset>0.12</painOffset>
+        <hungerRateFactor>1.30</hungerRateFactor>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Harvestable Growth Hediff: Marbled Adipose Growth -->
+  <HediffDef>
+    <defName>RR_MarbledGrowth</defName>
+    <hediffClass>RimRound.FatteningRig.Hediff_HarvestableGrowth</hediffClass>
+    <label>marbled adipose growth</label>
+    <labelNoun>a marbled adipose growth</labelNoun>
+    <description>A dense, richly marbled lobe of adipose-muscle tissue induced by an Adipose Growth Catalyst. Siphons surplus fullness and body fat to mature rapidly on heavily fattened subjects. Excise surgically or via an IFP Automated Bio-Excision Arm to harvest racial meat, leather, rendered tallow, and Prime Marbled Cuts.</description>
+    <defaultLabelColor>(0.92, 0.56, 0.52)</defaultLabelColor>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <minSeverity>0.001</minSeverity>
+    <initialSeverity>0.05</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <stages>
+      <li>
+        <minSeverity>0.001</minSeverity>
+        <label>budding</label>
+        <painOffset>0.02</painOffset>
+        <statOffsets>
+          <MeatAmount>6</MeatAmount>
+          <LeatherAmount>3</LeatherAmount>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.35</minSeverity>
+        <label>swelling</label>
+        <painOffset>0.05</painOffset>
+        <statOffsets>
+          <MeatAmount>15</MeatAmount>
+          <LeatherAmount>6</LeatherAmount>
+          <MoveSpeed>-0.08</MoveSpeed>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.70</minSeverity>
+        <label>plump</label>
+        <painOffset>0.09</painOffset>
+        <statOffsets>
+          <MeatAmount>26</MeatAmount>
+          <LeatherAmount>10</LeatherAmount>
+          <MoveSpeed>-0.16</MoveSpeed>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.90</minSeverity>
+        <label>ripe for excision</label>
+        <painOffset>0.12</painOffset>
+        <statOffsets>
+          <MeatAmount>36</MeatAmount>
+          <LeatherAmount>14</LeatherAmount>
+          <MoveSpeed>-0.22</MoveSpeed>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Harvestable Growth Hediff: Neutroamine Sac -->
+  <HediffDef>
+    <defName>RR_NeutroamineSac</defName>
+    <hediffClass>RimRound.FatteningRig.Hediff_HarvestableGrowth</hediffClass>
+    <label>neutroamine sac</label>
+    <labelNoun>a neutroamine sac</labelNoun>
+    <description>A translucent subdermal cyst swollen with synthesized pharmaceutical Neutroamine, fueled by the host's surplus lipids. Excise surgically or automatically via an IFP Automated Bio-Excision Arm.</description>
+    <defaultLabelColor>(0.44, 0.84, 0.94)</defaultLabelColor>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <minSeverity>0.001</minSeverity>
+    <initialSeverity>0.05</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <stages>
+      <li>
+        <minSeverity>0.001</minSeverity>
+        <label>forming</label>
+        <painOffset>0.03</painOffset>
+      </li>
+      <li>
+        <minSeverity>0.35</minSeverity>
+        <label>filling</label>
+        <painOffset>0.07</painOffset>
+        <statOffsets>
+          <MoveSpeed>-0.08</MoveSpeed>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.70</minSeverity>
+        <label>distended</label>
+        <painOffset>0.11</painOffset>
+        <statOffsets>
+          <MoveSpeed>-0.16</MoveSpeed>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.90</minSeverity>
+        <label>ripe for harvest</label>
+        <painOffset>0.15</painOffset>
+        <statOffsets>
+          <MoveSpeed>-0.22</MoveSpeed>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Surgical Installation & Removal Recipes -->
+  <RecipeDef ParentName="SurgeryInstallImplantBase">
+    <defName>RR_InstallAdiposeCatalyst</defName>
+    <label>install adipose growth catalyst</label>
+    <description>Install an Adipose Growth Catalyst bioreactor into the subject's torso to cultivate harvestable marbled tissue growths.</description>
+    <jobString>Installing adipose growth catalyst.</jobString>
+    <workAmount>2800</workAmount>
+    <isViolation>true</isViolation>
+    <addsHediff>RR_AdiposeCatalystImplant</addsHediff>
+    <appliedOnFixedBodyParts>
+      <li>Torso</li>
+    </appliedOnFixedBodyParts>
+    <skillRequirements>
+      <Medicine>6</Medicine>
+    </skillRequirements>
+    <ingredients>
+      <li>
+        <filter><categories><li>Medicine</li></categories></filter>
+        <count>2</count>
+      </li>
+      <li>
+        <filter><thingDefs><li>RR_AdiposeGrowthCatalyst</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <categories><li>Medicine</li></categories>
+      <thingDefs><li>RR_AdiposeGrowthCatalyst</li></thingDefs>
+    </fixedIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryRemoveImplantBase">
+    <defName>RR_RemoveAdiposeCatalyst</defName>
+    <label>remove adipose growth catalyst</label>
+    <description>Remove an Adipose Growth Catalyst from the patient's torso.</description>
+    <jobString>Removing adipose growth catalyst.</jobString>
+    <removesHediff>RR_AdiposeCatalystImplant</removesHediff>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryInstallImplantBase">
+    <defName>RR_InstallNeutroamineGland</defName>
+    <label>install lipid-neutroamine gland</label>
+    <description>Install a Lipid-Neutroamine Bioreactor Gland into the subject's torso to synthesize harvestable Neutroamine sacs from excess body fat.</description>
+    <jobString>Installing lipid-neutroamine gland.</jobString>
+    <workAmount>3400</workAmount>
+    <isViolation>true</isViolation>
+    <addsHediff>RR_NeutroamineGlandImplant</addsHediff>
+    <appliedOnFixedBodyParts>
+      <li>Torso</li>
+    </appliedOnFixedBodyParts>
+    <skillRequirements>
+      <Medicine>7</Medicine>
+    </skillRequirements>
+    <ingredients>
+      <li>
+        <filter><categories><li>Medicine</li></categories></filter>
+        <count>2</count>
+      </li>
+      <li>
+        <filter><thingDefs><li>RR_NeutroamineGland</li></thingDefs></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <categories><li>Medicine</li></categories>
+      <thingDefs><li>RR_NeutroamineGland</li></thingDefs>
+    </fixedIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryRemoveImplantBase">
+    <defName>RR_RemoveNeutroamineGland</defName>
+    <label>remove lipid-neutroamine gland</label>
+    <description>Remove a Lipid-Neutroamine Gland from the patient's torso.</description>
+    <jobString>Removing lipid-neutroamine gland.</jobString>
+    <removesHediff>RR_NeutroamineGlandImplant</removesHediff>
+  </RecipeDef>
+
+  <!-- Manual Surgical Harvest Recipes -->
+  <RecipeDef ParentName="SurgeryFlesh">
+    <defName>RR_HarvestMarbledGrowth</defName>
+    <label>excise marbled adipose growth</label>
+    <description>Surgically excise a marbled adipose growth for racial meat, leather, rendered tallow, and Prime Marbled Cuts (scaled by growth maturity and host weight).</description>
+    <workerClass>RimRound.FatteningRig.Recipe_HarvestMarbledGrowth</workerClass>
+    <jobString>Excising marbled adipose growth.</jobString>
+    <workAmount>2200</workAmount>
+    <removesHediff>RR_MarbledGrowth</removesHediff>
+    <anesthetize>false</anesthetize>
+    <skillRequirements>
+      <Medicine>6</Medicine>
+    </skillRequirements>
+    <ingredients>
+      <li>
+        <filter><categories><li>Medicine</li></categories></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <categories><li>Medicine</li></categories>
+    </fixedIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryFlesh">
+    <defName>RR_HarvestNeutroamineSac</defName>
+    <label>harvest neutroamine sac</label>
+    <description>Surgically extract synthesized pharmaceutical Neutroamine from a mature subdermal sac.</description>
+    <workerClass>RimRound.FatteningRig.Recipe_HarvestNeutroamineSac</workerClass>
+    <jobString>Harvesting neutroamine sac.</jobString>
+    <workAmount>2400</workAmount>
+    <removesHediff>RR_NeutroamineSac</removesHediff>
+    <anesthetize>false</anesthetize>
+    <skillRequirements>
+      <Medicine>7</Medicine>
+    </skillRequirements>
+    <ingredients>
+      <li>
+        <filter><categories><li>Medicine</li></categories></filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <categories><li>Medicine</li></categories>
+    </fixedIngredientFilter>
+  </RecipeDef>
+
+  <!-- Questionable-Ethics Mood Thoughts -->
+  <ThoughtDef>
+    <defName>RR_Thought_BioExcised</defName>
+    <durationDays>3.0</durationDays>
+    <stackLimit>2</stackLimit>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>surgically harvested</label>
+        <description>They sliced living tissue right off my body like I'm industrial livestock!</description>
+        <baseMoodEffect>-12</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_ColonyBioHarvesting</defName>
+    <durationDays>2.0</durationDays>
+    <stackLimit>1</stackLimit>
+    <nullifyingTraits>
+      <li>Psychopath</li>
+      <li>Bloodlust</li>
+      <li>Cannibal</li>
+    </nullifyingTraits>
+    <stages>
+      <li>
+        <label>questionable bio-harvesting</label>
+        <description>The colony is farming living people for tissue and chemicals on those fattening rigs. It turns my stomach.</description>
+        <baseMoodEffect>-4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+</Defs>

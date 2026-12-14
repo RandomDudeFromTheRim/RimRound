@@ -470,20 +470,32 @@ namespace RimRound.Things
     }
 
     // =========================================================================
-    // 3. CALORIUM SOAKING BATH VAT (2x2) + SOAKING JOB & JOYGIVER
+    // 3. CALORIUM SOAKING BATH VAT (2x2) + CHERENKOV-PINK FLUX IMMERSION POOL
     // =========================================================================
 
     [StaticConstructorOnStartup]
-    public class Building_CaloriumBathVat : Building
+    public class Building_CaloriumBathVat : Building, IThingHolder
     {
         private static readonly Material BathLiquidMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.98f, 0.64f, 0.44f, 0.78f));
         private static readonly Material BathGlowMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(1.0f, 0.80f, 0.56f, 0.40f));
+        private static readonly Material BathFluxMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.96f, 0.32f, 0.78f, 0.82f));
+        private static readonly Material BathFluxGlowMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(1.0f, 0.56f, 0.92f, 0.48f));
+        private static readonly Material BathVoidMat = SolidColorMaterials.SimpleSolidColorMaterial(new Color(0.68f, 0.24f, 0.94f, 0.86f));
+
+        public const int MaxImmersedRods = 2;
 
         public bool autoFillFromFoodNet = true;
+        public bool fluxImmersionEnabled = true;
+        public ThingOwner<Thing> immersedRods;
 
         private CompPowerTrader powerComp;
         private CompRefuelable refuelComp;
         private CompFlickable flickComp;
+
+        public Building_CaloriumBathVat()
+        {
+            immersedRods = new ThingOwner<Thing>(this, oneStackOnly: false, LookMode.Deep);
+        }
 
         public new CompPowerTrader PowerComp => powerComp ?? (powerComp = GetComp<CompPowerTrader>());
         public CompRefuelable RefuelComp => refuelComp ?? (refuelComp = GetComp<CompRefuelable>());
@@ -495,20 +507,87 @@ namespace RimRound.Things
 
         public bool HasFluid => RefuelComp != null && RefuelComp.Fuel >= 0.2f;
 
+        public int ImmersedRodCount => immersedRods?.Count ?? 0;
+
+        public bool HasVoidRodImmersed
+        {
+            get
+            {
+                if (immersedRods == null) return false;
+                for (int i = 0; i < immersedRods.Count; i++)
+                    if (immersedRods[i]?.def?.defName == "RR_VoidGluttoniumFuelRod")
+                        return true;
+                return false;
+            }
+        }
+
+        public bool HasPipedFluxAvailable
+        {
+            get
+            {
+                if (!fluxImmersionEnabled) return false;
+                PipeSystem.PipeNet net = ComplexLogistics.FluxLogisticsUtility.GetPipeComp(this, ComplexLogistics.FluxLogisticsUtility.FluxNetDefName)?.PipeNet;
+                return net != null && net.Stored >= 0.8f;
+            }
+        }
+
+        /// <summary>True when running in Cherenkov-Pink Flux Immersion Pool mode (via immersed fuel rods OR Lead-Lined Flux pipes).</summary>
+        public bool IsFluxCharged => Active && HasFluid && (ImmersedRodCount > 0 || HasPipedFluxAvailable);
+
+        public ThingOwner GetDirectlyHeldThings() => immersedRods;
+        public void GetChildHolders(List<IThingHolder> outChildren) =>
+            ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
+
+        public static bool IsSupportedImmersionRod(Thing t)
+        {
+            string dn = t?.def?.defName;
+            return dn == "RR_GluttoniumFuelRod" || dn == "RR_VoidGluttoniumFuelRod";
+        }
+
+        public static bool HasActiveFluxBathNear(Map map, IntVec3 pos, float radius = 4.5f)
+        {
+            if (map == null) return false;
+            ThingDef vatDef = DefDatabase<ThingDef>.GetNamedSilentFail("RR_CaloriumBathVat");
+            if (vatDef == null) return false;
+            List<Thing> vats = map.listerThings.ThingsOfDef(vatDef);
+            float rSq = radius * radius;
+            for (int i = 0; i < vats.Count; i++)
+            {
+                if (vats[i] is Building_CaloriumBathVat v && v.IsFluxCharged && v.Position.DistanceToSquared(pos) <= rSq)
+                    return true;
+            }
+            return false;
+        }
+
         protected override void Tick()
         {
             base.Tick();
-            if (!Active || !autoFillFromFoodNet || RefuelComp == null || !this.IsHashIntervalTick(180))
+            if (!Active || !this.IsHashIntervalTick(180))
                 return;
 
             // Optional FoodNet pipe refill using dense slurry!
-            if (RefuelComp.FuelPercentOfMax < 0.90f)
+            if (autoFillFromFoodNet && RefuelComp != null && RefuelComp.FuelPercentOfMax < 0.90f)
             {
                 float drawn = FoodNetworkAccess.DrawWithDensity(this, 1.0f, out float ratio);
                 if (drawn > 0f)
                 {
                     float fuelGain = drawn * (ratio <= 0.50f ? 0.65f : 0.40f);
                     RefuelComp.Refuel(fuelGain);
+                }
+            }
+
+            // Cherenkov-Pink Flux Immersion Pool thermal & shimmer effects (safely shields spent fuel rods in bath fluid!)
+            if (IsFluxCharged && Map != null)
+            {
+                if (ImmersedRodCount > 0)
+                    GenTemperature.PushHeat(Position, Map, 2.8f * ImmersedRodCount);
+
+                if (Rand.Chance(0.55f))
+                {
+                    Color cherenkov = HasVoidRodImmersed
+                        ? new Color(0.76f, 0.28f, 0.98f, 0.58f)
+                        : new Color(1.0f, 0.36f, 0.80f, 0.55f);
+                    FleckMaker.ThrowDustPuffThick(this.TrueCenter(), Map, 0.82f, cherenkov);
                 }
             }
         }
@@ -520,17 +599,48 @@ namespace RimRound.Things
 
             RefuelComp.ConsumeFuel(0.14f);
 
+            bool fluxMode = IsFluxCharged;
+            bool voidMode = fluxMode && HasVoidRodImmersed;
+            if (fluxMode && ImmersedRodCount == 0 && fluxImmersionEnabled)
+            {
+                PipeSystem.PipeNet net = ComplexLogistics.FluxLogisticsUtility.GetPipeComp(this, ComplexLogistics.FluxLogisticsUtility.FluxNetDefName)?.PipeNet;
+                if (net != null && net.Stored >= 0.6f)
+                    net.DrawAmongStorage(0.6f, net.storages);
+            }
+
             // Direct dermal absorption: bypasses stomach fullness completely!
-            HediffUtility.QueueWeightGain(soaker, 2.0f);
-            CaloriumUtility.RelieveCaloricallyDrained(soaker, 0.14f);
+            // Cherenkov-Pink Flux Immersion supercharges weight gain (+3.4 kg standard Flux, +4.2 kg Void rod!)
+            float kgPulse = voidMode ? 4.2f : (fluxMode ? 3.4f : 2.0f);
+            HediffUtility.QueueWeightGain(soaker, kgPulse);
+            CaloriumUtility.RelieveCaloricallyDrained(soaker, fluxMode ? 0.20f : 0.14f);
+
+            if (fluxMode)
+            {
+                ComplexLogistics.FluxLogisticsUtility.ApplyFluxDose(
+                    soaker,
+                    exposureDose: voidMode ? 0.032f : 0.022f,
+                    gasPressureDose: 0f,
+                    isVoidFlux: voidMode);
+
+                if (voidMode)
+                {
+                    HediffDef vfDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_VoidFascination");
+                    if (vfDef != null && soaker.health?.hediffSet != null)
+                        HealthUtility.AdjustSeverity(soaker, vfDef, 0.015f);
+                }
+            }
 
             if (soaker.needs?.joy != null)
-                soaker.needs.joy.CurLevel = Mathf.Min(1f, soaker.needs.joy.CurLevel + 0.015f);
+                soaker.needs.joy.CurLevel = Mathf.Min(1f, soaker.needs.joy.CurLevel + (fluxMode ? 0.022f : 0.015f));
             if (soaker.needs?.comfort != null)
-                soaker.needs.comfort.CurLevel = Mathf.Min(1f, soaker.needs.comfort.CurLevel + 0.025f);
+                soaker.needs.comfort.CurLevel = Mathf.Min(1f, soaker.needs.comfort.CurLevel + 0.028f);
 
-            if (Map != null && Rand.Chance(0.60f))
-                FleckMaker.ThrowDustPuffThick(this.TrueCenter(), Map, 0.85f, new Color(1.0f, 0.72f, 0.44f, 0.50f));
+            if (Map != null && Rand.Chance(0.65f))
+            {
+                Color fx = voidMode ? new Color(0.76f, 0.30f, 0.98f, 0.60f)
+                    : (fluxMode ? new Color(1.0f, 0.38f, 0.80f, 0.58f) : new Color(1.0f, 0.72f, 0.44f, 0.50f));
+                FleckMaker.ThrowDustPuffThick(this.TrueCenter(), Map, 0.85f, fx);
+            }
 
             return HasFluid;
         }
@@ -556,8 +666,18 @@ namespace RimRound.Things
             }
         }
 
+        public void EjectAllImmersedRods()
+        {
+            if (immersedRods == null || immersedRods.Count == 0 || Map == null)
+                return;
+            immersedRods.TryDropAll(Position, Map, ThingPlaceMode.Near);
+            SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
+        }
+
         public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
         {
+            if (immersedRods != null && immersedRods.Count > 0 && Map != null)
+                immersedRods.TryDropAll(Position, Map, ThingPlaceMode.Near);
             if (mode == DestroyMode.KillFinalize && RefuelComp != null && RefuelComp.Fuel >= 2f && Map != null)
                 SpillCaloriumPuddles(Mathf.Clamp(Mathf.RoundToInt(RefuelComp.Fuel * 0.4f), 2, 9));
             base.Destroy(mode);
@@ -570,12 +690,16 @@ namespace RimRound.Things
                 return;
 
             float fill = RefuelComp.FuelPercentOfMax;
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.realtimeSinceStartup * 2.6f);
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.realtimeSinceStartup * (IsFluxCharged ? 3.8f : 2.6f));
             float sz = Mathf.Lerp(0.72f, 1.16f, fill);
             Vector3 poolPos = new Vector3(drawLoc.x, drawLoc.y + 0.04f, drawLoc.z + 0.02f);
-            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(poolPos, Quaternion.identity, new Vector3(sz, 1f, sz)), BathLiquidMat, 0);
+
+            Material baseMat = !IsFluxCharged ? BathLiquidMat : (HasVoidRodImmersed ? BathVoidMat : BathFluxMat);
+            Material glowMat = !IsFluxCharged ? BathGlowMat : BathFluxGlowMat;
+
+            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(poolPos, Quaternion.identity, new Vector3(sz, 1f, sz)), baseMat, 0);
             if (Active)
-                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(poolPos + Vector3.up * 0.01f, Quaternion.identity, new Vector3(sz * (0.72f + 0.08f * pulse), 1f, sz * (0.72f + 0.08f * pulse))), BathGlowMat, 0);
+                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(poolPos + Vector3.up * 0.01f, Quaternion.identity, new Vector3(sz * (0.72f + 0.10f * pulse), 1f, sz * (0.72f + 0.10f * pulse))), glowMat, 0);
         }
 
         public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
@@ -585,6 +709,22 @@ namespace RimRound.Things
 
             if (selPawn == null || !selPawn.RaceProps.Humanlike)
                 yield break;
+
+            // Offer rod immersion option if Gluttonium/Void fuel rods exist on the map!
+            if (ImmersedRodCount < MaxImmersedRods && Map != null)
+            {
+                Thing rod = FindNearestFuelRod(selPawn);
+                JobDef loadDef = DefDatabase<JobDef>.GetNamedSilentFail("RR_LoadRodIntoBathVat");
+                if (rod != null && loadDef != null)
+                {
+                    yield return new FloatMenuOption($"Immerse {rod.LabelNoCount} into Bath Vat (Flux Pool)", () =>
+                    {
+                        Job j = JobMaker.MakeJob(loadDef, rod, this);
+                        j.count = 1;
+                        selPawn.jobs.TryTakeOrderedJob(j, JobTag.Misc);
+                    });
+                }
+            }
 
             if (!Active)
             {
@@ -600,12 +740,41 @@ namespace RimRound.Things
             JobDef soakDef = DefDatabase<JobDef>.GetNamedSilentFail("RR_SoakInCaloriumVat");
             if (soakDef != null)
             {
-                yield return new FloatMenuOption("Soak in Calorium Bath Vat", () =>
+                string lbl = IsFluxCharged
+                    ? (HasVoidRodImmersed ? "Soak in Void-Flux Immersion Pool" : "Soak in Cherenkov-Pink Flux Pool")
+                    : "Soak in Calorium Bath Vat";
+                yield return new FloatMenuOption(lbl, () =>
                 {
                     Job job = JobMaker.MakeJob(soakDef, this);
                     selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
                 });
             }
+        }
+
+        private Thing FindNearestFuelRod(Pawn worker)
+        {
+            ThingDef std = DefDatabase<ThingDef>.GetNamedSilentFail("RR_GluttoniumFuelRod");
+            ThingDef vd = DefDatabase<ThingDef>.GetNamedSilentFail("RR_VoidGluttoniumFuelRod");
+            Thing best = null;
+            float bestDist = float.MaxValue;
+            foreach (ThingDef td in new[] { std, vd })
+            {
+                if (td == null) continue;
+                List<Thing> list = Map.listerThings.ThingsOfDef(td);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    Thing t = list[i];
+                    if (t == null || !t.Spawned || t.IsForbidden(worker) || !worker.CanReserveAndReach(t, PathEndMode.ClosestTouch, Danger.Some))
+                        continue;
+                    float d = t.Position.DistanceToSquared(worker.Position);
+                    if (d < bestDist)
+                    {
+                        bestDist = d;
+                        best = t;
+                    }
+                }
+            }
+            return best;
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
@@ -625,6 +794,30 @@ namespace RimRound.Things
                     SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(null);
                 }
             };
+
+            yield return new Command_Toggle
+            {
+                defaultLabel = "Flux Immersion Pipe",
+                defaultDesc = "Draw from connected Lead-Lined Flux Conduits (or immerse Gluttonium Fuel Rods) to charge this vat into a Cherenkov-Pink Flux Immersion Pool (+70% dermal absorption & +25% efficiency to nearby Hydro-Gel Synthesizers).",
+                icon = Utilities.Resources.FILL_STOMACH_ICON,
+                isActive = () => fluxImmersionEnabled,
+                toggleAction = () =>
+                {
+                    fluxImmersionEnabled = !fluxImmersionEnabled;
+                    SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(null);
+                }
+            };
+
+            if (ImmersedRodCount > 0)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = $"Eject Fuel Rods ({ImmersedRodCount}/{MaxImmersedRods})",
+                    defaultDesc = "Retrieve immersed Gluttonium/Void fuel rods from the soaking pool.",
+                    icon = ContentFinder<Texture2D>.Get("UI/Commands/PodEject", true),
+                    action = EjectAllImmersedRods
+                };
+            }
 
             if (RefuelComp != null && RefuelComp.Fuel >= 2f)
             {
@@ -647,7 +840,16 @@ namespace RimRound.Things
         {
             StringBuilder sb = new StringBuilder(base.GetInspectString());
             if (sb.Length > 0) sb.AppendLine();
-            sb.Append($"FoodNet auto-fill: {(autoFillFromFoodNet ? "ON" : "OFF")} | Dermal absorption: +2.2 kg/s while soaking");
+            string modeLabel = !IsFluxCharged
+                ? "Standard Calorium (+2.0 kg/pulse)"
+                : (HasVoidRodImmersed
+                    ? "Void-Flux Immersion Pool (+4.2 kg/pulse + Void Fascination)"
+                    : "Cherenkov-Pink Flux Pool (+3.4 kg/pulse + Gluttonium Exposure)");
+            sb.Append($"Mode: {modeLabel}");
+            if (ImmersedRodCount > 0)
+                sb.Append($"\nImmersed Rods: {ImmersedRodCount}/{MaxImmersedRods} (safely water-shielded, warming room)");
+            if (IsFluxCharged)
+                sb.Append("\nSynergy: +25% efficiency to Hydro-Gel Synthesizers within 4.5 cells");
             return sb.ToString().TrimEndNewlines();
         }
 
@@ -655,6 +857,48 @@ namespace RimRound.Things
         {
             base.ExposeData();
             Scribe_Values.Look(ref autoFillFromFoodNet, "rrBathAutoFillFoodNet", true);
+            Scribe_Values.Look(ref fluxImmersionEnabled, "rrBathFluxImmersion", true);
+            Scribe_Deep.Look(ref immersedRods, "rrBathImmersedRods", this);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && immersedRods == null)
+                immersedRods = new ThingOwner<Thing>(this, oneStackOnly: false, LookMode.Deep);
+        }
+    }
+
+    public class JobDriver_LoadRodIntoBathVat : JobDriver
+    {
+        private Thing Rod => TargetA.Thing;
+        private Building_CaloriumBathVat Vat => TargetB.Thing as Building_CaloriumBathVat;
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            return pawn.Reserve(TargetA, job, 1, 1, null, errorOnFailed)
+                && pawn.Reserve(TargetB, job, 1, -1, null, errorOnFailed);
+        }
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDespawnedNullOrForbidden(TargetIndex.B);
+            this.FailOn(() => Vat == null || Vat.ImmersedRodCount >= Building_CaloriumBathVat.MaxImmersedRods);
+
+            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.ClosestTouch).FailOnDespawnedNullOrForbidden(TargetIndex.A);
+            yield return Toils_Haul.StartCarryThing(TargetIndex.A);
+            yield return Toils_Goto.GotoThing(TargetIndex.B, PathEndMode.Touch);
+
+            Toil drop = ToilMaker.MakeToil("ImmerseRod");
+            drop.initAction = () =>
+            {
+                Thing carried = pawn.carryTracker?.CarriedThing;
+                if (carried != null && Vat != null && Vat.ImmersedRodCount < Building_CaloriumBathVat.MaxImmersedRods)
+                {
+                    Thing single = carried.SplitOff(1);
+                    if (!Vat.immersedRods.TryAdd(single, canMergeWithExistingStacks: false))
+                        GenPlace.TryPlaceThing(single, Vat.Position, Vat.Map, ThingPlaceMode.Near);
+                    else
+                        SoundDefOf.Tick_High?.PlayOneShot(SoundInfo.InMap(new TargetInfo(Vat.Position, Vat.Map)));
+                }
+            };
+            drop.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return drop;
         }
     }
 

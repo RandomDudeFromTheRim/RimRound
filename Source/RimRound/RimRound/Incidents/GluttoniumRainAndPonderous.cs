@@ -89,7 +89,8 @@ namespace RimRound.Incidents
             }
 
             float toxResist = Mathf.Clamp01(p.GetStatValue(StatDefOf.ToxicResistance));
-            float factor = (1f - toxResist * 0.85f) * medFactor;
+            float extShield = ComplexLogistics.FluxLogisticsUtility.GetExternalFluxProtection(p);
+            float factor = (1f - toxResist * 0.85f) * (1f - extShield) * medFactor;
             if (factor <= 0.04f)
                 return;
 

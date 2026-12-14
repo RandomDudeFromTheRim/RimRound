@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!-- B3: Register Gluttonium Conversion Modules natively inside Rimatomics' CompProperties_Upgradable! -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="PPCTeslaCoil"]/comps/li[@Class="Rimatomics.CompProperties_Upgradable"]/upgrades</xpath>
+    <value>
+      <li>
+        <project>RR_Rimatomics_TeslaCaloric</project>
+        <stats>
+          <li>Toggleable Caloric Flux Arcs (chains up to 4 targets, ~220 Wd PPC)</li>
+        </stats>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="PPCObelisk"]/comps/li[@Class="Rimatomics.CompProperties_Upgradable"]/upgrades</xpath>
+    <value>
+      <li>
+        <project>RR_Rimatomics_ObeliskCaloric</project>
+        <stats>
+          <li>Toggleable Armor-Piercing Caloric Beam (~380 Wd PPC)</li>
+        </stats>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="PPCMarauder"]/comps/li[@Class="Rimatomics.CompProperties_Upgradable"]/upgrades</xpath>
+    <value>
+      <li>
+        <project>RR_Rimatomics_MarauderCaloric</project>
+        <stats>
+          <li>Toggleable Caloric Plasma Toroids (fattening gas splash, ~160 Wd PPC)</li>
+        </stats>
+      </li>
+    </value>
+  </Operation>
+</Patch>

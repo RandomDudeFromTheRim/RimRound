@@ -193,6 +193,9 @@
       <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
         <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
       </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
     </comps>
     <placeWorkers>
       <li>RimRound.FeedingTube.FoodTransmitter_PlaceWorker</li>
@@ -209,7 +212,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>RR_CaloriumBathVat</defName>
     <label>calorium soaking vat</label>
-    <description>A warm, softly glowing 2x2 soaking tub filled with refined Liquid Calorium (or topped up automatically from connected FoodNet pipes).\n\nColonists can soak inside to absorb permanent caloric mass directly through their skin—bypassing stomach fullness completely while gaining comfort, recreation, and rapidly relieving Calorically Drained.</description>
+    <description>A warm, softly glowing 2x2 soaking tub filled with refined Liquid Calorium (or topped up automatically from connected FoodNet pipes).\n\nColonists can soak inside to absorb permanent caloric mass directly through their skin—bypassing stomach fullness completely while gaining comfort, recreation, and rapidly relieving Calorically Drained.\n\nFlux Immersion Pool Mode: Connect Lead-Lined Flux Conduits or immerse up to 2 Gluttonium/Void Fuel Rods to supercharge the bath into a Cherenkov-Pink Flux Immersion Pool (+70% to +110% soak gain, safe water-shielded rod cooling, cozy room warmth, and +25% efficiency to nearby Hydro-Gel Synthesizers!).</description>
     <thingClass>RimRound.Things.Building_CaloriumBathVat</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <size>(2,2)</size>
@@ -259,6 +262,9 @@
       <li Class="RimRound.FeedingTube.Comps.FoodNetTrader_CompProperties">
         <compClass>RimRound.FeedingTube.Comps.FoodNetTrader_ThingComp</compClass>
       </li>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
     </comps>
     <placeWorkers>
       <li>RimRound.FeedingTube.FoodTransmitter_PlaceWorker</li>
@@ -276,6 +282,13 @@
     <defName>RR_UseCaloriumExtractor</defName>
     <driverClass>RimRound.Things.JobDriver_UseCaloriumExtractor</driverClass>
     <reportString>extracting Liquid Calorium at TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>RR_LoadRodIntoBathVat</defName>
+    <driverClass>RimRound.Things.JobDriver_LoadRodIntoBathVat</driverClass>
+    <reportString>immersing fuel rod into TargetB.</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
 

@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- B1: RA-22G Caloric Denial System (Gluttonium ADS) & Microwave Bloat    -->
+  <!-- ====================================================================== -->
+
+  <HediffDef>
+    <defName>RR_MicrowaveBloat</defName>
+    <hediffClass>RimRoundRimatomics.Hediff_MicrowaveBloat</hediffClass>
+    <label>caloric microwave bloat</label>
+    <description>Intense over-the-wall Gluttonium microwave resonance has rapidly swollen this body into an immobile, sloshing mass.\n\nRoughly 75% of this sudden bulk is temporary thermal-caloric distension that fades over ~15 hours once out of the beam, while 25% locks in permanently — ideal for capturing raiders alive without killing them.</description>
+    <defaultLabelColor>(1.0, 0.38, 0.80)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>0.05</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>swelling</label>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.25</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.35</minSeverity>
+        <label>bloated heavy</label>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.50</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.15</offset></li>
+        </capMods>
+      </li>
+      <li>
+        <minSeverity>0.70</minSeverity>
+        <label>immobilized</label>
+        <capMods>
+          <li><capacity>Moving</capacity><offset>-0.85</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.30</offset></li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <ThingDef ParentName="BasedWeapon" Class="Rimatomics.RimatomicsThingDef">
+    <defName>RR_GluttoniumADS</defName>
+    <label>Caloric ADS</label>
+    <description>The RA-22G Caloric Denial System (Gluttonium ADS) is a non-lethal, over-the-wall directed-energy capture dish wired into both Rimatomics SACS/PPC power AND RimRound Lead-Lined Flux Conduits.\n\nConsumes heavy Piped Gluttonium Flux (45 Flux/pulse) plus PPC charge to project a magenta microwave cone that rapidly inflates organic raiders with heavy temporary capture-bloat (75% temporary over ~15h, 25% permanent) until they collapse immobile — leaving Androids and mechs untouched for easy capture.</description>
+    <thingClass>RimRoundRimatomics.Building_GluttoniumADS</thingClass>
+    <graphicData>
+      <texPath>Rimatomics/Things/RimatomicsBuildings/WeaponBase</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Building/Complex/RR_CaloricADS_Icon</uiIconPath>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>320</MaxHitPoints>
+      <WorkToBuild>8500</WorkToBuild>
+      <Mass>110</Mass>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>220</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_Breakdownable"/>
+      <li Class="PipeSystem.CompProperties_Resource">
+        <pipeNet>RR_GluttoniumFluxNet</pipeNet>
+      </li>
+      <li Class="Rimatomics.CompProperties_Upgradable">
+        <upgrades>
+          <li>
+            <project>ResearchMEPS</project>
+            <stats>
+              <li>AOE +10</li>
+            </stats>
+          </li>
+          <li><project>ResearchALC</project></li>
+          <li><project>ResearchERS</project></li>
+          <li><project>ResearchDriveActuator</project></li>
+          <li><project>ResearchSCAD</project></li>
+        </upgrades>
+      </li>
+    </comps>
+    <size>(3,3)</size>
+    <fillPercent>0.4</fillPercent>
+    <stuffCategories>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>100</costStuffCount>
+    <costList>
+      <Steel>65</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <RR_Gluttonium>20</RR_Gluttonium>
+    </costList>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <specialDisplayRadius>31</specialDisplayRadius>
+    <building>
+      <ai_combatDangerous>true</ai_combatDangerous>
+      <turretGunDef>RR_GluttoniumADS_Dish</turretGunDef>
+      <turretTopDrawSize>4</turretTopDrawSize>
+    </building>
+    <placeWorkers>
+      <li>Rimatomics.PlaceWorker_TurretTop</li>
+    </placeWorkers>
+    <Bilderbergs>
+      <li>PPC</li>
+      <li>RadarDish</li>
+    </Bilderbergs>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+  </ThingDef>
+
+  <ThingDef ParentName="BasedEnergyWeaponGun" Class="Rimatomics.RimatomicsThingDef">
+    <defName>RR_GluttoniumADS_Dish</defName>
+    <label>Caloric ADS Dish</label>
+    <description>Caloric Resonance Microwave Dish.</description>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <texPath>Things/Building/Complex/RR_CaloricADSDish</texPath>
+    </graphicData>
+    <verbs>
+      <li>
+        <verbClass>RimRoundRimatomics.Verb_CaloricADSRay</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <ai_AvoidFriendlyFireRadius>15</ai_AvoidFriendlyFireRadius>
+        <range>31</range>
+        <requireLineOfSight>false</requireLineOfSight>
+        <ticksBetweenBurstShots>35</ticksBetweenBurstShots>
+        <burstShotCount>12</burstShotCount>
+        <onlyManualCast>true</onlyManualCast>
+        <warmupTime>0.1</warmupTime>
+        <targetParams>
+          <canTargetLocations>true</canTargetLocations>
+        </targetParams>
+      </li>
+    </verbs>
+    <EnergyWep>
+      <range>31</range>
+      <PulseSize>75</PulseSize>
+      <turretSpeed>80</turretSpeed>
+      <TurretAimSnapAngle>1.5</TurretAimSnapAngle>
+      <NeedsRadar>false</NeedsRadar>
+      <HasTurret>true</HasTurret>
+      <NeedsManning>true</NeedsManning>
+      <canEverForceTarget>true</canEverForceTarget>
+      <cooldownForShot>25</cooldownForShot>
+      <CanCamo>false</CanCamo>
+      <AOE>10</AOE>
+    </EnergyWep>
+  </ThingDef>
+
+  <!-- ====================================================================== -->
+  <!-- B3: Native Rimatomics Energy Weapon Gluttonium Conversion Modules      -->
+  <!--     (Cheap upgrades + modest Gluttonium + low PPC cost in Caloric Mode)-->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="UpgradePart">
+    <defName>RR_TeslaFluxCoil</defName>
+    <label>Adipose Arc Modulator</label>
+    <description>Gluttonium conversion module for the Rimatomics Tesla Coil. Unlocks toggleable Caloric Flux Arc mode: cuts PPC pulse cost to ~220 Wd and fires non-lethal magenta lightning that chains across up to 4 clustered organic raiders, inflicting heavy weight gain and exposure while sparing Androids.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_TeslaFluxCoil</texPath>
+    </graphicData>
+    <recipeMaker>
+      <workAmount>7500</workAmount>
+      <recipeUsers>
+        <li>TableRimatomicsMachining</li>
+      </recipeUsers>
+    </recipeMaker>
+    <costList>
+      <Plasteel>20</Plasteel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+      <RR_Gluttonium>12</RR_Gluttonium>
+    </costList>
+  </ThingDef>
+
+  <ThingDef ParentName="UpgradePart">
+    <defName>RR_ObeliskCaloricLens</defName>
+    <label>Caloric Prism Lens</label>
+    <description>Gluttonium optical prism module for the Rimatomics Obelisk. Unlocks toggleable Caloric Prism Beam mode: slashes PPC pulse cost to ~380 Wd and focuses an armor-piercing magenta caloric beam that inflates heavy raiders dramatically instead of vaporizing them (supports Beam Splitter double-pulse!).</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_ObeliskCaloricLens</texPath>
+    </graphicData>
+    <recipeMaker>
+      <workAmount>8500</workAmount>
+      <recipeUsers>
+        <li>TableRimatomicsMachining</li>
+      </recipeUsers>
+    </recipeMaker>
+    <costList>
+      <Plasteel>20</Plasteel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+      <RR_Gluttonium>15</RR_Gluttonium>
+    </costList>
+  </ThingDef>
+
+  <ThingDef ParentName="UpgradePart">
+    <defName>RR_MarauderCaloricCore</defName>
+    <label>Caloric Plasma Modulator</label>
+    <description>Gluttonium plasma-injector module for the Rimatomics Marauder. Unlocks toggleable Caloric Plasma mode: reduces PPC cost to ~160 Wd per toroid and fires bursts of magenta caloric plasma that coat siege camps in fattening gas and rapid weight gain instead of gibbing loot.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_MarauderCaloricCore</texPath>
+    </graphicData>
+    <recipeMaker>
+      <workAmount>9500</workAmount>
+      <recipeUsers>
+        <li>TableRimatomicsMachining</li>
+      </recipeUsers>
+    </recipeMaker>
+    <costList>
+      <Plasteel>25</Plasteel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+      <RR_Gluttonium>18</RR_Gluttonium>
+    </costList>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>RR_Bullet_CaloricPlasmaToroid</defName>
+    <label>caloric plasma toroid</label>
+    <graphicData>
+      <texPath>Things/Projectile/RR_VoidGluttoniumSabotProj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>1.1</drawSize>
+    </graphicData>
+    <thingClass>RimRoundRimatomics.Projectile_CaloricPlasmaToroid</thingClass>
+    <projectile>
+      <damageDef>Smoke</damageDef>
+      <damageAmountBase>6</damageAmountBase>
+      <speed>72</speed>
+      <explosionRadius>2.8</explosionRadius>
+      <flyOverhead>false</flyOverhead>
+    </projectile>
+  </ThingDef>
+</Defs>

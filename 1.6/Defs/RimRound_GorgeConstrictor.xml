@@ -324,7 +324,7 @@ Another pawn can tear it off, which is harder the fuller it still is. Alone, a v
   <HediffDef>
     <defName>RR_StretchedBeyond</defName>
     <label>stretched beyond</label>
-    <description>Pumped past the point that should have burst them - and they held. Their body has stretched to hold it for good: they can take a whole Gelatinous stage more before bursting, for each time they have survived it (up to three).</description>
+    <description>Pushed all the way to tearing at the seams without bursting — and their body held. Their frame has permanently stretched to take a whole extra Gelatinous stage before bursting, for each time they have survived tearing at the seams (up to three).</description>
     <hediffClass>HediffWithComps</hediffClass>
     <defaultLabelColor>(0.95, 0.6, 0.75)</defaultLabelColor>
     <isBad>false</isBad>

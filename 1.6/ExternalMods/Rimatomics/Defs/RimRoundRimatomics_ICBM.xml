@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- ====================================================================== -->
+  <!-- B5: Liberator Caloric Saturation Warhead, Skyfaller & World Objects    -->
+  <!--     Significantly cheaper than FissionWarhead (no Plutonium required!) -->
+  <!-- ====================================================================== -->
+
+  <ThingDef ParentName="RimatomicResourceBase" Class="Rimatomics.RimatomicsThingDef">
+    <defName>RR_GluttoniumWarhead</defName>
+    <label>gluttonium saturation warhead</label>
+    <description>An affordable pressurized Gluttonium aerosol warhead built for the Rimatomics Liberator missile silo (or stationary tactical detonation).\n\nFar cheaper than a Plutonium fission warhead (uses 28 Gluttonium + 55 Steel + 2 Components + 35 Chemfuel). On detonation, spares buildings and loot while slamming organic targets across a 42-cell blast zone with severe immediate weight gain (+120 to +440 kg) and multi-day Severe Gluttonium Fallout. Fired at an enemy world settlement, pre-bloats defenders into helpless 350+ kg targets for looting and capture!</description>
+    <thingClass>RimRoundRimatomics.Item_GluttoniumWarhead</thingClass>
+    <tickerType>Normal</tickerType>
+    <graphicData>
+      <texPath>Things/Item/Resource/RR_GluttoniumWarhead</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <soundInteract>Metal_Drop</soundInteract>
+    <soundDrop>Standard_Drop</soundDrop>
+    <stackLimit>5</stackLimit>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <MarketValue>680</MarketValue>
+      <Mass>18</Mass>
+      <Flammability>0.6</Flammability>
+      <DeteriorationRate>0.5</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>RimatomicsProduct</li>
+    </thingCategories>
+    <costList>
+      <Steel>55</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+      <RR_Gluttonium>28</RR_Gluttonium>
+      <Chemfuel>35</Chemfuel>
+    </costList>
+    <recipeMaker>
+      <productCount>1</productCount>
+      <workAmount>8500</workAmount>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <unfinishedThingDef>UnfinishedRimatomics</unfinishedThingDef>
+      <skillRequirements>
+        <Crafting>7</Crafting>
+      </skillRequirements>
+      <recipeUsers>
+        <li>TableRimatomicsMachining</li>
+        <li>RR_GluttoniumFabricator</li>
+      </recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>RR_CaloricSaturationStrike</defName>
+    <label>caloric saturation detonation</label>
+    <thingClass>RimRoundRimatomics.Thing_CaloricSaturationStrike</thingClass>
+    <category>Special</category>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+  </ThingDef>
+
+  <ThingDef ParentName="SkyfallerBase">
+    <defName>RR_CaloricWarheadIncoming</defName>
+    <label>incoming caloric warhead</label>
+    <size>(1,1)</size>
+    <graphicData>
+      <texPath>Things/Projectile/RR_VoidGluttoniumSabotProj</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+      <drawSize>(2.2, 2.2)</drawSize>
+    </graphicData>
+    <skyfaller>
+      <shadowSize>(2.0, 2.0)</shadowSize>
+      <explosionRadius>4</explosionRadius>
+      <explosionDamage>Smoke</explosionDamage>
+      <cameraShake>1.2</cameraShake>
+      <speed>1.4</speed>
+      <anticipationSound>IncomingArty</anticipationSound>
+      <anticipationSoundTicks>95</anticipationSoundTicks>
+    </skyfaller>
+  </ThingDef>
+
+  <WorldObjectDef>
+    <defName>RR_WorldObject_CaloricICBM</defName>
+    <label>caloric saturation ICBM</label>
+    <description>A Gluttonium Saturation ICBM streaking toward its target.</description>
+    <worldObjectClass>RimRoundRimatomics.WorldObject_CaloricICBM</worldObjectClass>
+    <texture>Things/Item/Resource/RR_GluttoniumWarhead</texture>
+    <useDynamicDrawer>true</useDynamicDrawer>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>Things/Item/Resource/RR_GluttoniumWarhead</expandingIconTexture>
+    <expandingIconPriority>95</expandingIconPriority>
+    <expandingIconDrawSize>1.1</expandingIconDrawSize>
+  </WorldObjectDef>
+
+  <WorldObjectDef>
+    <defName>RR_CaloricFalloutZone</defName>
+    <label>gluttonium fallout zone</label>
+    <description>This tile is blanketed in Severe Gluttonium Fallout from a Caloric Saturation ICBM. Organic defenders on this tile will spawn severely bloated (+240..+420 kg) if raided!</description>
+    <worldObjectClass>RimRoundRimatomics.WorldObject_CaloricFalloutZone</worldObjectClass>
+    <texture>Things/Item/Resource/Gluttonium/Gluttonium_a</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>Things/Item/Resource/Gluttonium/Gluttonium_a</expandingIconTexture>
+    <expandingIconPriority>45</expandingIconPriority>
+    <expandingIconDrawSize>0.95</expandingIconDrawSize>
+  </WorldObjectDef>
+</Defs>

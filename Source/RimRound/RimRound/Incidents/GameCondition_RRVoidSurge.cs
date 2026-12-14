@@ -82,7 +82,14 @@ namespace RimRound.Incidents
                 if (p.kindDef.immuneToGameConditionEffects || p.Position.Roofed(map))
                     continue;
                 if (p.TryGetComp<FullnessAndDietStats_ThingComp>() is FullnessAndDietStats_ThingComp fnd && !fnd.Disabled)
-                    HealthUtility.AdjustSeverity(p, def, ExposurePerCheck);
+                {
+                    if (!Hediffs.Hediff_GluttoniumExposure.SupportsGluttoniumWeightGain(p))
+                        continue;
+                    float extShield = ComplexLogistics.FluxLogisticsUtility.GetExternalFluxProtection(p);
+                    float effDose = ExposurePerCheck * (1f - extShield);
+                    if (effDose > 0.0005f)
+                        HealthUtility.AdjustSeverity(p, def, effDose);
+                }
             }
         }
 
