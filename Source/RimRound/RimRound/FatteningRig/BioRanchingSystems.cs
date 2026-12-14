@@ -422,13 +422,7 @@ namespace RimRound.FatteningRig
                     yield return t;
             }
 
-            // Modest gourmet marbling bonus (+8%..+22% Prime Cuts on top when exquisitely marbled)
-            if (primeDef != null && marbling >= 0.35f && totalOriginalMeat > 0)
-            {
-                int bonusPrime = Mathf.Clamp(GenMath.RoundRandom(totalOriginalMeat * (0.06f + 0.16f * marbling)), 1, 65);
-                foreach (Thing stack in MakeStacks(primeDef, bonusPrime))
-                    yield return stack;
-            }
+            // Prime Cuts are a pure conversion of existing meat (output-neutral count; value only).
 
             // Fallback weight-meat bonus ONLY if user disabled StatPart_MeatYieldBodyFat in settings
             if (meatDef != null && GlobalSettings.meatMultiplierForWeight.threshold < 0.05f)

@@ -164,7 +164,7 @@ namespace RimRoundRimatomics
         {
             if (p == null || p.Dead || p.Downed || !p.RaceProps.Humanlike)
                 return false;
-            if (hostilesOnly && Faction != null && !p.HostileTo(Faction))
+            if (hostilesOnly && (Faction == null || !p.HostileTo(Faction)))
                 return false;
             return true;
         }

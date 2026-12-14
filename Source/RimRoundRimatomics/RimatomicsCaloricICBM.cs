@@ -148,24 +148,27 @@ namespace RimRoundRimatomics
                 return false;
             }
 
-            // Consume 1 warhead + 75 chemfuel from snapshot
-            chosenWarhead.SplitOff(1).Destroy(DestroyMode.Vanish);
-            int need = ChemfuelPerCaloricMissile;
-            for (int i = 0; i < fuelSnapshot.Count && need > 0; i++)
+            // Transactional: build a consumption plan first (no mutation), then commit fuel, then warhead.
+            List<KeyValuePair<Thing, int>> plan = new List<KeyValuePair<Thing, int>>();
+            int planned = 0;
+            for (int i = 0; i < fuelSnapshot.Count && planned < ChemfuelPerCaloricMissile; i++)
             {
                 Thing f = fuelSnapshot[i];
                 if (f == null || f.Destroyed || !f.Spawned || f.stackCount <= 0)
                     continue;
-                int take = Mathf.Min(need, f.stackCount);
-                f.SplitOff(take).Destroy(DestroyMode.Vanish);
-                need -= take;
+                int take = Mathf.Min(ChemfuelPerCaloricMissile - planned, f.stackCount);
+                plan.Add(new KeyValuePair<Thing, int>(f, take));
+                planned += take;
             }
-
-            if (need > 0)
+            if (planned < ChemfuelPerCaloricMissile || chosenWarhead == null || chosenWarhead.Destroyed || !chosenWarhead.Spawned)
             {
-                reason = $"Failed to consume full {ChemfuelPerCaloricMissile} Chemfuel ({need} short).";
+                reason = $"Needs {ChemfuelPerCaloricMissile} Chemfuel and a warhead; nothing was consumed.";
                 return false;
             }
+
+            for (int i = 0; i < plan.Count; i++)
+                plan[i].Key.SplitOff(plan[i].Value).Destroy(DestroyMode.Vanish);
+            chosenWarhead.SplitOff(1).Destroy(DestroyMode.Vanish);
 
             AddCaloricMissile(silo, 1);
             SoundDefOf.Tick_High?.PlayOneShot(SoundInfo.InMap(new TargetInfo(silo.Position, silo.Map)));
