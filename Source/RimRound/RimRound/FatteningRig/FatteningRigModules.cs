@@ -93,7 +93,7 @@ namespace RimRound.FatteningRig
                 yield break;
             for (int i = 0; i < LinkedBuildings.Count; i++)
             {
-                if (LinkedBuildings[i] is Building_FatteningPlatform p && p.Occupied && p.mode != FatteningPlatformMode.Paused)
+                if (LinkedBuildings[i] is Building_FatteningPlatform p && p.Running)
                     yield return p;
             }
         }
@@ -171,7 +171,7 @@ namespace RimRound.FatteningRig
                         if (allIfps[i] is Building_FatteningPlatform bp && !bp.Destroyed
                             && FoodNetworkAccess.SharesNetwork(this, bp))
                         {
-                            if (seen.Add(bp.thingIDNumber) && bp.Occupied && bp.mode != FatteningPlatformMode.Paused)
+                            if (seen.Add(bp.thingIDNumber) && bp.Feeding)
                                 targets.Add(bp);
                         }
                     }

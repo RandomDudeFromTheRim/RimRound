@@ -239,8 +239,7 @@ namespace RimRound.FatteningRig
                 for (int i = 0; i < things.Count; i++)
                 {
                     if (things[i] is Building_FatteningPlatform bp
-                        && bp.Occupied
-                        && bp.Powered
+                        && bp.Feeding
                         && (bp.mode >= FatteningPlatformMode.Overload
                             || bp.fluxOverdriveThrottle > 0.05f
                             || (bp.mode == FatteningPlatformMode.Stretch && bp.GetStructuralStrainPercent() > 0.10f)))
