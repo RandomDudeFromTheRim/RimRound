@@ -231,6 +231,24 @@ namespace RimRound.FeedingTube
             return Map.GetComponent<PipeSystem.PipeNetManager>()?.GetPipeNetAt(inputLoc, dairyDef);
         }
 
+        public float DairyNutritionAvailable => (GetInputDairyNet()?.Stored ?? 0f) * 0.10f;
+
+        public bool TryDistillDairy(float nutrition, Func<float, bool> store)
+        {
+            var dairy = GetInputDairyNet();
+            float units = nutrition / 0.10f;
+            if (dairy == null || units <= 0f || dairy.Stored < units)
+                return false;
+
+            dairy.DrawAmongStorage(units, out float drawn, null);
+            if (drawn <= 0f)
+                return false;
+            if (store(drawn * 0.10f))
+                return true;
+            dairy.DistributeAmongStorage(drawn, out _);
+            return false;
+        }
+
         private void ProcessFood() 
         {
             if (!Utilities.FeedingTubeUtility.IsHashIntervalTick((int)processingFrequency) || !IsPoweredAndOnline)
@@ -269,22 +287,13 @@ namespace RimRound.FeedingTube
             }
 
             // 2. Refrigerated Dairy Pipe -> concentrated FoodNet slurry distillation!
-            PipeSystem.PipeNet dairyIn = GetInputDairyNet();
-            if (dairyIn != null && dairyIn.Stored >= 1.0f && _IsRoomForOutput(null, outputNet))
-            {
-                float milkUnitsNeeded = amountOfNutritionToProcessPerOperation / 0.10f; // 1 milk = 0.10 nutrition
-                if (dairyIn.Stored >= milkUnitsNeeded)
+            if (_IsRoomForOutput(null, outputNet))
+                TryDistillDairy(amountOfNutritionToProcessPerOperation, amount =>
                 {
-                    dairyIn.DrawAmongStorage(milkUnitsNeeded, out float drawnMilk, null);
-                    if (drawnMilk > 0f)
-                    {
-                        float extractedNutrition = drawnMilk * 0.10f;
-                        outputNet.Fill(extractedNutrition * targetRatio, targetRatio);
-                    }
-                }
-            }
+                    outputNet.Fill(amount * targetRatio, targetRatio);
+                    return true;
+                });
         }
-
 
         FoodNetTrader_ThingComp trader;
 

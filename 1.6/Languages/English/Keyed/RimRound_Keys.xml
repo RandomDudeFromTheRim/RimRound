@@ -456,7 +456,6 @@
 	<!--Implemented--><RR_EnigmaticExpansion_Title>Enigmatic Expansion</RR_EnigmaticExpansion_Title>
 	<!--Implemented--><RR_FoodIsFood_Title>Food Is Food</RR_FoodIsFood_Title>
 	<!--Implemented--><RR_HealthyFrame_Title>Healthy Frame</RR_HealthyFrame_Title>
-	<RR_HeavierRevian_Title>Heavier Revian</RR_HeavierRevian_Title>
 	<!--Implemented--><RR_InescapableInfinity_Title>Inescapable Infinity</RR_InescapableInfinity_Title>
 	<RR_SupremeStuffer_Title>Supreme Stuffer</RR_SupremeStuffer_Title>
 	
@@ -464,7 +463,6 @@
 	<RR_EnigmaticExpansion_Desc>+10,000KG instantly to pawn (affected by multipliers.)\n\n[NO FLAVOR TEXT]\n\nPrerequisite: Even Further Beyond, Gelatinous 20+</RR_EnigmaticExpansion_Desc>
 	<RR_FoodIsFood_Desc>Pawn receives no mood penalty from any type of food. This includes raw food, cannibalism, and corpses.\n\n"If it's remotely edible, {0} will eat it. Who cares where, what, or who it came from?"\n\nPrerequisite: Must be Fat or above.</RR_FoodIsFood_Desc>
 	<RR_HealthyFrame_Desc>Pawn gains +20% immunity gain speed.\n\n"{0}'s constantly full stomach means they recover quicker than most from diseases. They will be back on their feet and eating in no time!"\n\nPrerequisite: Must be Fat or above.</RR_HealthyFrame_Desc>
-	<RR_HeavierRevian_Desc>[NO DESCRIPTION]</RR_HeavierRevian_Desc>
 	<RR_InescapableInfinity_Desc>+5.0x weight gain multiplier per level\n\n[NO FLAVOR TEXT]\n\nPrerequisite: Even Further Beyond, Gelatinous 20+</RR_InescapableInfinity_Desc>
 	<RR_SupremeStuffer_Desc>Eating past the pawn's hard limit no longer immobilizes the pawn. Movement is instead reduced to a maximum of 10%.\n\n"{0} doesn't know the meaning of the word full. They can continue to eat as long as they remain concious, stuffing themselves to an inconceivable degree if they wish."</RR_SupremeStuffer_Desc>
 	
@@ -474,7 +472,7 @@
 	<RR_Culinary_Connisseur_Desc>+1 cooking skill (in effect)\n\n"Eating obscene amounts of food sure does give you a taste for it. {0} has gotten better at cooking as a result and can now prepare meals faster."</RR_Culinary_Connisseur_Desc>
 	<RR_Demonic_Devourment_Desc>+10% eating speed per level\n\n"After spending so much time eating, {0} has naturally gotten rather good at it."</RR_Demonic_Devourment_Desc>
 	<RR_Diet_Plan_Desc>+0.2 weight loss multiplier\nNot required for "Ascension".\n\n"{0} has learned how to more effectively managed their weight and can lose weight more efficiently if desired."</RR_Diet_Plan_Desc>
-	<RR_Digestion_Beyond_Question_Desc>+0.3x digestion multiplier per level\n\n"{0}'s digestive juices increase in acidity, improving the rate at which nutrition turns into weight."</RR_Digestion_Beyond_Question_Desc>
+	<RR_Digestion_Beyond_Question_Desc>+0.2x digestion multiplier per level\n\n"{0}'s digestive juices increase in acidity, improving the rate at which nutrition turns into weight."</RR_Digestion_Beyond_Question_Desc>
 	<RR_Endless_Indulgence_Desc>+1x stomach elasticity per level\n\n"The elasticity of {0}'s stomach has increased, allowing their maximum capacity to increase faster while hopelessly overstuffed."</RR_Endless_Indulgence_Desc>
 	<RR_LimitBreak_Desc>+10% hard limit cap per level\n\n"{0} has gotten used to the feeling of being full, so much so that they can push the limits of their stomach further than before."</RR_LimitBreak_Desc>
 	<RR_NoPainStillGain_Desc>-0.1x pain multiplier from fullness\n\n"{0} has developed a tolerance to the sensation  of being stuffed to almost bursting, and feels less affected by it as a result."</RR_NoPainStillGain_Desc>
@@ -486,7 +484,7 @@
 	<RR_WeightGain4000_Desc>+0.2x weight gain multiplier per level\n\n"Beefcake! BEEFCAKE!!!"\n\nPrerequisite: Apex Absorption Level 10</RR_WeightGain4000_Desc>
 	<RR_ItsComingThisWay_Desc>Pawns can move at minimum 1% moving and manipulation regardless of their weight. Does not work at Gelatinous 11 and beyond.\n\n"Nano-mechanites can do almost anything- heal terminal injury, bring the dead back to life, and even grant mobility to inconceivably titanic blobs of lard-- although, even science can only do so much."\n\nPrerequisite: Comfortable Corpulence Level 10</RR_ItsComingThisWay_Desc>
 	<RR_Bulletproof_Blob_Desc>+10% sharp resistance per level\n\n"{0} is so utterly swathed in fat that not even bullets can penetrate far enough to deal substantial damage. Most firearms are ineffective against such an oversized target."\n\nPrerequisite: Titanic Tank Level 5, Lardy I or higher</RR_Bulletproof_Blob_Desc>
-	<RR_GigaGurgling_Desc>+1.0x digestion multiplier per level\n\n"{0}'s stomach juices are so virulent that food is almost instantly metabolized into weight. It's rather difficult to keep their stomach full."\n\nPrerequisite: Digestion Beyond Question Level 5</RR_GigaGurgling_Desc>
+	<RR_GigaGurgling_Desc>+0.5x digestion multiplier per level\n\n"{0}'s stomach juices are so virulent that food is almost instantly metabolized into weight. It's rather difficult to keep their stomach full."\n\nPrerequisite: Digestion Beyond Question Level 5</RR_GigaGurgling_Desc>
 	<RR_Breakneck_Buffet_Desc>+25% eating speed per level\n\n"{0} doesn't even chew their food anymore. As meal upon meal vanishes down their endless gullet, they devour food with implausible dexterity given their size."\n\nPrerequisite: Demonic Devourment Level 5, Lardy II or higher</RR_Breakneck_Buffet_Desc>
 	<RR_FoldsOfHeaven_Desc>+20% rest effectiveness from sleeping on this pawn. Must toggle blob bed on and off to get effect.\n\n"It's like sinking into a water bed. Silky smooth, and yet so soft and malleable...{0}'s body might just be the most comfortable bed in the galaxy."\n\nPrerequisite: Must be a blob bed</RR_FoldsOfHeaven_Desc>
 	<RR_Beautiful_Bulk_Desc>+1.0 beauty to pawn\n\n"So hypnotic. So magnificent... the expanse of vast folds and perfect curves...{0} is so elegant that even others are transfixed by her appearance."\n\nPrerequisite: Lardy II or higher</RR_Beautiful_Bulk_Desc>

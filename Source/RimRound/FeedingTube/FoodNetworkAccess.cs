@@ -37,6 +37,11 @@ namespace RimRound.FeedingTube
         bool SharesNetwork(Building a, Building b);
     }
 
+    public interface IVolumeLimitedFoodNetwork
+    {
+        float DrawLimited(Building machine, float nutrition, float volume, out float ratio);
+    }
+
     public static class FoodNetworkAccess
     {
         public static IFoodNetworkAccess Current = new LegacyFoodNetAccess();
@@ -48,6 +53,15 @@ namespace RimRound.FeedingTube
             if (Current is IDensityAwareFoodNetworkAccess dense)
                 return dense.SharesNetwork(a, b);
             return false;
+        }
+
+        public static float DrawLimited(Building machine, float nutrition, float volume, out float ratio)
+        {
+            if (Current is IVolumeLimitedFoodNetwork limited)
+                return limited.DrawLimited(machine, nutrition, volume, out ratio);
+
+            TryGetTelemetry(machine, out _, out _, out float density);
+            return DrawWithDensity(machine, Mathf.Min(nutrition, volume / Mathf.Max(0.0001f, density)), out ratio);
         }
 
         public static float DrawWithDensity(Building machine, float maxNutrition, out float fullnessPerNutrition)

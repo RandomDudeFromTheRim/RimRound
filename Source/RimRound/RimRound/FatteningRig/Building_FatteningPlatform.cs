@@ -1,4 +1,5 @@
 using RimRound.Comps;
+using RimRound.Things;
 using RimRound.FeedingTube;
 using RimRound.Hediffs;
 using RimRound.Utilities;
@@ -57,7 +58,14 @@ namespace RimRound.FatteningRig
         public int salinePressureLevel = 1;          // 0 = Off, 1 = Steady, 2 = Surge (Hydro-Saline Mass Injector)
         public DairyOutputRecipe dairyOutputRecipe = DairyOutputRecipe.AutoFromGenes;
         public bool reverseCaloriumExtractionMode = false;
-        private float integratedDairyBuffer = 0f;
+        private float integratedDairyBuffer;
+        private float chocolateBuffer;
+        private float creamBuffer;
+        public bool Extracting => reverseCaloriumExtractionMode && HasModule(IFPModuleId.CaloriumExtractionUnit);
+        public bool Running => Occupied && Powered && mode != FatteningPlatformMode.Paused;
+        public bool Feeding => Running && !Extracting;
+        public bool TargetReached => Extracting ? CurrentOccupantMassKg <= Mathf.Max(autoEjectTargetKg, GlobalSettings.minWeight.threshold + 10f) + 0.001f
+            : CurrentOccupantMassKg >= autoEjectTargetKg;
         private float caloriumExtractionBufferKg = 0f;
         private int lastPipedStabilizerTick = -9999;
         private float lastPipedStabilizerPower = 0f;
@@ -235,7 +243,7 @@ namespace RimRound.FatteningRig
         // ---------------------------------------------------------------------
         public float GetDigestionRateMultiplier()
         {
-            if (!Powered)
+            if (!Feeding)
                 return 1f;
             float mult = 1.25f; // Baseline IFP warming & rhythmic stimulation beats bare autofeeders.
             if (mode == FatteningPlatformMode.Stretch) mult += 0.30f;
@@ -251,7 +259,7 @@ namespace RimRound.FatteningRig
 
         public float GetElasticityMultiplier()
         {
-            if (!Powered)
+            if (!Feeding)
                 return 1f;
             float mult = 1.35f;
             if (HasModule(IFPModuleId.MetabolicAccelerator)) mult += 0.75f;
@@ -845,6 +853,20 @@ namespace RimRound.FatteningRig
             if (HasModule(IFPModuleId.AutomatedMaintenance) && Powered && Map != null && this.IsHashIntervalTick(600))
                 CleanNearbyFilth();
 
+            if (PowerComp != null)
+            {
+                float powerMult = !Occupied ? 0.10f : mode == FatteningPlatformMode.Paused ? 0.25f : 1f;
+                if (Occupied && mode != FatteningPlatformMode.Paused && !Extracting)
+                {
+                    if (HasModule(IFPModuleId.ParenteralSalineBypass))
+                        powerMult *= 2.5f;
+                    powerMult *= Mathf.Lerp(0.8f, 1.45f, (digestionBoostThrottle - 0.5f) / 1.5f);
+                    if (fluxOverdriveThrottle > 0.05f)
+                        powerMult *= 1.35f;
+                }
+                PowerComp.PowerOutput = -PowerComp.Props.PowerConsumption * powerMult;
+            }
+
             if (!Occupied)
             {
                 StopSustainer();
@@ -862,16 +884,19 @@ namespace RimRound.FatteningRig
             innerContainer.DoTick();
             MaintainSustainer();
 
-            // Dynamic power draw: Saline Bypass (2.5x) & Digestion Boost throttle draw additional power!
-            if (PowerComp != null)
+            bool autoRelease = Running && autoEjectAtTargetMass && HasModule(IFPModuleId.SmartController);
+            if (Running && Extracting && this.IsHashIntervalTick(90) && (!autoRelease || !TargetReached))
             {
-                float powerMult = 1f;
-                if (HasModule(IFPModuleId.ParenteralSalineBypass) && mode != FatteningPlatformMode.Paused)
-                    powerMult *= 2.5f;
-                powerMult *= Mathf.Lerp(0.8f, 1.45f, (digestionBoostThrottle - 0.5f) / 1.5f);
-                if (fluxOverdriveThrottle > 0.05f)
-                    powerMult *= 1.35f;
-                PowerComp.PowerOutput = -PowerComp.Props.PowerConsumption * powerMult;
+                float floor = autoRelease ? autoEjectTargetKg : 75f;
+                float extracted = CaloriumUtility.ExtractWeightFromPawn(held, 4f, floor);
+                if (extracted > 0f)
+                    CaloriumUtility.DepositExtractedCalorium(this, extracted, ref caloriumExtractionBufferKg, true);
+            }
+            if (autoRelease && TargetReached)
+            {
+                Messages.Message($"{UnitDisplayName}: {held.LabelShort} reached target mass ({CurrentOccupantMassKg:F1} kg).", this, MessageTypeDefOf.PositiveEvent);
+                EjectContents();
+                return;
             }
 
             if (this.IsHashIntervalTick(60))
@@ -882,13 +907,13 @@ namespace RimRound.FatteningRig
                 // Active decompression:
                 //  - Safe / Paused relieves RR_Overfilled straight down to 0%.
                 //  - Stretch caps RR_Overfilled gently <= 0.30 so switching down from Overload relieves tearing pain!
-                if (mode == FatteningPlatformMode.Safe || mode == FatteningPlatformMode.Paused || mode == FatteningPlatformMode.Stretch)
+                if (Powered && (Extracting || mode == FatteningPlatformMode.Safe || mode == FatteningPlatformMode.Paused || mode == FatteningPlatformMode.Stretch))
                 {
                     HediffDef overDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_Overfilled");
                     Hediff over = overDef != null ? held.health?.hediffSet?.GetFirstHediffOfDef(overDef) : null;
                     if (over != null)
                     {
-                        float floor = mode == FatteningPlatformMode.Stretch ? 0.28f : 0f;
+                        float floor = !Extracting && mode == FatteningPlatformMode.Stretch ? 0.28f : 0f;
                         if (over.Severity > floor)
                         {
                             float relief = 0.05f + GetActiveStabilizationFactor() * 0.045f
@@ -900,19 +925,8 @@ namespace RimRound.FatteningRig
                     }
                 }
 
-                // Reverse Calorium Extraction Mode: drains excess adipose weight into FoodNet / Liquid Calorium flasks!
-                if (reverseCaloriumExtractionMode && HasModule(IFPModuleId.CaloriumExtractionUnit) && Powered && this.IsHashIntervalTick(90))
-                {
-                    float extracted = RimRound.Things.CaloriumUtility.ExtractWeightFromPawn(held, 4.0f, 75f);
-                    if (extracted > 0.01f)
-                    {
-                        bool preferPipe = FoodNetworkAccess.Current != null && FoodNetworkAccess.Current.FreeCapacity(this) >= 0.5f;
-                        RimRound.Things.CaloriumUtility.DepositExtractedCalorium(this, extracted, ref caloriumExtractionBufferKg, pipeToFoodNet: preferPipe);
-                    }
-                }
-
                 // Integrated Dairy Vacuum Extractor module (Multi-Tier: Milk / Chocolate Milk 2x / Honey-Gluttonium Cream 3x!)
-                if (HasModule(IFPModuleId.DairyVacuumExtractor) && Powered && this.IsHashIntervalTick(180))
+                if (HasModule(IFPModuleId.DairyVacuumExtractor) && Running && this.IsHashIntervalTick(180))
                 {
                     float harvested = Building_MilkExtractor.TrySiphonMilkFrom(held);
                     if (harvested > 0.001f)
@@ -951,20 +965,12 @@ namespace RimRound.FatteningRig
                             }
                             else
                             {
-                                integratedDairyBuffer += harvested;
-                                float dropThreshold = activeTier == DairyOutputRecipe.StandardMilk ? 10f : 5f;
-                                if (integratedDairyBuffer >= dropThreshold && Map != null)
-                                {
-                                    int drop = Mathf.FloorToInt(integratedDairyBuffer);
-                                    integratedDairyBuffer -= drop;
-                                    ThingDef mDef = LactationTiersUtility.GetMilkThingDef(activeTier, held);
-                                    if (mDef != null)
-                                    {
-                                        Thing t = ThingMaker.MakeThing(mDef);
-                                        t.stackCount = Mathf.Min(drop, Mathf.Max(1, mDef.stackLimit));
-                                        GenPlace.TryPlaceThing(t, Position, Map, ThingPlaceMode.Near);
-                                    }
-                                }
+                                if (activeTier == DairyOutputRecipe.ChocolateMilk)
+                                    BottleMilk(ref chocolateBuffer, harvested, activeTier, held);
+                                else if (activeTier == DairyOutputRecipe.HoneyGluttoniumCream)
+                                    BottleMilk(ref creamBuffer, harvested, activeTier, held);
+                                else
+                                    BottleMilk(ref integratedDairyBuffer, harvested, activeTier, held);
                             }
                         }
                     }
@@ -976,7 +982,7 @@ namespace RimRound.FatteningRig
 
                 // Cushioned hydraulic cradle keeps rest & comfort topped up.
                 float restTarget = HasModule(IFPModuleId.AdaptiveHydraulicFrame) ? 0.85f : 0.70f;
-                if (held.needs?.rest != null && held.needs.rest.CurLevel < restTarget)
+                if (Running && held.needs?.rest != null && held.needs.rest.CurLevel < restTarget)
                     held.needs.rest.CurLevel = Mathf.Min(restTarget, held.needs.rest.CurLevel + 0.010f);
 
                 // Refresh body sprite live as weight climbs on the expanding pad.
@@ -986,25 +992,40 @@ namespace RimRound.FatteningRig
                         held.Drawer?.renderer?.SetAllGraphicsDirty();
                 }
 
-                // Smart Controller: auto-eject at target weight!
-                if (HasModule(IFPModuleId.SmartController) && autoEjectAtTargetMass && CurrentOccupantMassKg >= autoEjectTargetKg)
-                {
-                    Messages.Message($"{UnitDisplayName}: {held.LabelShort} reached target mass ({CurrentOccupantMassKg:F1} kg) — releasing.", new LookTargets(this), MessageTypeDefOf.PositiveEvent);
-                    EjectContents();
-                    return;
-                }
-
-                CheckExperimentalMilestones(held);
+                if (Feeding)
+                    CheckExperimentalMilestones(held);
             }
 
             // Psychological conditioning every 180 ticks while actively hooked up.
-            if (this.IsHashIntervalTick(180) && Powered && mode != FatteningPlatformMode.Paused)
+            if (this.IsHashIntervalTick(180) && Feeding)
             {
                 bool stabilized = GetActiveStabilizationFactor() > 0.15f;
                 bool forced = mode >= FatteningPlatformMode.Stretch;
                 float pts = IsPumpingRecently ? 2.2f : 0.8f;
                 if (HasModule(IFPModuleId.AdaptiveHydraulicFrame)) pts *= 1.25f;
                 WeightConditioningUtility.ApplyConditioningPulse(held, pts, stabilized, forced, canTriggerGorgingBreak: false);
+            }
+        }
+
+        private void BottleMilk(ref float buffer, float harvested, DairyOutputRecipe tier, Pawn held)
+        {
+            buffer += harvested;
+            if (buffer < (tier == DairyOutputRecipe.StandardMilk ? 10f : 5f) || Map == null)
+                return;
+            ThingDef product = LactationTiersUtility.GetMilkThingDef(tier, held);
+            if (product == null)
+                return;
+            while (buffer >= 1f)
+            {
+                Thing stack = ThingMaker.MakeThing(product);
+                int count = Mathf.Min(Mathf.FloorToInt(buffer), Mathf.Max(1, product.stackLimit));
+                stack.stackCount = count;
+                if (!GenPlace.TryPlaceThing(stack, Position, Map, ThingPlaceMode.Near))
+                {
+                    buffer -= count - stack.stackCount;
+                    break;
+                }
+                buffer -= count;
             }
         }
 
@@ -1027,7 +1048,7 @@ namespace RimRound.FatteningRig
 
         private void TickFluxOverdrive(Pawn held)
         {
-            if (held == null || held.Dead || !Powered || mode == FatteningPlatformMode.Paused || fluxOverdriveThrottle <= 0.05f)
+            if (held == null || held.Dead || !Feeding || fluxOverdriveThrottle <= 0.05f)
             {
                 fluxOverpressure = Mathf.Max(0f, fluxOverpressure - 0.025f);
                 return;
@@ -1200,10 +1221,10 @@ namespace RimRound.FatteningRig
         /// </summary>
         public float PumpNutritionRoom(float incomingFullnessToNutritionRatio)
         {
-            if (reverseCaloriumExtractionMode && HasModule(IFPModuleId.CaloriumExtractionUnit))
+            if (!Feeding)
                 return 0f;
             Pawn held = HeldPawn;
-            if (held == null || held.Dead || !Powered || mode == FatteningPlatformMode.Paused)
+            if (held == null || held.Dead)
                 return 0f;
 
             var fnd = held.TryGetComp<FullnessAndDietStats_ThingComp>();
@@ -1235,7 +1256,7 @@ namespace RimRound.FatteningRig
                     return Mathf.Max(stomachRoom, 1.5f);
             }
 
-            return stomachRoom > 0.0005f ? stomachRoom : 0f;
+            return fullnessRoom > 0.001f && stomachRoom > 0.0005f ? stomachRoom : 0f;
         }
 
         /// <summary>
@@ -1246,10 +1267,34 @@ namespace RimRound.FatteningRig
         /// </summary>
         public float PumpNutrition(float nutrition, float fullnessToNutritionRatio, bool fromConstrictorBioRig = false)
         {
-            if (reverseCaloriumExtractionMode && HasModule(IFPModuleId.CaloriumExtractionUnit))
+            float bypass = HasModule(IFPModuleId.ParenteralSalineBypass) ? nutrition * 0.35f : 0f;
+            return DeliverNutrition(nutrition - bypass, bypass, fullnessToNutritionRatio, fromConstrictorBioRig);
+        }
+
+        internal float DrawFromPump(Building pump, float requested)
+        {
+            float usage = GetSlurryUsageMultiplier();
+            var stats = HeldPawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+            float room = Mathf.Max(0f, ComputeTargetFullness(stats) - stats.CurrentFullness);
+            float volume = room / Mathf.Max(0.05f, stats.FullnessGainedMultiplier);
+            float bypass = HasModule(IFPModuleId.ParenteralSalineBypass) ? requested * 0.35f : 0f;
+            float stomach = Mathf.Min(requested - bypass, volume / GetMinimumPreservedDensity());
+
+            // Limit both FIFO volume and nutrition before withdrawing. Only the IV share can flow at capacity.
+            float ratio = 1f;
+            float swallowed = room > 0.001f && stomach > 0.0001f
+                ? FoodNetworkAccess.DrawLimited(pump, stomach * usage, volume * usage, out ratio) / usage : 0f;
+            float infused = bypass > 0f ? FoodNetworkAccess.DrawWithDensity(pump, bypass * usage, out _) / usage : 0f;
+            return DeliverNutrition(swallowed, infused, ratio, false);
+        }
+
+        private float DeliverNutrition(float stomachNutrition, float directBypassNutrition, float fullnessToNutritionRatio, bool fromConstrictorBioRig)
+        {
+            float nutrition = stomachNutrition + directBypassNutrition;
+            if (!Feeding)
                 return 0f;
             Pawn held = HeldPawn;
-            if (held == null || held.Dead || !Powered || mode == FatteningPlatformMode.Paused || nutrition <= 0f)
+            if (held == null || held.Dead || nutrition <= 0f)
                 return 0f;
 
             var fnd = held.TryGetComp<FullnessAndDietStats_ThingComp>();
@@ -1277,15 +1322,8 @@ namespace RimRound.FatteningRig
             float stabilization = GetActiveStabilizationFactor();
             float targetFullness = ComputeTargetFullness(fnd);
 
-            // Parenteral Saline Bypass: 35% of pumped nutrition converts directly into rapid adipose gain
-            // bypassing stomach fullness limits — solving the digestion bottleneck on upgraded Mk II/III IFPs!
-            float directBypassNutrition = 0f;
-            float stomachNutrition = nutrition;
-            if (HasModule(IFPModuleId.ParenteralSalineBypass))
+            if (directBypassNutrition > 0f)
             {
-                directBypassNutrition = nutrition * 0.35f;
-                stomachNutrition = nutrition * 0.65f;
-
                 float sevGain = Utilities.HediffUtility.NutritionToSeverity(directBypassNutrition);
                 Utilities.HediffUtility.AddHediffSeverity(Defs.HediffDefOf.RimRound_Weight, held, sevGain, triggerMessages: true, useWeightMultipliers: true);
             }
@@ -1835,6 +1873,8 @@ namespace RimRound.FatteningRig
             Scribe_Values.Look(ref salinePressureLevel, "salinePressureLevel", 1);
             Scribe_Values.Look(ref dairyOutputRecipe, "dairyOutputRecipe", DairyOutputRecipe.AutoFromGenes);
             Scribe_Values.Look(ref reverseCaloriumExtractionMode, "reverseCaloriumExtractionMode", false);
+            Scribe_Values.Look(ref chocolateBuffer, "rrChocolateBuffer", 0f);
+            Scribe_Values.Look(ref creamBuffer, "rrCreamBuffer", 0f);
             Scribe_Values.Look(ref integratedDairyBuffer, "integratedDairyBuffer", 0f);
             Scribe_Values.Look(ref caloriumExtractionBufferKg, "caloriumExtractionBufferKg", 0f);
 

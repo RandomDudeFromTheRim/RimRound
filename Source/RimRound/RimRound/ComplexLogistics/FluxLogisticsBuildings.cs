@@ -1248,7 +1248,7 @@ namespace RimRound.ComplexLogistics
             List<PipeSystem.CompResource> conns = stabPipeComp.PipeNet.connectors;
             for (int i = 0; i < conns.Count; i++)
             {
-                if (!(conns[i]?.parent is Building_FatteningPlatform bp) || !bp.Occupied || bp.mode == FatteningPlatformMode.Paused)
+                if (!(conns[i]?.parent is Building_FatteningPlatform bp) || !bp.Feeding)
                     continue;
                 if (bp.stabilizerDripThrottle <= 0.05f)
                     continue;

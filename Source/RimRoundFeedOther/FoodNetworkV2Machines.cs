@@ -214,24 +214,15 @@ namespace RimRound.FeedOther
             FoodNetworkV2 input;
             FoodNetworkV2 output;
             GetDistillerNetworks(distiller, out input, out output);
-            if (input == null || output == null || input == output)
-            {
-                return;
-            }
-
             float nutrition = FeedOtherMod.Settings.distillerNutritionPerCycle;
             float targetRatio = GetDistillerTargetRatio(distiller);
-            float outputFullness = nutrition * targetRatio;
-            if (!input.CanDrawNutrition(nutrition) ||
-                output.RemainingCapacity + FoodNetworkV2Constants.Epsilon <
-                    outputFullness)
-            {
+            if (output == null || output.RemainingCapacity + FoodNetworkV2Constants.Epsilon < nutrition * targetRatio)
                 return;
-            }
 
-            FoodBatchV2 source;
-            if (!input.TryDrawExactNutrition(nutrition, out source))
+            if (input == null || input == output || !input.TryDrawExactNutrition(nutrition, out FoodBatchV2 source))
             {
+                distiller.TryDistillDairy(nutrition, amount => output.TryStore(new FoodBatchV2(
+                    amount, amount * targetRatio, new[] { ThingDef.Named("Milk") }, Find.TickManager.TicksGame)));
                 return;
             }
 
@@ -274,15 +265,15 @@ namespace RimRound.FeedOther
         public static IntVec3 DistillerInputCell(
             Building_NutrientDistillery distiller)
         {
-            return distiller.Position +
-                (IntVec3.West + IntVec3.South).RotatedBy(distiller.Rotation);
+            Building_NutrientDistillery.GetPortCells(distiller.Position, distiller.Rotation, distiller.def.size, out var input, out _);
+            return input;
         }
 
         public static IntVec3 DistillerOutputCell(
             Building_NutrientDistillery distiller)
         {
-            return distiller.Position +
-                (2 * IntVec3.East + IntVec3.South).RotatedBy(distiller.Rotation);
+            Building_NutrientDistillery.GetPortCells(distiller.Position, distiller.Rotation, distiller.def.size, out _, out var output);
+            return output;
         }
 
         public static float GetDistillerTargetRatio(
@@ -423,21 +414,25 @@ namespace RimRound.FeedOther
             string outputText = output == null
                 ? "RR_FoodNetworkDisconnected".Translate().ToString()
                 : output.StoredNutrition.ToString("F2");
+            float dairy = distiller.DairyNutritionAvailable;
+            bool dairyReady = dairy >= FeedOtherMod.Settings.distillerNutritionPerCycle;
+            if (dairy > 0f)
+                inputText += $" (+{dairy:F2} dairy nutrition)";
             result.AppendLine("RR_FoodNetworkDistillerInput".Translate(inputText));
             result.AppendLine("RR_FoodNetworkDistillerOutput".Translate(outputText));
             if (!IsOperational(distiller))
             {
                 result.Append("RR_FoodNetworkStatusOffline".Translate());
             }
-            else if (input == null || output == null)
+            else if (output == null || (input == null && !dairyReady))
             {
                 result.Append("RR_FoodNetworkStatusNeedsTwoNetworks".Translate());
             }
-            else if (input == output)
+            else if (input == output && !dairyReady)
             {
                 result.Append("RR_FoodNetworkStatusSameNetwork".Translate());
             }
-            else if (!input.CanDrawNutrition(
+            else if (!dairyReady && !input.CanDrawNutrition(
                 FeedOtherMod.Settings.distillerNutritionPerCycle))
             {
                 result.Append("RR_FoodNetworkStatusNoFood".Translate());

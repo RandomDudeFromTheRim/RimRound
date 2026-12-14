@@ -63,7 +63,7 @@ namespace RimRound.AI
                 int heavyRevian = comp.GetPerkLevel("RR_HeavyRevian_Title");
                 float wellFed = GetWellFedReduction(comp);
                 float totalReduction = heavyRevian * 0.2f + wellFed;
-                if (totalReduction > 0f)
+                if (totalReduction > 0f && val > 0.15f)
                     val = Mathf.Max(0.15f, val - totalReduction);
             }
         }

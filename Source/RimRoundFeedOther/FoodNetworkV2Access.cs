@@ -9,7 +9,7 @@ namespace RimRound.FeedOther
     /// machines (Food Converter, IFP Slurry Pumps, etc.) preserve real distilled density
     /// and report live tank telemetry whether Food Network v2 is on or off.
     /// </summary>
-    internal sealed class FoodNetworkV2Access : IDensityAwareFoodNetworkAccess
+    internal sealed class FoodNetworkV2Access : IDensityAwareFoodNetworkAccess, IVolumeLimitedFoodNetwork
     {
         private readonly IFoodNetworkAccess fallback;
 
@@ -59,18 +59,26 @@ namespace RimRound.FeedOther
 
         public float DrawNutritionWithDensity(Building machine, float maxNutrition, out float fullnessPerNutrition)
         {
+            return DrawLimited(machine, maxNutrition, float.MaxValue, out fullnessPerNutrition);
+        }
+
+        public float DrawLimited(Building machine, float maxNutrition, float volume, out float fullnessPerNutrition)
+        {
             fullnessPerNutrition = 1f;
             if (!FeedOtherMod.Settings.foodNetworkV2Enabled)
             {
                 if (fallback is IDensityAwareFoodNetworkAccess denseFallback)
-                    return denseFallback.DrawNutritionWithDensity(machine, maxNutrition, out fullnessPerNutrition);
+                {
+                    float density = Mathf.Max(0.0001f, denseFallback.CurrentFullnessToNutritionRatio(machine));
+                    return denseFallback.DrawNutritionWithDensity(machine, Mathf.Min(maxNutrition, volume / density), out fullnessPerNutrition);
+                }
                 return fallback.DrawNutrition(machine, maxNutrition);
             }
 
             FoodNetworkV2 network = NetworkOf(machine);
             FoodBatchV2 batch;
             if (network == null ||
-                !network.TryDraw(maxNutrition, float.MaxValue, false, out batch))
+                !network.TryDraw(maxNutrition, volume, false, out batch))
             {
                 return 0f;
             }

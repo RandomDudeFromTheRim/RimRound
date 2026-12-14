@@ -249,23 +249,15 @@ namespace RimRound.FatteningRig
                 if (!platform.Powered)
                     continue;
 
-                FoodNetworkAccess.TryGetTelemetry(this, out _, out _, out float pipeRatio);
-                float flowMult = platform.GetPumpFlowMultiplier();
-                float wantedForThis = wantedPerPawn * flowMult;
-                float requested = Mathf.Min(wantedForThis, platform.PumpNutritionRoom(pipeRatio));
+                float wanted = wantedPerPawn * platform.GetPumpFlowMultiplier();
+                float requested = Mathf.Min(wanted, platform.PumpNutritionRoom(platform.GetMinimumPreservedDensity()));
                 if (requested <= 0.0001f)
                     continue;
 
-                float drawReq = requested * platform.GetSlurryUsageMultiplier();
-                float drawn = FoodNetworkAccess.DrawWithDensity(this, drawReq, out float actualDensity);
-                if (drawn <= 0f)
-                {
+                if (platform.DrawFromPump(this, requested) > 0f)
+                    pumpingNow = true;
+                else
                     needsPipeSupply = true;
-                    break;
-                }
-
-                float deliveredNutrition = drawn / Mathf.Max(0.25f, platform.GetSlurryUsageMultiplier());
-                pumpingNow |= platform.PumpNutrition(deliveredNutrition, actualDensity, fromConstrictorBioRig: false) > 0f;
             }
         }
 
@@ -809,7 +801,7 @@ namespace RimRound.FatteningRig
             for (int i = 0; i < targets.Count; i++)
             {
                 Building_FatteningPlatform platform = targets[i];
-                if (!platform.Occupied || !platform.Powered || platform.mode == FatteningPlatformMode.Paused || platform.salinePressureLevel <= 0)
+                if (!platform.Feeding || platform.salinePressureLevel <= 0)
                     continue;
                 if (internalGelStored <= 0.1f)
                     break;

@@ -37,7 +37,7 @@ namespace RimRound.Utilities
         public static readonly Texture2D gigaGurglingIcon = ContentFinder<Texture2D>.Get("UI/PerkIcons/GIGA_GURGLING", true);
         public static readonly Texture2D gluttonyIncarnateIcon = ContentFinder<Texture2D>.Get("UI/PerkIcons/GLUTTONY_INCARNATE", true);
         public static readonly Texture2D healthyFrameIcon = ContentFinder<Texture2D>.Get("UI/PerkIcons/HEALTHY_FRAME", true);
-        public static readonly Texture2D heavierRevianIcon = ContentFinder<Texture2D>.Get("UI/PerkIcons/HEAVIER_REVIAN", true);
+
         public static readonly Texture2D heavyRevianIcon = ContentFinder<Texture2D>.Get("UI/PerkIcons/HEAVY_REVIAN", true);
         public static readonly Texture2D inescapableInfinityIcon = ContentFinder<Texture2D>.Get("UI/PerkIcons/INESCAPABLE_INFINITY", true);
         public static readonly Texture2D itsComingThisWayIcon = ContentFinder<Texture2D>.Get("UI/PerkIcons/ITS_COMING_THIS_WAY", true);
@@ -1157,32 +1157,6 @@ namespace RimRound.Utilities
                 if (perk.cost > p.perkLevels.availablePoints)
                     return new SuccessReport("Not enough points", false);
 
-
-                return new SuccessReport("", true);
-            }),
-
-            new Perk("RR_HeavierRevian_Title", "RR_HeavierRevian_Desc", 999, 0, heavierRevianIcon,
-            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
-            {
-                if (p.perkLevels.availablePoints >= perk.cost)
-                {
-                    p.perkLevels.PerkToLevels[perk.perkName] += 1;
-                    p.perkLevels.availablePoints -= perk.cost;
-                }
-            },
-            (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
-            {
-                if (!(p.parent.AsPawn().def is AlienRace.ThingDef_AlienRace race) || !(race.defName == "ReviaRaceAlien"))
-                    return new SuccessReport("Only Revia can purchase", false);
-
-                if (!BodyTypeUtility.PawnIsOverWeightThreshold(p.parent.AsPawn(), Defs.BodyTypeDefOf.F_500_Gelatinous))
-                    return new SuccessReport("Must be Gelatinous X to purchase", false);
-
-                if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)
-                    return new SuccessReport("Max level", false);
-
-                if (perk.cost > p.perkLevels.availablePoints)
-                    return new SuccessReport("Not enough points", false);
 
                 return new SuccessReport("", true);
             }),

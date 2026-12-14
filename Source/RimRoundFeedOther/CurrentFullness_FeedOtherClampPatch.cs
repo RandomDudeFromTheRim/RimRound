@@ -15,6 +15,9 @@ namespace RimRound.FeedOther
         {
             __state = __instance?.CurrentFullness ?? 0f;
             Pawn pawn = __instance?.parent as Pawn;
+            // A platform meters each withdrawal against its own target before delivery.
+            if (pawn?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform)
+                return;
             if (pawn != null && __0 > __state && FeedOtherUtility.IsActiveFeedOtherEater(pawn))
             {
                 // Apply the cap before RimRound observes the new value. The final

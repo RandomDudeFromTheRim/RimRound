@@ -668,8 +668,7 @@ namespace RimRound.Comps
         }
 
         public bool IsActivelyDigesting =>
-            CurrentFullness > 0.01f
-            || (lastActiveDigestionTick >= 0 && Find.TickManager != null && Find.TickManager.TicksGame - lastActiveDigestionTick <= 600);
+            (lastActiveDigestionTick >= 0 && Find.TickManager != null && Find.TickManager.TicksGame - lastActiveDigestionTick <= 600);
 
         private Command_Action BuildStomachSloshGizmo(Pawn pawn)
         {
@@ -723,7 +722,7 @@ namespace RimRound.Comps
                 cooldownTicks = Mathf.RoundToInt(cooldownTicks * 1.25f);
             }
 
-            float litersToDigest = Mathf.Clamp(Mathf.Max(CurrentFullness * burstFraction, 0.20f), 0f, CurrentFullness);
+            float litersToDigest = Mathf.Clamp(CurrentFullness * burstFraction, 0f, CurrentFullness);
             CurrentFullness = Mathf.Max(0f, CurrentFullness - litersToDigest);
 
             float safeRatio = CurrentFullnessToNutritionRatio > 0.0001f ? CurrentFullnessToNutritionRatio : defaultFullnessToNutritionRatio;
@@ -778,11 +777,11 @@ namespace RimRound.Comps
 
             Pawn pawn = (Pawn)parent;
             float strainDampening = 1f;
-            if (parent.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform platform)
+            if (parent.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform platform && platform.Powered)
             {
                 // Safe / Paused mode actively protects and decompresses the occupant while digesting down
                 // from Stretch/Overload — never build rupture strain or spontaneously rupture in Safe mode!
-                if (platform.mode == RimRound.FatteningRig.FatteningPlatformMode.Safe
+                if (platform.Extracting || platform.mode == RimRound.FatteningRig.FatteningPlatformMode.Safe
                     || platform.mode == RimRound.FatteningRig.FatteningPlatformMode.Paused)
                 {
                     return;
