@@ -23,7 +23,9 @@ namespace RimRound.Things
     [StaticConstructorOnStartup]
     public class Building_ZenithOrb : Building
     {
-        private const int TickCheckInterval = 120;
+        internal const int TickCheckInterval = 120;
+        private const int StrainLimit = FullnessAndDietStats_ThingComp.ZenithStrainLimit;
+        private const int WarningThreshold = StrainLimit * 3 / 4;
         private const float BaseCellRadius = 20f;
         private const float FluxCellRadius = 28f;
         private const float VoidFluxCellRadius = 34f;
@@ -174,6 +176,33 @@ namespace RimRound.Things
             CleanupSustainers();
         }
 
+        private static bool CanOverload(Pawn pawn) =>
+            GlobalSettings.burstingEnabled && !BurstPoint.CannotBurst(pawn);
+
+        private void ApplyOrbStrain(Pawn target)
+        {
+            if (!CanOverload(target))
+                return;
+
+            int before = CachedFNDComp.ZenithStrain;
+            int strain = activeFluxTier == ZenithFluxTier.VoidFlux ? 5
+                : activeFluxTier == ZenithFluxTier.GluttoniumFlux ? 4 : 3;
+            CachedFNDComp.AddZenithStrain(strain);
+            if (CachedFNDComp.ZenithStrain >= StrainLimit)
+            {
+                if (target.Spawned)
+                    MeldBurstUtility.BeginBurst(target, $"{target.LabelShort} bursts under sustained Zenith Orb exposure!");
+                else
+                    Messages.Message($"Zenith Orb disconnected. {target.LabelShort} reached maximum strain in containment.", this, MessageTypeDefOf.NegativeEvent);
+                ResetForcedTarget();
+            }
+            else if (before < WarningThreshold && CachedFNDComp.ZenithStrain >= WarningThreshold)
+            {
+                Messages.Message($"{target.LabelShort} is at critical Zenith Orb strain. Stop all beams on this pawn to prevent bursting!",
+                    new LookTargets(this, target), MessageTypeDefOf.ThreatBig);
+            }
+        }
+
         protected override void Tick()
         {
             base.Tick();
@@ -185,11 +214,10 @@ namespace RimRound.Things
             }
 
             Pawn target = CurrentPawn;
-            if (target == null || target.Dead || target.Destroyed || target.MapHeld != Map)
+            if (target == null || target.Dead || target.Destroyed || target.MapHeld != Map
+                || target.health.hediffSet.HasHediff(Defs.HediffDefOf.RR_Bursting))
             {
                 ResetForcedTarget();
-                CachedFNDComp = null;
-                activeFluxTier = ZenithFluxTier.None;
                 return;
             }
 
@@ -269,6 +297,7 @@ namespace RimRound.Things
                     GameComponent_IFPResearch.Instance.AddData(dataPerBatch, null, notify: false);
                 }
             }
+            ApplyOrbStrain(target);
         }
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
@@ -356,6 +385,11 @@ namespace RimRound.Things
                 : (fluxAmplificationEnabled && DetectAvailableFluxTier() != ZenithFluxTier.None ? "Flux Ready" : "Power Only (1.0x, 20 cells)"));
 
             sb.Append($"Attuned: {targetStr} | Output: {tierStr}");
+            if (CurrentPawn != null && CachedFNDComp != null && CanOverload(CurrentPawn))
+            {
+                sb.Append($"\nOrb strain: {(float)CachedFNDComp.ZenithStrain / StrainLimit:P0}");
+                sb.Append(CurrentPawn.Spawned ? " (bursts at 100%)" : " (disconnects at 100% in containment)");
+            }
 
             if (Map != null && CurrentPawn != null && PoweredAndOn)
             {
@@ -376,7 +410,8 @@ namespace RimRound.Things
             return new Command_Action
             {
                 defaultLabel = "ZenithOrb_TargetPawn".Translate(),
-                defaultDesc = "ZenithOrb_TargetPawnDesc".Translate(),
+                defaultDesc = "ZenithOrb_TargetPawnDesc".Translate() +
+                    "\nWith bursting enabled, sustained exposure can rupture the target. Flux builds strain faster. Stop all beams to let strain fade.",
                 icon = ContentFinder<Texture2D>.Get("UI/Commands/Attack", true),
                 action = delegate ()
                 {
@@ -396,7 +431,6 @@ namespace RimRound.Things
                 action = delegate ()
                 {
                     ResetForcedTarget();
-                    CachedFNDComp = null;
                     SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
                 }
             };
@@ -469,6 +503,7 @@ namespace RimRound.Things
 
         private void ResetForcedTarget()
         {
+            CachedFNDComp = null;
             this.forcedTarget = LocalTargetInfo.Invalid;
             this.CurrentPawn = null;
             this.activeFluxTier = ZenithFluxTier.None;

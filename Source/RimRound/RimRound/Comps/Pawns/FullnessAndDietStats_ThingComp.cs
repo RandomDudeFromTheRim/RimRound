@@ -71,6 +71,8 @@ namespace RimRound.Comps
             Scribe_Values.Look<float>(ref debugSoftLimitDelta, "debugSoftLimitDelta");
             Scribe_Values.Look<int>(ref sloshAbilityCooldownUntilTick, "rrSloshCooldownUntilTick", 0);
             Scribe_Values.Look<int>(ref lastActiveDigestionTick, "rrLastActiveDigestionTick", -10000);
+            Scribe_Values.Look(ref zenithStrain, "rrZenithStrain", 0);
+            Scribe_Values.Look(ref lastZenithPulse, "rrLastZenithPulse", 0);
 
             ExposeStatBonuses();
             ExposePerkLevels();
@@ -1171,6 +1173,32 @@ namespace RimRound.Comps
 
         //Current actual fullness. Displayed as the bar
         private float currentFullness = 0.0f;
+
+        // All orbs share this pawn's strain. Calculate recovery lazily, including time off-map.
+        private int zenithStrain;
+        private int lastZenithPulse;
+        internal const int ZenithStrainLimit = 120;
+        internal int ZenithStrain
+        {
+            get
+            {
+                int idleTicks = Find.TickManager.TicksGame - lastZenithPulse - RimRound.Things.Building_ZenithOrb.TickCheckInterval;
+                return Mathf.Max(0, zenithStrain - Mathf.Max(0, idleTicks) / 30);
+            }
+        }
+
+        internal void AddZenithStrain(int amount)
+        {
+            zenithStrain = Mathf.Min(ZenithStrainLimit, ZenithStrain + amount);
+            lastZenithPulse = Find.TickManager.TicksGame;
+        }
+
+        // Environmental exposure is independent of the meal limits applied by FeedOther's setter patch.
+        internal void AddExposureFullness(float liters)
+        {
+            if (liters > 0f)
+                currentFullness += liters;
+        }
 
         public float CurrentFullness
         {

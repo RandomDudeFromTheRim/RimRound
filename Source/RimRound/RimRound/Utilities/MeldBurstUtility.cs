@@ -97,7 +97,7 @@ namespace RimRound.Utilities
             MapComp_RRGasGrid gas = map.GetComponent<MapComp_RRGasGrid>();
             foreach (IntVec3 c in GenRadial.RadialCellsAround(pos, Mathf.Min(radius, 3.2f), useCenter: true))
             {
-                if (!c.InBounds(map) || !c.Walkable(map))
+                if (!c.InBounds(map) || !c.Walkable(map) || !GenSight.LineOfSight(pos, c, map, skipFirstCell: true))
                     continue;
                 gas?.AddGas(c, RRGasType.meldGas, meldSporeOnly ? 45 : 85);
                 if (Rand.Chance(0.32f))

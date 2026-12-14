@@ -251,6 +251,9 @@ namespace RimRound.Things
                 return;
             }
 
+            if (Map.reservationManager.IsReserved(this))
+                return;
+
             float extracted = CaloriumUtility.ExtractWeightFromPawn(tetheredPawn, 3.5f, minWeightFloorKg);
             if (extracted <= 0.01f)
             {
@@ -414,7 +417,11 @@ namespace RimRound.Things
             if (sb.Length > 0) sb.AppendLine();
             sb.Append($"Output: {(pipeOutputToFoodNet ? "FoodNet Pipe (4x density)" : "Bottled Flasks")} | Floor: {minWeightFloorKg:F0} kg");
             if (tetheredPawn != null)
+            {
                 sb.Append($"\nTethered: {tetheredPawn.LabelShortCap} ({tetheredPawn.Weight():F1} kg)");
+                if (Spawned && Map.reservationManager.IsReserved(this))
+                    sb.Append(" (hose paused while reserved)");
+            }
             if (extractionBufferKg > 0.05f)
                 sb.Append($"\nFlask buffer: {extractionBufferKg:F1} / {CaloriumUtility.KilosPerCaloriumFlask:F0} kg");
             return sb.ToString().TrimEndNewlines();
@@ -498,7 +505,7 @@ namespace RimRound.Things
             if (RefuelComp.FuelPercentOfMax < 0.90f)
             {
                 float drawn = FoodNetworkAccess.DrawWithDensity(this, 1.0f, out float ratio);
-                if (drawn >= 0.25f)
+                if (drawn > 0f)
                 {
                     float fuelGain = drawn * (ratio <= 0.50f ? 0.65f : 0.40f);
                     RefuelComp.Refuel(fuelGain);
@@ -514,7 +521,7 @@ namespace RimRound.Things
             RefuelComp.ConsumeFuel(0.14f);
 
             // Direct dermal absorption: bypasses stomach fullness completely!
-            HediffUtility.QueueWeightGain(soaker, 2.2f);
+            HediffUtility.QueueWeightGain(soaker, 2.0f);
             CaloriumUtility.RelieveCaloricallyDrained(soaker, 0.14f);
 
             if (soaker.needs?.joy != null)

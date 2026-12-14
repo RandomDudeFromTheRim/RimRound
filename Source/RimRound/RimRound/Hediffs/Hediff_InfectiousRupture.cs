@@ -67,7 +67,7 @@ namespace RimRound.Hediffs
             float liquidLiters = 0.06f + 0.42f * sevCubed;
             float kilos = 0.15f + 1.40f * sevCubed;
 
-            fnd.CurrentFullness = Mathf.Min(fnd.HardLimit * 1.45f, fnd.CurrentFullness + liquidLiters);
+            fnd.AddExposureFullness(liquidLiters);
             fnd.activeWeightGainRequests.Enqueue(new WeightGainRequest(kilos, Find.TickManager.TicksGame + 5, 0, false));
         }
 
@@ -178,7 +178,7 @@ namespace RimRound.Hediffs
             FullnessAndDietStats_ThingComp fnd = p.TryGetComp<FullnessAndDietStats_ThingComp>();
             if (fnd != null && !fnd.Disabled)
             {
-                fnd.CurrentFullness = Mathf.Min(fnd.HardLimit * 1.25f, fnd.CurrentFullness + 0.45f);
+                fnd.AddExposureFullness(0.45f);
                 fnd.activeWeightGainRequests.Enqueue(new WeightGainRequest(4.0f, Find.TickManager.TicksGame + 5, 0, false));
             }
 

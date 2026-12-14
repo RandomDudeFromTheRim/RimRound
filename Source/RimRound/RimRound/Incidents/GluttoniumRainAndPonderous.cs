@@ -96,7 +96,7 @@ namespace RimRound.Incidents
             FullnessAndDietStats_ThingComp fnd = p.TryGetComp<FullnessAndDietStats_ThingComp>();
             if (fnd != null && !fnd.Disabled)
             {
-                fnd.CurrentFullness = Mathf.Min(fnd.HardLimit * 1.05f, fnd.CurrentFullness + 0.14f * factor);
+                fnd.AddExposureFullness(0.14f * factor);
                 fnd.activeWeightGainRequests.Enqueue(new WeightGainRequest(1.05f * factor, Find.TickManager.TicksGame + 5, 0, false));
             }
 
@@ -174,7 +174,7 @@ namespace RimRound.Incidents
             if (fnd != null && !fnd.Disabled)
             {
                 float scale = 0.5f + Severity;
-                fnd.CurrentFullness = Mathf.Min(fnd.HardLimit * 1.15f, fnd.CurrentFullness + 0.22f * scale);
+                fnd.AddExposureFullness(0.22f * scale);
                 fnd.activeWeightGainRequests.Enqueue(new WeightGainRequest(1.25f * scale, Find.TickManager.TicksGame + 5, 0, false));
             }
         }
@@ -264,7 +264,7 @@ namespace RimRound.Incidents
 
             FullnessAndDietStats_ThingComp fnd = p.TryGetComp<FullnessAndDietStats_ThingComp>();
             if (fnd != null && !fnd.Disabled)
-                fnd.CurrentFullness = Mathf.Min(fnd.HardLimit * 1.10f, fnd.CurrentFullness + 0.55f * casterBonus);
+                fnd.AddExposureFullness(0.55f * casterBonus);
 
             ComplexLogistics.FluxLogisticsUtility.ApplyFluxDose(p, 0.045f * casterBonus, gasPressureDose: 0.06f, isVoidFlux: false);
 
