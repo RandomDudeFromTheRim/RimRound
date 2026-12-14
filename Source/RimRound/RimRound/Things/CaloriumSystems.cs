@@ -4,6 +4,7 @@ using RimRound.FeedingTube;
 using RimRound.FeedingTube.Comps;
 using RimRound.Utilities;
 using RimWorld;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -484,6 +485,10 @@ namespace RimRound.Things
 
         public const int MaxImmersedRods = 2;
 
+        /// <summary>Optional Rimatomics hooks to inspect and consume nuclear FuelLevel on immersed rods.</summary>
+        public static readonly List<Func<Thing, float>> CustomRodChargeGetters = new List<Func<Thing, float>>();
+        public static readonly List<Action<Thing, float>> CustomRodChargeConsumers = new List<Action<Thing, float>>();
+
         public bool autoFillFromFoodNet = true;
         public bool fluxImmersionEnabled = true;
         public ThingOwner<Thing> immersedRods;
@@ -509,6 +514,64 @@ namespace RimRound.Things
 
         public int ImmersedRodCount => immersedRods?.Count ?? 0;
 
+        public static float GetRodFuelFraction(Thing rod)
+        {
+            if (rod == null)
+                return 0f;
+            for (int i = 0; i < CustomRodChargeGetters.Count; i++)
+            {
+                try
+                {
+                    float val = CustomRodChargeGetters[i](rod);
+                    if (val >= 0f)
+                        return Mathf.Clamp01(val);
+                }
+                catch { }
+            }
+            return 0f;
+        }
+
+        public static void ConsumeRodCharge(Thing rod, float delta)
+        {
+            if (rod == null || delta <= 0f)
+                return;
+            for (int i = 0; i < CustomRodChargeConsumers.Count; i++)
+            {
+                try { CustomRodChargeConsumers[i](rod, delta); } catch { }
+            }
+        }
+
+        /// <summary>True when any immersed rod still holds active fissile/flux charge (&gt; 8%).</summary>
+        public bool HasChargedRodImmersed
+        {
+            get
+            {
+                if (immersedRods == null) return false;
+                for (int i = 0; i < immersedRods.Count; i++)
+                {
+                    if (GetRodFuelFraction(immersedRods[i]) > 0.08f)
+                        return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>True when a Void-Gluttonium rod is immersed AND still carries active charge (&gt; 8%).</summary>
+        public bool HasChargedVoidRodImmersed
+        {
+            get
+            {
+                if (immersedRods == null) return false;
+                for (int i = 0; i < immersedRods.Count; i++)
+                {
+                    Thing r = immersedRods[i];
+                    if (r?.def?.defName == "RR_VoidGluttoniumFuelRod" && GetRodFuelFraction(r) > 0.08f)
+                        return true;
+                }
+                return false;
+            }
+        }
+
         public bool HasVoidRodImmersed
         {
             get
@@ -527,12 +590,17 @@ namespace RimRound.Things
             {
                 if (!fluxImmersionEnabled) return false;
                 PipeSystem.PipeNet net = ComplexLogistics.FluxLogisticsUtility.GetPipeComp(this, ComplexLogistics.FluxLogisticsUtility.FluxNetDefName)?.PipeNet;
-                return net != null && net.Stored >= 0.8f;
+                return net != null && net.Stored >= 1.5f;
             }
         }
 
-        /// <summary>True when running in Cherenkov-Pink Flux Immersion Pool mode (via immersed fuel rods OR Lead-Lined Flux pipes).</summary>
-        public bool IsFluxCharged => Active && HasFluid && (ImmersedRodCount > 0 || HasPipedFluxAvailable);
+        /// <summary>
+        /// True when Cherenkov-Pink Flux mode is actively powered by piped Flux OR a rod with remaining charge (&gt; 8%).
+        /// Spent rods (&lt;= 8%) still provide safe cooling-pool warmth &amp; mild residual decay glow.
+        /// </summary>
+        public bool IsFluxCharged => Active && HasFluid && (HasChargedRodImmersed || HasPipedFluxAvailable);
+
+        public bool HasSpentCoolingPoolRods => Active && HasFluid && ImmersedRodCount > 0 && !HasChargedRodImmersed;
 
         public ThingOwner GetDirectlyHeldThings() => immersedRods;
         public void GetChildHolders(List<IThingHolder> outChildren) =>
@@ -576,19 +644,29 @@ namespace RimRound.Things
                 }
             }
 
-            // Cherenkov-Pink Flux Immersion Pool thermal & shimmer effects (safely shields spent fuel rods in bath fluid!)
-            if (IsFluxCharged && Map != null)
+            // Immersed rods slowly radiate heat into the bath (faster if charged, gentle residual warmth if spent)
+            if (ImmersedRodCount > 0 && HasFluid && Map != null)
             {
-                if (ImmersedRodCount > 0)
-                    GenTemperature.PushHeat(Position, Map, 2.8f * ImmersedRodCount);
-
-                if (Rand.Chance(0.55f))
+                bool charged = HasChargedRodImmersed;
+                GenTemperature.PushHeat(Position, Map, (charged ? 2.6f : 1.1f) * ImmersedRodCount);
+                if (charged)
                 {
-                    Color cherenkov = HasVoidRodImmersed
+                    // Gentle ambient decay (~0.00018/180 ticks = ~0.06/day while actively heating vat)
+                    for (int i = 0; i < immersedRods.Count; i++)
+                        ConsumeRodCharge(immersedRods[i], 0.00018f);
+                }
+
+                if (Rand.Chance(charged ? 0.55f : 0.22f))
+                {
+                    Color cherenkov = HasChargedVoidRodImmersed
                         ? new Color(0.76f, 0.28f, 0.98f, 0.58f)
-                        : new Color(1.0f, 0.36f, 0.80f, 0.55f);
+                        : new Color(1.0f, 0.36f, 0.80f, 0.50f);
                     FleckMaker.ThrowDustPuffThick(this.TrueCenter(), Map, 0.82f, cherenkov);
                 }
+            }
+            else if (IsFluxCharged && Map != null && Rand.Chance(0.45f))
+            {
+                FleckMaker.ThrowDustPuffThick(this.TrueCenter(), Map, 0.80f, new Color(1.0f, 0.36f, 0.80f, 0.50f));
             }
         }
 
@@ -597,28 +675,45 @@ namespace RimRound.Things
             if (!Active || !HasFluid || soaker == null || soaker.Dead)
                 return false;
 
-            RefuelComp.ConsumeFuel(0.14f);
+            // 0.16 Calorium/pulse (~3.2 flasks / ~25.6 kg worth per full 20-pulse soak)
+            RefuelComp.ConsumeFuel(0.16f);
 
             bool fluxMode = IsFluxCharged;
-            bool voidMode = fluxMode && HasVoidRodImmersed;
-            if (fluxMode && ImmersedRodCount == 0 && fluxImmersionEnabled)
-            {
-                PipeSystem.PipeNet net = ComplexLogistics.FluxLogisticsUtility.GetPipeComp(this, ComplexLogistics.FluxLogisticsUtility.FluxNetDefName)?.PipeNet;
-                if (net != null && net.Stored >= 0.6f)
-                    net.DrawAmongStorage(0.6f, net.storages);
-            }
-
-            // Direct dermal absorption: bypasses stomach fullness completely!
-            // Cherenkov-Pink Flux Immersion supercharges weight gain (+3.4 kg standard Flux, +4.2 kg Void rod!)
-            float kgPulse = voidMode ? 4.2f : (fluxMode ? 3.4f : 2.0f);
-            HediffUtility.QueueWeightGain(soaker, kgPulse);
-            CaloriumUtility.RelieveCaloricallyDrained(soaker, fluxMode ? 0.20f : 0.14f);
+            bool voidMode = fluxMode && HasChargedVoidRodImmersed;
+            bool spentGlow = !fluxMode && HasSpentCoolingPoolRods;
 
             if (fluxMode)
             {
+                if (HasChargedRodImmersed)
+                {
+                    // Consume real FuelLevel per energized soak pulse (~0.016 per full 20-pulse soak -> ~60 soaks per fresh rod!)
+                    for (int i = 0; i < immersedRods.Count; i++)
+                    {
+                        if (GetRodFuelFraction(immersedRods[i]) > 0.08f)
+                        {
+                            ConsumeRodCharge(immersedRods[i], 0.0008f);
+                            break;
+                        }
+                    }
+                }
+                else if (fluxImmersionEnabled)
+                {
+                    PipeSystem.PipeNet net = ComplexLogistics.FluxLogisticsUtility.GetPipeComp(this, ComplexLogistics.FluxLogisticsUtility.FluxNetDefName)?.PipeNet;
+                    if (net != null && net.Stored >= 1.5f)
+                        net.DrawAmongStorage(1.5f, net.storages);
+                }
+            }
+
+            // Rebalanced direct dermal absorption (+17 kg base / +20 kg spent pool / +25 kg active Flux / +31 kg active Void rod per full 20-pulse soak)
+            float kgPulse = voidMode ? 1.55f : (fluxMode ? 1.25f : (spentGlow ? 1.00f : 0.85f));
+            HediffUtility.QueueWeightGain(soaker, kgPulse);
+            CaloriumUtility.RelieveCaloricallyDrained(soaker, fluxMode ? 0.20f : 0.14f);
+
+            if (fluxMode || spentGlow)
+            {
                 ComplexLogistics.FluxLogisticsUtility.ApplyFluxDose(
                     soaker,
-                    exposureDose: voidMode ? 0.032f : 0.022f,
+                    exposureDose: voidMode ? 0.028f : (fluxMode ? 0.018f : 0.007f),
                     gasPressureDose: 0f,
                     isVoidFlux: voidMode);
 
@@ -626,7 +721,7 @@ namespace RimRound.Things
                 {
                     HediffDef vfDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_VoidFascination");
                     if (vfDef != null && soaker.health?.hediffSet != null)
-                        HealthUtility.AdjustSeverity(soaker, vfDef, 0.015f);
+                        HealthUtility.AdjustSeverity(soaker, vfDef, 0.014f);
                 }
             }
 
@@ -635,10 +730,10 @@ namespace RimRound.Things
             if (soaker.needs?.comfort != null)
                 soaker.needs.comfort.CurLevel = Mathf.Min(1f, soaker.needs.comfort.CurLevel + 0.028f);
 
-            if (Map != null && Rand.Chance(0.65f))
+            if (Map != null && Rand.Chance(0.60f))
             {
                 Color fx = voidMode ? new Color(0.76f, 0.30f, 0.98f, 0.60f)
-                    : (fluxMode ? new Color(1.0f, 0.38f, 0.80f, 0.58f) : new Color(1.0f, 0.72f, 0.44f, 0.50f));
+                    : (fluxMode || spentGlow ? new Color(1.0f, 0.38f, 0.80f, 0.56f) : new Color(1.0f, 0.72f, 0.44f, 0.50f));
                 FleckMaker.ThrowDustPuffThick(this.TrueCenter(), Map, 0.85f, fx);
             }
 
@@ -694,8 +789,9 @@ namespace RimRound.Things
             float sz = Mathf.Lerp(0.72f, 1.16f, fill);
             Vector3 poolPos = new Vector3(drawLoc.x, drawLoc.y + 0.04f, drawLoc.z + 0.02f);
 
-            Material baseMat = !IsFluxCharged ? BathLiquidMat : (HasVoidRodImmersed ? BathVoidMat : BathFluxMat);
-            Material glowMat = !IsFluxCharged ? BathGlowMat : BathFluxGlowMat;
+            bool anyPink = IsFluxCharged || HasSpentCoolingPoolRods;
+            Material baseMat = !anyPink ? BathLiquidMat : (HasChargedVoidRodImmersed ? BathVoidMat : BathFluxMat);
+            Material glowMat = !anyPink ? BathGlowMat : BathFluxGlowMat;
 
             Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(poolPos, Quaternion.identity, new Vector3(sz, 1f, sz)), baseMat, 0);
             if (Active)
@@ -740,9 +836,9 @@ namespace RimRound.Things
             JobDef soakDef = DefDatabase<JobDef>.GetNamedSilentFail("RR_SoakInCaloriumVat");
             if (soakDef != null)
             {
-                string lbl = IsFluxCharged
-                    ? (HasVoidRodImmersed ? "Soak in Void-Flux Immersion Pool" : "Soak in Cherenkov-Pink Flux Pool")
-                    : "Soak in Calorium Bath Vat";
+                string lbl = HasChargedVoidRodImmersed ? "Soak in Void-Flux Immersion Pool"
+                    : (IsFluxCharged ? "Soak in Cherenkov-Pink Flux Pool"
+                    : (HasSpentCoolingPoolRods ? "Soak in Spent-Rod Cooling Pool" : "Soak in Calorium Bath Vat"));
                 yield return new FloatMenuOption(lbl, () =>
                 {
                     Job job = JobMaker.MakeJob(soakDef, this);
@@ -840,14 +936,21 @@ namespace RimRound.Things
         {
             StringBuilder sb = new StringBuilder(base.GetInspectString());
             if (sb.Length > 0) sb.AppendLine();
-            string modeLabel = !IsFluxCharged
-                ? "Standard Calorium (+2.0 kg/pulse)"
-                : (HasVoidRodImmersed
-                    ? "Void-Flux Immersion Pool (+4.2 kg/pulse + Void Fascination)"
-                    : "Cherenkov-Pink Flux Pool (+3.4 kg/pulse + Gluttonium Exposure)");
+            string modeLabel = HasChargedVoidRodImmersed
+                ? "Void-Flux Immersion Pool (+31 kg/soak, consumes rod charge)"
+                : (IsFluxCharged
+                    ? "Cherenkov-Pink Flux Pool (+25 kg/soak, consumes piped Flux or rod charge)"
+                    : (HasSpentCoolingPoolRods
+                        ? "Spent-Rod Cooling Pool (+20 kg/soak residual decay glow)"
+                        : "Standard Calorium (+17 kg/soak)"));
             sb.Append($"Mode: {modeLabel}");
             if (ImmersedRodCount > 0)
-                sb.Append($"\nImmersed Rods: {ImmersedRodCount}/{MaxImmersedRods} (safely water-shielded, warming room)");
+            {
+                float maxCharge = 0f;
+                for (int i = 0; i < immersedRods.Count; i++)
+                    maxCharge = Mathf.Max(maxCharge, GetRodFuelFraction(immersedRods[i]));
+                sb.Append($"\nImmersed Rods: {ImmersedRodCount}/{MaxImmersedRods} (peak charge {maxCharge:P0}, water-shielded)");
+            }
             if (IsFluxCharged)
                 sb.Append("\nSynergy: +25% efficiency to Hydro-Gel Synthesizers within 4.5 cells");
             return sb.ToString().TrimEndNewlines();

@@ -60,7 +60,7 @@ namespace RimRoundRimatomics
         public static bool IsCaloricICBMUnlocked()
         {
             RimatomicResearchDef def = DefDatabase<RimatomicResearchDef>.GetNamedSilentFail("RR_Rimatomics_CaloricICBM");
-            return def == null || def.IsFinished || DebugSettings.godMode;
+            return (def != null && def.IsFinished) || DebugSettings.godMode;
         }
 
         public static bool IsSiloMannedAndPowered(MissileSilo silo, out string failReason)
@@ -129,12 +129,18 @@ namespace RimRoundRimatomics
                 return false;
             }
 
-            List<Thing> fuels = silo.Map.listerThings.ThingsOfDef(ThingDefOf.Chemfuel);
+            // Snapshot reachable stacks before destroying/splitting so Verse's live lister never skips shifted indices!
+            List<Thing> liveFuels = silo.Map.listerThings.ThingsOfDef(ThingDefOf.Chemfuel);
+            List<Thing> fuelSnapshot = new List<Thing>(liveFuels.Count);
             int totalFuel = 0;
-            for (int i = 0; i < fuels.Count; i++)
+            for (int i = 0; i < liveFuels.Count; i++)
             {
-                if (fuels[i] != null && fuels[i].Spawned && !fuels[i].IsForbidden(Faction.OfPlayer))
-                    totalFuel += fuels[i].stackCount;
+                Thing f = liveFuels[i];
+                if (f != null && f.Spawned && !f.Destroyed && !f.IsForbidden(Faction.OfPlayer))
+                {
+                    fuelSnapshot.Add(f);
+                    totalFuel += f.stackCount;
+                }
             }
             if (totalFuel < ChemfuelPerCaloricMissile)
             {
@@ -142,16 +148,23 @@ namespace RimRoundRimatomics
                 return false;
             }
 
-            // Consume 1 warhead + 75 chemfuel
+            // Consume 1 warhead + 75 chemfuel from snapshot
             chosenWarhead.SplitOff(1).Destroy(DestroyMode.Vanish);
             int need = ChemfuelPerCaloricMissile;
-            for (int i = 0; i < fuels.Count && need > 0; i++)
+            for (int i = 0; i < fuelSnapshot.Count && need > 0; i++)
             {
-                Thing f = fuels[i];
-                if (f == null || !f.Spawned || f.IsForbidden(Faction.OfPlayer)) continue;
+                Thing f = fuelSnapshot[i];
+                if (f == null || f.Destroyed || !f.Spawned || f.stackCount <= 0)
+                    continue;
                 int take = Mathf.Min(need, f.stackCount);
                 f.SplitOff(take).Destroy(DestroyMode.Vanish);
                 need -= take;
+            }
+
+            if (need > 0)
+            {
+                reason = $"Failed to consume full {ChemfuelPerCaloricMissile} Chemfuel ({need} short).";
+                return false;
             }
 
             AddCaloricMissile(silo, 1);
@@ -383,6 +396,13 @@ namespace RimRoundRimatomics
     {
         public int fuseTicks = -1;
 
+        public override bool CanStackWith(Thing other)
+        {
+            if (fuseTicks >= 0 || (other is Item_GluttoniumWarhead ow && ow.fuseTicks >= 0))
+                return false;
+            return base.CanStackWith(other);
+        }
+
         protected override void Tick()
         {
             base.Tick();
@@ -415,11 +435,25 @@ namespace RimRoundRimatomics
                 yield return new Command_Action
                 {
                     defaultLabel = "Arm Warhead (10s)",
-                    defaultDesc = "Arm this Gluttonium Saturation Warhead for stationary detonation in 10 seconds (severe +120..+440 kg bloat across 42 cells + severe Gluttonium Fallout, spares buildings & loot!).",
+                    defaultDesc = "Arm one Gluttonium Saturation Warhead for stationary detonation in 10 seconds (severe +120..+440 kg bloat across 42 cells + severe Gluttonium Fallout, spares buildings & loot!).",
                     icon = ContentFinder<Texture2D>.Get("Things/Item/Resource/RR_GluttoniumWarhead", false) ?? BaseContent.BadTex,
                     action = () =>
                     {
-                        fuseTicks = 600;
+                        // Guard against legacy stacked warheads from earlier saves: split off 1 before arming!
+                        if (stackCount > 1 && Map != null)
+                        {
+                            if (SplitOff(1) is Item_GluttoniumWarhead single)
+                            {
+                                single.fuseTicks = 600;
+                                GenPlace.TryPlaceThing(single, Position, Map, ThingPlaceMode.Near);
+                                Find.Selector?.Deselect(this);
+                                Find.Selector?.Select(single, playSound: false);
+                            }
+                        }
+                        else
+                        {
+                            fuseTicks = 600;
+                        }
                         SoundDefOf.Tick_High.PlayOneShotOnCamera(null);
                     }
                 };

@@ -273,7 +273,7 @@
     <stages>
       <li>
         <painOffset>0.08</painOffset>
-        <hungerRateFactor>1.18</hungerRateFactor>
+        <hungerRateFactor>1.25</hungerRateFactor>
       </li>
     </stages>
   </HediffDef>
@@ -291,7 +291,7 @@
     <stages>
       <li>
         <painOffset>0.12</painOffset>
-        <hungerRateFactor>1.30</hungerRateFactor>
+        <hungerRateFactor>1.35</hungerRateFactor>
       </li>
     </stages>
   </HediffDef>

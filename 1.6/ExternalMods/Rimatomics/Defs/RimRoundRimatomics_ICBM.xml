@@ -17,7 +17,7 @@
     </graphicData>
     <soundInteract>Metal_Drop</soundInteract>
     <soundDrop>Standard_Drop</soundDrop>
-    <stackLimit>5</stackLimit>
+    <stackLimit>1</stackLimit>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
       <MarketValue>680</MarketValue>

@@ -148,10 +148,10 @@ namespace RimRound.FatteningRig
         {
             float kg = pawn?.Weight() ?? 65f;
             float surplus = Mathf.Max(0f, kg - 80f);
-            float mult = 1.0f + 1.45f * (1f - Mathf.Exp(-surplus / 360f));
+            float mult = 1.0f + 1.35f * (1f - Mathf.Exp(-surplus / 380f));
             if (onActiveIFP)
-                mult *= 1.35f;
-            return Mathf.Clamp(mult, 0.8f, 3.2f);
+                mult *= 1.30f;
+            return Mathf.Clamp(mult, 0.8f, 2.8f);
         }
 
         /// <summary>
@@ -164,16 +164,17 @@ namespace RimRound.FatteningRig
                 return null;
 
             float sev = Mathf.Clamp01(growth.Severity);
-            float weightScale = 1f + 0.65f * (1f - Mathf.Exp(-Mathf.Max(0f, host.Weight() - 85f) / 420f));
+            float weightScale = 1f + 0.55f * (1f - Mathf.Exp(-Mathf.Max(0f, host.Weight() - 85f) / 420f));
             float marbling = GetMarblingSeverity(host);
-            float mult = Mathf.Clamp(sev, 0.12f, 1.0f) * weightScale * qualityMult * (1f + 0.25f * marbling);
+            float mult = Mathf.Clamp(sev, 0.12f, 1.0f) * weightScale * qualityMult * (1f + 0.20f * marbling);
 
-            // Balanced per-excision yield: ~12-42 racial meat, 3-12 leather, 3-14 tallow
-            int totalMeat = Mathf.Clamp(Mathf.RoundToInt(24f * mult), 6, 48);
-            int primeCuts = marbling >= 0.30f ? Mathf.Clamp(Mathf.RoundToInt(totalMeat * (0.20f + 0.30f * marbling)), 2, totalMeat / 2) : 0;
+            // Balanced per-excision yield (15-26% caloric efficiency against ~7.5 nut siphon):
+            // ~8-34 total meat, 1-9 leather, 2-11 tallow
+            int totalMeat = Mathf.Clamp(Mathf.RoundToInt(18f * mult), 5, 34);
+            int primeCuts = marbling >= 0.30f ? Mathf.Clamp(Mathf.RoundToInt(totalMeat * (0.18f + 0.25f * marbling)), 2, totalMeat / 2) : 0;
             int racialMeat = Mathf.Max(0, totalMeat - primeCuts);
-            int leather = Mathf.Clamp(Mathf.RoundToInt(7f * mult), 2, 14);
-            int tallow = Mathf.Clamp(Mathf.RoundToInt(8f * mult), 2, 16);
+            int leather = Mathf.Clamp(Mathf.RoundToInt(4.8f * mult), 1, 9);
+            int tallow = Mathf.Clamp(Mathf.RoundToInt(5.5f * mult), 2, 11);
 
             ThingDef meatDef = host.RaceProps?.meatDef ?? ThingDefOf.Meat_Human;
             ThingDef leatherDef = host.RaceProps?.leatherDef ?? DefDatabase<ThingDef>.GetNamedSilentFail("Leather_Human");
@@ -202,10 +203,10 @@ namespace RimRound.FatteningRig
                 yielded.Add($"{tallow} tallow");
             }
 
-            // Thermodynamic cost: excising a large adipose lobe trims a tiny realistic amount of surplus fat
-            float trimKg = Mathf.Clamp(sev * 4.5f, 0.5f, 5.5f);
+            // Final excision metabolic draw from surplus body fat
+            float trimKg = Mathf.Clamp(sev * 2.5f, 0.5f, 3.0f);
             Hediff w = host.WeightHediff();
-            if (w != null && host.Weight() > 95f)
+            if (w != null && host.Weight() > 90f)
             {
                 float sevDrop = HediffUtility.KilosToSeverityWithoutBaseWeight(trimKg);
                 HediffUtility.AddHediffSeverity(w, host, -sevDrop, triggerMessages: false, useWeightMultipliers: false);
@@ -223,18 +224,17 @@ namespace RimRound.FatteningRig
                 return null;
 
             float sev = Mathf.Clamp01(growth.Severity);
-            float weightScale = 1f + 0.45f * (1f - Mathf.Exp(-Mathf.Max(0f, host.Weight() - 85f) / 450f));
-            int count = Mathf.Clamp(Mathf.RoundToInt(18f * Mathf.Clamp(sev, 0.15f, 1f) * weightScale * qualityMult), 4, 30);
+            float weightScale = 1f + 0.35f * (1f - Mathf.Exp(-Mathf.Max(0f, host.Weight() - 85f) / 450f));
+            int count = Mathf.Clamp(Mathf.RoundToInt(13f * Mathf.Clamp(sev, 0.15f, 1f) * weightScale * qualityMult), 4, 22);
 
             ThingDef neutroDef = DefDatabase<ThingDef>.GetNamedSilentFail("Neutroamine");
             if (neutroDef != null)
                 SpawnStackedNear(neutroDef, count, dropPos, map);
 
-            // Slight adipose draw
             Hediff w = host.WeightHediff();
-            if (w != null && host.Weight() > 95f)
+            if (w != null && host.Weight() > 90f)
             {
-                float sevDrop = HediffUtility.KilosToSeverityWithoutBaseWeight(Mathf.Clamp(sev * 2.5f, 0.5f, 3.0f));
+                float sevDrop = HediffUtility.KilosToSeverityWithoutBaseWeight(Mathf.Clamp(sev * 1.5f, 0.4f, 1.8f));
                 HediffUtility.AddHediffSeverity(w, host, -sevDrop, triggerMessages: false, useWeightMultipliers: false);
             }
 
@@ -379,69 +379,79 @@ namespace RimRound.FatteningRig
     {
         public static IEnumerable<Thing> Postfix(IEnumerable<Thing> values, Pawn __instance, float efficiency)
         {
-            foreach (Thing t in values)
-                yield return t;
-
             if (__instance == null || __instance.RaceProps == null || !__instance.RaceProps.IsFlesh || __instance.RaceProps.IsMechanoid)
+            {
+                foreach (Thing t in values)
+                    yield return t;
                 yield break;
+            }
 
             Hediff weightHediff = __instance.WeightHediff();
             if (weightHediff == null)
+            {
+                foreach (Thing t in values)
+                    yield return t;
                 yield break;
+            }
 
             float kg = __instance.Weight();
-            float meatBonusFactor = BioRanchingUtility.ComputeSurplusMeatBonusFactor(kg);
-            float leatherBonusFactor = BioRanchingUtility.ComputeSurplusLeatherBonusFactor(kg);
             float marbling = BioRanchingUtility.GetMarblingSeverity(__instance);
-
-            if (meatBonusFactor <= 0.005f && marbling <= 0.05f)
-                yield break;
-
             float eff = Mathf.Max(0.1f, efficiency);
-
-            // 1. Balanced Bonus Racial Meat + Prime Marbled Cuts
             ThingDef meatDef = __instance.RaceProps.meatDef;
-            if (meatDef != null)
-            {
-                float baseMeat = __instance.GetStatValue(StatDefOf.MeatAmount);
-                float marblingBoost = 1f + 0.55f * marbling;
-                int totalExtraMeat = GenMath.RoundRandom(baseMeat * (meatBonusFactor + 0.18f * marbling) * marblingBoost * eff);
-                totalExtraMeat = Mathf.Clamp(totalExtraMeat, 0, 420);
+            ThingDef primeDef = DefDatabase<ThingDef>.GetNamedSilentFail(BioRanchingUtility.MarbledCutDefName);
 
-                int primeCount = 0;
-                ThingDef primeDef = DefDatabase<ThingDef>.GetNamedSilentFail(BioRanchingUtility.MarbledCutDefName);
-                if (primeDef != null && marbling >= 0.30f && totalExtraMeat > 0)
+            // 1. Respect vanilla RimRound StatPart_MeatYieldBodyFat (avoid double-dipping!).
+            //    When IFP Prime Marbling >= 30%, upgrade 20%..45% of yielded racial meat directly into Prime Marbled Cuts!
+            int totalOriginalMeat = 0;
+            foreach (Thing t in values)
+            {
+                if (t == null) continue;
+                if (meatDef != null && primeDef != null && marbling >= 0.30f && t.def == meatDef && t.stackCount > 0)
                 {
-                    float primeShare = Mathf.Clamp(0.15f + 0.35f * marbling, 0f, 0.45f);
-                    primeCount = Mathf.Clamp(Mathf.RoundToInt(totalExtraMeat * primeShare), 0, totalExtraMeat);
+                    totalOriginalMeat += t.stackCount;
+                    float primeShare = Mathf.Clamp(0.18f + 0.27f * marbling, 0f, 0.45f);
+                    int converted = Mathf.Clamp(Mathf.RoundToInt(t.stackCount * primeShare), 0, t.stackCount);
+                    if (converted > 0)
+                    {
+                        t.stackCount -= converted;
+                        foreach (Thing pStack in MakeStacks(primeDef, converted))
+                            yield return pStack;
+                    }
                 }
-                int normalExtraMeat = Mathf.Max(0, totalExtraMeat - primeCount);
-
-                foreach (Thing stack in MakeStacks(meatDef, normalExtraMeat))
-                    yield return stack;
-                foreach (Thing stack in MakeStacks(primeDef, primeCount))
-                    yield return stack;
+                if (t.stackCount > 0)
+                    yield return t;
             }
 
-            // 2. Balanced Bonus Racial Leather
-            ThingDef leatherDef = __instance.RaceProps.leatherDef;
-            if (leatherDef != null && leatherBonusFactor > 0.01f)
+            // Modest gourmet marbling bonus (+8%..+22% Prime Cuts on top when exquisitely marbled)
+            if (primeDef != null && marbling >= 0.35f && totalOriginalMeat > 0)
             {
-                float baseLeather = __instance.GetStatValue(StatDefOf.LeatherAmount);
-                int extraLeather = Mathf.Clamp(GenMath.RoundRandom(baseLeather * leatherBonusFactor * eff), 0, 120);
-                foreach (Thing stack in MakeStacks(leatherDef, extraLeather))
+                int bonusPrime = Mathf.Clamp(GenMath.RoundRandom(totalOriginalMeat * (0.06f + 0.16f * marbling)), 1, 65);
+                foreach (Thing stack in MakeStacks(primeDef, bonusPrime))
                     yield return stack;
             }
 
-            // 3. Rendered Tallow cakes (~1 per 20 kg surplus, boosted up to 1.35x by marbling, capped 45)
+            // Fallback weight-meat bonus ONLY if user disabled StatPart_MeatYieldBodyFat in settings
+            if (meatDef != null && GlobalSettings.meatMultiplierForWeight.threshold < 0.05f)
+            {
+                float meatBonusFactor = BioRanchingUtility.ComputeSurplusMeatBonusFactor(kg);
+                if (meatBonusFactor > 0.01f)
+                {
+                    float baseUnscaled = meatDef.GetStatValueAbstract(StatDefOf.Nutrition) > 0f ? __instance.def.GetStatValueAbstract(StatDefOf.MeatAmount) : 140f;
+                    int extraMeat = Mathf.Clamp(GenMath.RoundRandom(baseUnscaled * meatBonusFactor * eff), 0, 260);
+                    foreach (Thing stack in MakeStacks(meatDef, extraMeat))
+                        yield return stack;
+                }
+            }
+
+            // 2. Rendered Tallow cakes (~1 per 24 kg surplus above 85 kg, boosted up to 1.30x by marbling, capped at 36)
             float surplusKg = Mathf.Max(0f, kg - 85f);
             ThingDef tallowDef = BioRanchingUtility.GetTallowDef();
-            if (tallowDef != null && surplusKg >= 20f)
+            if (tallowDef != null && surplusKg >= 24f)
             {
                 int tallowCount = Mathf.Clamp(
-                    GenMath.RoundRandom((surplusKg / 20f) * (1f + 0.35f * marbling) * eff),
+                    GenMath.RoundRandom((surplusKg / 24f) * (1f + 0.30f * marbling) * eff),
                     1,
-                    48);
+                    36);
                 foreach (Thing stack in MakeStacks(tallowDef, tallowCount))
                     yield return stack;
             }
@@ -496,9 +506,9 @@ namespace RimRound.FatteningRig
 
                 if (existingCount < 2)
                 {
-                    float baseMtbDays = IsNeutroGland ? 4.2f : 2.1f;
+                    float baseMtbDays = IsNeutroGland ? 4.5f : 2.8f;
                     float speedMult = BioRanchingUtility.ComputeWeightGrowthMultiplier(pawn, onIFP);
-                    float effMtbDays = Mathf.Max(0.45f, baseMtbDays / speedMult);
+                    float effMtbDays = Mathf.Max(0.75f, baseMtbDays / speedMult);
                     if (Rand.MTBEventOccurs(effMtbDays, 60000f, 600f))
                     {
                         BodyPartRecord targetPart = PickGrowthPart(pawn);
@@ -563,13 +573,54 @@ namespace RimRound.FatteningRig
 
             bool onIFP = pawn.ParentHolder is Building_FatteningPlatform ifp && ifp.Running;
             float mult = BioRanchingUtility.ComputeWeightGrowthMultiplier(pawn, onIFP);
-            float basePerDay = IsNeutroSac ? 0.14f : 0.18f;
-            float delta = (basePerDay * mult) * (300f / 60000f);
-            Severity = Mathf.Min(1f, Severity + delta);
+            float basePerDay = IsNeutroSac ? 0.11f : 0.14f;
+            float targetDelta = (basePerDay * mult) * (300f / 60000f);
 
-            // Modestly siphon a bit of fullness/food to pay thermodynamically for growth synthesis
-            if (pawn.needs?.food != null && pawn.needs.food.CurLevel > 0.15f)
-                pawn.needs.food.CurLevel = Mathf.Max(0.10f, pawn.needs.food.CurLevel - delta * 0.25f);
+            // Real caloric siphon: maturation consumes ~5.2 nut (Meat) or ~4.2 nut (Neutro) across 0->1.0!
+            // Priority: 1) Stomach fullness (including IFP pumped slurry), 2) Surplus adipose reserves > 90 kg, 3) Vanilla food need.
+            float nutRequired = targetDelta * (IsNeutroSac ? 4.2f : 5.2f);
+            float nutPaid = 0f;
+
+            FullnessAndDietStats_ThingComp fnd = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+            if (fnd != null && !fnd.Disabled && fnd.CurrentFullness > 0.15f)
+            {
+                float nutAvail = (fnd.CurrentFullness - 0.10f) / Mathf.Max(0.05f, fnd.CurrentFullnessToNutritionRatio);
+                float takeNut = Mathf.Min(nutRequired, nutAvail);
+                if (takeNut > 0f)
+                {
+                    fnd.CurrentFullness = Mathf.Max(0.10f, fnd.CurrentFullness - takeNut * fnd.CurrentFullnessToNutritionRatio);
+                    nutPaid += takeNut;
+                }
+            }
+
+            if (nutPaid < nutRequired)
+            {
+                float remNut = nutRequired - nutPaid;
+                Hediff w = pawn.WeightHediff();
+                if (w != null && pawn.Weight() > 90f)
+                {
+                    float availKg = pawn.Weight() - 90f;
+                    float takeKg = Mathf.Min(remNut, availKg);
+                    float dropSev = HediffUtility.KilosToSeverityWithoutBaseWeight(takeKg);
+                    HediffUtility.AddHediffSeverity(w, pawn, -dropSev, triggerMessages: false, useWeightMultipliers: false);
+                    nutPaid += takeKg;
+                }
+            }
+
+            if (nutPaid < nutRequired && pawn.needs?.food != null && pawn.needs.food.CurLevel > 0.08f)
+            {
+                float remNut = nutRequired - nutPaid;
+                float takeFood = Mathf.Min(remNut, pawn.needs.food.CurLevel - 0.05f);
+                if (takeFood > 0f)
+                {
+                    pawn.needs.food.CurLevel -= takeFood;
+                    nutPaid += takeFood;
+                }
+            }
+
+            // If starving / completely depleted of calories, growth stalls sharply (25% trickle)!
+            float fedFraction = nutRequired > 0f ? Mathf.Clamp(nutPaid / nutRequired, 0.25f, 1.0f) : 1f;
+            Severity = Mathf.Min(1f, Severity + targetDelta * fedFraction);
         }
 
         public override string TipStringExtra

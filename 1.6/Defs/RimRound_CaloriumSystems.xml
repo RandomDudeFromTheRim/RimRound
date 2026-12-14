@@ -212,7 +212,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>RR_CaloriumBathVat</defName>
     <label>calorium soaking vat</label>
-    <description>A warm, softly glowing 2x2 soaking tub filled with refined Liquid Calorium (or topped up automatically from connected FoodNet pipes).\n\nColonists can soak inside to absorb permanent caloric mass directly through their skin—bypassing stomach fullness completely while gaining comfort, recreation, and rapidly relieving Calorically Drained.\n\nFlux Immersion Pool Mode: Connect Lead-Lined Flux Conduits or immerse up to 2 Gluttonium/Void Fuel Rods to supercharge the bath into a Cherenkov-Pink Flux Immersion Pool (+70% to +110% soak gain, safe water-shielded rod cooling, cozy room warmth, and +25% efficiency to nearby Hydro-Gel Synthesizers!).</description>
+    <description>A warm, softly glowing 2x2 soaking tub filled with refined Liquid Calorium (or topped up automatically from connected FoodNet pipes).\n\nColonists can soak inside to absorb ~17 kg per soak directly through their skin—bypassing stomach fullness completely while gaining comfort, recreation, and rapidly relieving Calorically Drained.\n\nFlux Immersion Pool Mode: Pipe Lead-Lined Flux (30 Flux/soak) OR immerse up to 2 charged Gluttonium/Void Fuel Rods (slowly draining rod charge per soak) to turn the bath into a Cherenkov-Pink Flux Immersion Pool (~25–31 kg/soak +25% efficiency to nearby Hydro-Gel Synthesizers). Spent rods (&lt;= 8%) safely turn the vat into a cozy spent-fuel cooling pool (~20 kg/soak).</description>
     <thingClass>RimRound.Things.Building_CaloriumBathVat</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <size>(2,2)</size>

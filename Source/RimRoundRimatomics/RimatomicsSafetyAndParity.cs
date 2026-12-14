@@ -48,6 +48,19 @@ namespace RimRoundRimatomics
             FluxLogisticsUtility.CustomFluxProtectionEvaluators.Add(EvaluateRimatomicsFluxShielding);
             Hediff_GluttoniumExposure.CustomExposureDecayMultipliers.Add(EvaluatePotassiumIodidePurge);
             FluxLogisticsUtility.OnFluxFieldEmitted.Add(NotifyRimatomicsRadDetectors);
+            RimRound.Things.Building_CaloriumBathVat.CustomRodChargeGetters.Add(GetRimatomicsRodCharge);
+            RimRound.Things.Building_CaloriumBathVat.CustomRodChargeConsumers.Add(ConsumeRimatomicsRodCharge);
+        }
+
+        private static float GetRimatomicsRodCharge(Thing t)
+        {
+            return t is Item_NuclearFuel nf ? nf.FuelLevel : -1f;
+        }
+
+        private static void ConsumeRimatomicsRodCharge(Thing t, float delta)
+        {
+            if (t is Item_NuclearFuel nf && nf.FuelLevel > 0f)
+                nf.FuelLevel = Mathf.Max(0f, nf.FuelLevel - delta);
         }
 
         private static float EvaluateRimatomicsFluxShielding(Pawn p)

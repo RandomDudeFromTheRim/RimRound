@@ -43,7 +43,7 @@
   <ThingDef ParentName="BasedWeapon" Class="Rimatomics.RimatomicsThingDef">
     <defName>RR_GluttoniumADS</defName>
     <label>Caloric ADS</label>
-    <description>The RA-22G Caloric Denial System (Gluttonium ADS) is a non-lethal, over-the-wall directed-energy capture dish wired into both Rimatomics SACS/PPC power AND RimRound Lead-Lined Flux Conduits.\n\nConsumes heavy Piped Gluttonium Flux (45 Flux/pulse) plus PPC charge to project a magenta microwave cone that rapidly inflates organic raiders with heavy temporary capture-bloat (75% temporary over ~15h, 25% permanent) until they collapse immobile — leaving Androids and mechs untouched for easy capture.</description>
+    <description>The RA-22G Caloric Denial System (Gluttonium ADS) is a non-lethal, over-the-wall directed-energy capture dish wired into both Rimatomics SACS/PPC power AND RimRound Lead-Lined Flux Conduits.\n\nConsumes heavy Piped Gluttonium Flux (45 Flux/pulse) plus PPC charge to project a magenta microwave cone (10 pulses/burst, up to +225 kg full dwell) that inflates raiders with temporary capture-bloat (80% temporary over ~15h, 20% permanent) until they collapse immobile. Defaults to Hostiles Only safety filtering (toggleable to Indiscriminate via gizmo), leaving Androids and mechs untouched.</description>
     <thingClass>RimRoundRimatomics.Building_GluttoniumADS</thingClass>
     <graphicData>
       <texPath>Rimatomics/Things/RimatomicsBuildings/WeaponBase</texPath>
@@ -126,7 +126,7 @@
         <range>31</range>
         <requireLineOfSight>false</requireLineOfSight>
         <ticksBetweenBurstShots>35</ticksBetweenBurstShots>
-        <burstShotCount>12</burstShotCount>
+        <burstShotCount>10</burstShotCount>
         <onlyManualCast>true</onlyManualCast>
         <warmupTime>0.1</warmupTime>
         <targetParams>

@@ -143,6 +143,9 @@ namespace RimRoundRimatomics
     {
         public const float FluxCostPerPulse = 45.0f;
 
+        /// <summary>When true (default), Caloric ADS skips colonists &amp; allies during manual casts to avoid friendly fire.</summary>
+        public bool hostilesOnly = true;
+
         public PipeSystem.PipeNet FluxPipeNet =>
             FluxLogisticsUtility.GetPipeComp(this, FluxLogisticsUtility.FluxNetDefName)?.PipeNet;
 
@@ -157,18 +160,53 @@ namespace RimRoundRimatomics
             return true;
         }
 
+        public bool ShouldAffectPawn(Pawn p)
+        {
+            if (p == null || p.Dead || p.Downed || !p.RaceProps.Humanlike)
+                return false;
+            if (hostilesOnly && Faction != null && !p.HostileTo(Faction))
+                return false;
+            return true;
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo g in base.GetGizmos())
+                yield return g;
+
+            yield return new Command_Toggle
+            {
+                defaultLabel = hostilesOnly ? "Target: Hostiles Only" : "Target: All Organics",
+                defaultDesc = "Toggle whether Caloric ADS pulses filter out friendly/neutral pawns (Hostiles Only) or indiscriminately bloat every organic humanlike in the target cone.",
+                icon = ContentFinder<Texture2D>.Get("Things/Building/Complex/RR_CaloricADS_Icon", false) ?? BaseContent.BadTex,
+                isActive = () => hostilesOnly,
+                toggleAction = () =>
+                {
+                    hostilesOnly = !hostilesOnly;
+                    SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(null);
+                }
+            };
+        }
+
         public override string GetInspectString()
         {
             StringBuilder sb = new StringBuilder(base.GetInspectString());
             if (sb.Length > 0) sb.AppendLine();
+            sb.Append($"Safety Filter: {(hostilesOnly ? "Hostiles Only" : "Indiscriminate (hits allies!)")} | ");
             PipeSystem.PipeNet net = FluxPipeNet;
             if (net == null)
-                sb.Append("Gluttonium Flux Pipe: DISCONNECTED (connect Lead-Lined Flux Conduits — needs 45 Flux/pulse)");
+                sb.Append("Gluttonium Flux Pipe: DISCONNECTED (needs 45 Flux/pulse)");
             else if (net.Stored < FluxCostPerPulse)
-                sb.Append($"Gluttonium Flux: INSUFFICIENT ({net.Stored:F0}/{FluxCostPerPulse:F0} Flux required per pulse)");
+                sb.Append($"Gluttonium Flux: INSUFFICIENT ({net.Stored:F0}/{FluxCostPerPulse:F0} Flux/pulse)");
             else
                 sb.Append($"Gluttonium Flux: READY ({net.Stored:F0} stored | {FluxCostPerPulse:F0} Flux/pulse)");
             return sb.ToString().TrimEndNewlines();
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref hostilesOnly, "rrCaloricAdsHostilesOnly", true);
         }
     }
 
@@ -217,7 +255,7 @@ namespace RimRoundRimatomics
             for (int i = 0; i < pawns.Count; i++)
             {
                 Pawn p = pawns[i];
-                if (p == null || p.Dead || p.Downed || !p.RaceProps.Humanlike)
+                if (!gads.ShouldAffectPawn(p))
                     continue;
                 if (p.Position.DistanceToSquared(center) > aoeSq)
                     continue;
@@ -241,11 +279,11 @@ namespace RimRoundRimatomics
                             p.health.AddHediff(h);
                         }
                     }
-                    // 75% temporary capture bloat (+24 kg temp) + 25% permanent (+6 kg)
-                    h?.AddMicrowaveBloat(24f * pass, 6f * pass);
+                    // Balanced capture pulse: +18 kg temp (80%) + 4.5 kg perm (20%) across 10 shots = up to +225 kg full burst
+                    h?.AddMicrowaveBloat(18f * pass, 4.5f * pass);
                 }
 
-                FluxLogisticsUtility.ApplyFluxDose(p, 0.14f * pass, gasPressureDose: 0.14f * pass, isVoidFlux: false);
+                FluxLogisticsUtility.ApplyFluxDose(p, 0.12f * pass, gasPressureDose: 0.12f * pass, isVoidFlux: false);
                 FleckMaker.ThrowDustPuffThick(p.DrawPos, map, 1.0f, MagentaWave);
                 hits++;
             }
