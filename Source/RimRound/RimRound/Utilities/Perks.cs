@@ -437,7 +437,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-               if (GetInsufficientPerkLevelSuccessReport("RR_Ample_Appetite_Title", 3, p) is SuccessReport s && !s)
+               if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)
@@ -460,7 +460,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-               if (GetInsufficientPerkLevelSuccessReport("RR_Apex_Absorption_Title", 10, p) is SuccessReport s && !s)
+               if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)
@@ -483,7 +483,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-               if (GetInsufficientPerkLevelSuccessReport("RR_Comfortable_Corpulence_Title", 10, p) is SuccessReport s && !s)
+               if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)
@@ -582,7 +582,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-               if (GetInsufficientPerkLevelSuccessReport("RR_Digestion_Beyond_Question_Title", 5, p) is SuccessReport s && !s)
+               if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)
@@ -606,7 +606,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-               if (GetInsufficientPerkLevelSuccessReport("RR_Demonic_Devourment_Title", 5, p) is SuccessReport s && !s)
+               if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
 
@@ -787,7 +787,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-               if (GetInsufficientPerkLevelSuccessReport("RR_Digestion_Beyond_Question_Title", 5, p) is SuccessReport s && !s)
+               if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)
@@ -873,7 +873,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-                if (GetInsufficientPerkLevelSuccessReport("RR_Voracious_Title", 3, p) is SuccessReport s && !s)
+                if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)
@@ -966,7 +966,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-                if (GetInsufficientPerkLevelSuccessReport("RR_Even_Further_Beyond_Title", 1, p) is SuccessReport s && !s)
+                if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (!BodyTypeUtility.PawnIsOverWeightThreshold(p.parent.AsPawn(), Defs.BodyTypeDefOf.F_500_Gelatinous))
@@ -1100,56 +1100,9 @@ namespace RimRound.Utilities
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
 
-                // Perk requirements
-                StringBuilder failureDescription = new StringBuilder();
-
-                foreach (var bperk in Perks.basicPerks)
-                {
-                    if (bperk.perkName == "RR_SquareOne_Title" ||
-                        bperk.perkName == "RR_Diet_Plan_Title" ||
-                        bperk.perkName == "RR_SuddenExpansion_Title" ||
-                        bperk.perkName == "RR_FattyFasting_Title")
-                        continue;
-
-                    if (p.GetPerkLevel(bperk.perkName) < bperk.numberOfLevels)
-                        failureDescription.AppendLine($"Requires {bperk.perkName.Translate()} level {bperk.numberOfLevels}");
-                }
-
-                foreach (var aperk in Perks.advancedPerks)
-                {
-                    if (aperk.perkName == "RR_OneMoreBite_Title" ||
-                        aperk.perkName == "RR_DigestiveHealing_Title" ||
-                        aperk.perkName == "RR_WellFedProtection_Title")
-                        continue;
-
-                    if (p.GetPerkLevel(aperk.perkName) < aperk.numberOfLevels)
-                        failureDescription.AppendLine($"Requires {aperk.perkName.Translate()} level {aperk.numberOfLevels}");
-                }
-
-                foreach (var eperk in Perks.elitePerks)
-                {
-                    if (eperk.perkName == "RR_HeavyRevian_Title" ||
-                        eperk.perkName == "RR_MakesAllTheRules_Title" ||
-                        eperk.perkName == "RR_That_Title" ||
-                        eperk.perkName == "RR_PeakEvolution_Title" ||
-                        eperk.perkName == "RR_BlackHole_Title" ||
-                        eperk.perkName == "RR_Atomic_Anomaly_Title")
-                        continue;
-
-
-                    if (p.perkLevels.PerkToLevels[eperk.perkName] < eperk.numberOfLevels)
-                        failureDescription.AppendLine($"Requires {eperk.perkName.Translate()} level {eperk.numberOfLevels}");
-                }
-
-                if (failureDescription.Length != 0)
-                {
-                    int numberOfLines = failureDescription.ToString().Where((char c) => { return c == '\n' ? true : false; }).Count();
-                    if (numberOfLines > 10)
-                        return new SuccessReport("Requires every perk purchased (Excluding racial perks / square one / diet plan)", false);
-                    else
-                        return new SuccessReport(failureDescription.ToString(), false);
-                }
-
+                int missing = AscensionRequirements.Count(required => p.GetPerkLevel(required.perkName) < required.numberOfLevels);
+                if (missing > 0)
+                    return new SuccessReport($"{missing} perks still need ranks. See Paths for details.", false);
 
                 if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)
                     return new SuccessReport("Max level", false);
@@ -1177,7 +1130,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-                if (GetInsufficientPerkLevelSuccessReport("RR_Even_Further_Beyond_Title", 1, p) is SuccessReport s && !s)
+                if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (!BodyTypeUtility.PawnIsOverWeightThreshold(p.parent.AsPawn(), Defs.BodyTypeDefOf.F_990_Gelatinous))
@@ -1205,7 +1158,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-                if (GetInsufficientPerkLevelSuccessReport("RR_Even_Further_Beyond_Title", 1, p) is SuccessReport s && !s)
+                if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (!BodyTypeUtility.PawnIsOverWeightThreshold(p.parent.AsPawn(), Defs.BodyTypeDefOf.F_990_Gelatinous))
@@ -1234,7 +1187,7 @@ namespace RimRound.Utilities
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
-                if (GetInsufficientPerkLevelSuccessReport("RR_Even_Further_Beyond_Title", 1, p) is SuccessReport s && !s)
+                if (CheckPrerequisite(perk, p) is SuccessReport s && !s)
                     return s;
 
                 if (!BodyTypeUtility.PawnIsOverWeightThreshold(p.parent.AsPawn(), Defs.BodyTypeDefOf.F_990_Gelatinous))
@@ -1274,12 +1227,48 @@ namespace RimRound.Utilities
             }),
         };
 
-        private static SuccessReport GetInsufficientPerkLevelSuccessReport(string perkName, int neededLevel, FullnessAndDietStats_ThingComp comp)
+        private static readonly HashSet<string> OptionalPerks = new HashSet<string>
         {
-            if (comp.perkLevels.PerkToLevels[perkName] < neededLevel)
-                return new SuccessReport($"Requires {perkName.Translate()} level {neededLevel}", false);
-            else
-                return new SuccessReport("", true);
+            "RR_SquareOne_Title",
+            "RR_Diet_Plan_Title",
+            "RR_SuddenExpansion_Title",
+            "RR_FattyFasting_Title",
+            "RR_OneMoreBite_Title",
+            "RR_DigestiveHealing_Title",
+            "RR_WellFedProtection_Title",
+            "RR_HeavyRevian_Title",
+            "RR_MakesAllTheRules_Title",
+            "RR_That_Title",
+            "RR_PeakEvolution_Title",
+            "RR_BlackHole_Title",
+            "RR_Atomic_Anomaly_Title",
+        };
+
+        internal static readonly List<Perk> AscensionRequirements = basicPerks.Concat(advancedPerks)
+            .Concat(elitePerks).Where(perk => !OptionalPerks.Contains(perk.perkName)).ToList();
+
+        internal static readonly Dictionary<string, (string parent, int level)> Prerequisites =
+            new Dictionary<string, (string, int)>
+            {
+                ["RR_Voracious_Title"] = ("RR_Ample_Appetite_Title", 3),
+                ["RR_WeightGain4000_Title"] = ("RR_Apex_Absorption_Title", 10),
+                ["RR_ItsComingThisWay_Title"] = ("RR_Comfortable_Corpulence_Title", 10),
+                ["RR_GigaGurgling_Title"] = ("RR_Digestion_Beyond_Question_Title", 5),
+                ["RR_Breakneck_Buffet_Title"] = ("RR_Demonic_Devourment_Title", 5),
+                ["RR_TitaniumStomach_Title"] = ("RR_Digestion_Beyond_Question_Title", 5),
+                ["RR_GluttonyIncarnate_Title"] = ("RR_Voracious_Title", 3),
+                ["RR_Atomic_Anomaly_Title"] = ("RR_Even_Further_Beyond_Title", 1),
+                ["RR_EnigmaticExpansion_Title"] = ("RR_Even_Further_Beyond_Title", 1),
+                ["RR_InescapableInfinity_Title"] = ("RR_Even_Further_Beyond_Title", 1),
+                ["RR_Ascension_Title"] = ("RR_Even_Further_Beyond_Title", 1),
+            };
+
+        private static SuccessReport CheckPrerequisite(Perk perk, FullnessAndDietStats_ThingComp comp)
+        {
+            var requirement = Prerequisites[perk.perkName];
+            return comp.GetPerkLevel(requirement.parent) < requirement.level
+                ? new SuccessReport($"Requires {requirement.parent.Translate()} level {requirement.level}", false)
+                : new SuccessReport("", true);
         }
 
         public delegate SuccessReport EligibilityValidator(FullnessAndDietStats_ThingComp p, Perks.Perk perk);

@@ -39,6 +39,22 @@ namespace RimRound.Thoughts
                 else if (sev >= 0.15f) bestStage = Mathf.Max(bestStage, 0);
             }
 
+            if (bestStage < 2)
+            {
+                foreach (Pawn held in FatteningRig.Building_FatteningPlatform.EnumerateHeldPawnsOnMap(p.Map))
+                {
+                    if (held == p || !held.RaceProps.Humanlike || held.Dead)
+                        continue;
+                    if (held.PositionHeld.DistanceTo(p.Position) > 9.5f)
+                        continue;
+
+                    float sev = Utilities.HediffUtility.WeightHediff(held)?.Severity ?? 0f;
+                    if (sev >= 0.95f) { bestStage = 2; break; }
+                    if (sev >= 0.44f) bestStage = Mathf.Max(bestStage, 1);
+                    else if (sev >= 0.15f) bestStage = Mathf.Max(bestStage, 0);
+                }
+            }
+
             return bestStage >= 0 ? ThoughtState.ActiveAtStage(bestStage) : false;
         }
     }

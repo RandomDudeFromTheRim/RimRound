@@ -490,6 +490,7 @@
     <Compile Include="RimRound\Buildings\Building_GluttoniumReactor.cs" />
     <Compile Include="RimRound\Comps\Buildings\Comp_GluttoniumDeconArch.cs" />
     <Compile Include="RimRound\FatteningRig\Building_FatteningPlatform.cs" />
+    <Compile Include="RimRound\FatteningRig\IFPEnhancements.cs" />
     <Compile Include="RimRound\FatteningRig\Building_MetabolicConsole.cs" />
     <Compile Include="RimRound\FatteningRig\FatteningRigJobs.cs" />
     <Compile Include="RimRound\FatteningRig\FatteningRigModules.cs" />

@@ -8,6 +8,7 @@
   <ThoughtDef>
     <defName>RR_VoidFascination_Hate</defName>
     <workerClass>RimRound.AI.ThoughtWorker_VoidFascination</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>Crawling</label><description>The walls of flesh are closing in. I need to leave. Now.</description><baseMoodEffect>-12</baseMoodEffect></li>
       <li><label>Wrong</label><description>Everything here is wrong. This place is feeding on me.</description><baseMoodEffect>-18</baseMoodEffect></li>
@@ -18,6 +19,7 @@
   <ThoughtDef>
     <defName>RR_VoidFascination_Dislike</defName>
     <workerClass>RimRound.AI.ThoughtWorker_VoidFascination</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>Unsettling warmth</label><description>The air is too warm and sweet here. Something feels off.</description><baseMoodEffect>-6</baseMoodEffect></li>
       <li><label>Too much</label><description>I'm getting fuller and I don't want to be.</description><baseMoodEffect>-10</baseMoodEffect></li>
@@ -28,6 +30,7 @@
   <ThoughtDef>
     <defName>RR_VoidFascination_NeutralMinus</defName>
     <workerClass>RimRound.AI.ThoughtWorker_VoidFascination</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>Curious</label><description>The void hums. I don't know what to make of it.</description><baseMoodEffect>-2</baseMoodEffect></li>
       <li><label>Hungry</label><description>I feel hungrier than I should.</description><baseMoodEffect>-4</baseMoodEffect></li>
@@ -38,6 +41,7 @@
   <ThoughtDef>
     <defName>RR_VoidFascination_Neutral</defName>
     <workerClass>RimRound.AI.ThoughtWorker_VoidFascination</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>Curious</label><description>The void whispers. Nothing more.</description><baseMoodEffect>0</baseMoodEffect></li>
       <li><label>Hungry</label><description>I feel a strange appetite here.</description><baseMoodEffect>0</baseMoodEffect></li>
@@ -48,6 +52,7 @@
   <ThoughtDef>
     <defName>RR_VoidFascination_NeutralPlus</defName>
     <workerClass>RimRound.AI.ThoughtWorker_VoidFascination</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>Cozy</label><description>The warmth here feels comforting.</description><baseMoodEffect>2</baseMoodEffect></li>
       <li><label>Comfortably full</label><description>Everything here makes me comfortably full.</description><baseMoodEffect>4</baseMoodEffect></li>
@@ -58,6 +63,7 @@
   <ThoughtDef>
     <defName>RR_VoidFascination_Like</defName>
     <workerClass>RimRound.AI.ThoughtWorker_VoidFascination</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>Pleasant hum</label><description>The void hums in a way I enjoy.</description><baseMoodEffect>4</baseMoodEffect></li>
       <li><label>Growing nicely</label><description>I'm getting bigger and it feels great.</description><baseMoodEffect>7</baseMoodEffect></li>
@@ -68,6 +74,7 @@
   <ThoughtDef>
     <defName>RR_VoidFascination_Love</defName>
     <workerClass>RimRound.AI.ThoughtWorker_VoidFascination</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>Belonging</label><description>The void understands me.</description><baseMoodEffect>5</baseMoodEffect></li>
       <li><label>Feeding</label><description>It feeds me so well. I keep growing.</description><baseMoodEffect>9</baseMoodEffect></li>
@@ -78,6 +85,7 @@
   <ThoughtDef>
     <defName>RR_VoidFascination_Fanatical</defName>
     <workerClass>RimRound.AI.ThoughtWorker_VoidFascination</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>Communion</label><description>The void calls me home.</description><baseMoodEffect>6</baseMoodEffect></li>
       <li><label>Feasting</label><description>I feast endlessly. I grow endlessly.</description><baseMoodEffect>10</baseMoodEffect></li>

@@ -19,6 +19,7 @@
   <ThoughtDef>
     <defName>RR_WeightOpinion_Animalistic</defName>
     <workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_Animalistic</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li>
         <label>Lithe</label>

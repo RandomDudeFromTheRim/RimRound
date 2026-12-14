@@ -11,18 +11,20 @@ namespace RimRound.FatteningRig
 {
     /// <summary>
     /// Dedicated modern inspector tab for the Industrial Fattening Platform (IFP).
-    /// Features two focused sub-tabs (Complex R&amp;D lives exclusively in the 5x2 Metabolic Control Console):
+    /// Features three focused sub-tabs (Complex R&amp;D lives exclusively in the 5x2 Metabolic Control Console):
     ///  1. Overview — live physiological telemetry bars (Fullness, Strain, Comfort, Supply, Hydro-Gel),
     ///     Current Mass &amp; Session Gain cards, operating mode controls, Smart Controller sliders,
     ///     and weight-opinion conditioning readout.
-    ///  2. Modules — per-platform ARC-style upgrade tree with material costs &amp; install queue.
+    ///  2. Modules — per-platform upgrade tree with material costs &amp; install queue.
+    ///  3. Flow — occupant, module activity and mass trend.
     /// </summary>
     public class ITab_FatteningPlatform : ITab
     {
         private enum SubTab : byte
         {
             Overview = 0,
-            Modules = 1
+            Modules = 1,
+            Flow = 2
         }
 
         private SubTab activeTab = SubTab.Overview;
@@ -80,6 +82,9 @@ namespace RimRound.FatteningRig
                 case SubTab.Overview:
                     DrawOverviewTab(bodyRect, p);
                     break;
+                case SubTab.Flow:
+                    DrawFlow(bodyRect, p);
+                    break;
                 case SubTab.Modules:
                     DrawModulesTab(bodyRect, p);
                     break;
@@ -98,29 +103,9 @@ namespace RimRound.FatteningRig
             if (p.IsCalibrated) sub += "  •  Calibrated";
             Widgets.Label(new Rect(rect.x, rect.y + 24f, rect.width - 130f, 18f), sub);
 
-            // Live status pill (Online / Pumping / Strain Alert / Offline)
-            string statusText;
-            Color pillColor;
-            if (!p.Powered)
-            {
-                statusText = "Offline";
-                pillColor = AccentCoral;
-            }
-            else if (p.GetStructuralStrainPercent() >= 0.65f || p.mode == FatteningPlatformMode.StressLimit)
-            {
-                statusText = p.mode == FatteningPlatformMode.StressLimit ? "Stress-Limit" : "High Strain";
-                pillColor = AccentCoral;
-            }
-            else if (p.Occupied && p.IsPumpingRecently)
-            {
-                statusText = "Pumping";
-                pillColor = AccentCyan;
-            }
-            else
-            {
-                statusText = "Online";
-                pillColor = AccentGreen;
-            }
+            string statusText = p.OperatingState;
+            Color pillColor = !p.Powered || p.GetStructuralStrainPercent() >= 0.65f ? AccentCoral
+                : !p.Running ? TextMuted : p.Extracting ? AccentGold : p.FluxFlow ? AccentPurple : AccentCyan;
 
             Rect pill = new Rect(rect.xMax - 102f, rect.y + 6f, 102f, 24f);
             Widgets.DrawBoxSolid(pill, new Color(pillColor.r * 0.24f, pillColor.g * 0.24f, pillColor.b * 0.24f, 0.95f));
@@ -136,11 +121,13 @@ namespace RimRound.FatteningRig
 
         private void DrawSubTabs(Rect rect, Building_FatteningPlatform p)
         {
-            float bw = 122f;
+            float bw = 104f;
             float gap = 6f;
             DrawTabButton(new Rect(rect.x, rect.y, bw, rect.height), "Overview", SubTab.Overview);
             string modLabel = $"Modules ({p.installedModules?.Count ?? 0}/{IFPUpgradeCatalog.All.Length})";
             DrawTabButton(new Rect(rect.x + bw + gap, rect.y, bw + 18f, rect.height), modLabel, SubTab.Modules);
+
+            DrawTabButton(new Rect(rect.x + 2f * (bw + gap) + 18f, rect.y, 100f, rect.height), "Flow", SubTab.Flow);
 
             // Clean shortcut right to the unified Metabolic Control Console (no duplicate per-bed research tab!)
             Building_MetabolicConsole console = Building_MetabolicConsole.FindBestOnlineConsole(p.Map);
@@ -187,6 +174,90 @@ namespace RimRound.FatteningRig
         // ---------------------------------------------------------------------
         // SUB-TAB 1: OVERVIEW (Matches Screenshot 2 layout cleanly!)
         // ---------------------------------------------------------------------
+        internal static void DrawTrend(Rect area, Building_FatteningPlatform p)
+        {
+            Widgets.DrawBoxSolid(area, BarTrack);
+            Rect r = area.ContractedBy(6f);
+            var samples = p.MassHistory;
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = p.Extracting ? AccentGold : AccentCyan;
+            Widgets.Label(new Rect(r.x, r.y, r.width - 126f, 16f), p.OperatingState);
+            GUI.color = Color.white;
+            if (p.Running && samples.Count >= 2)
+                Widgets.Label(new Rect(r.x, r.y + 15f, r.width - 126f, 16f), p.MassForecast);
+            Text.Anchor = TextAnchor.UpperLeft;
+            Rect graph = new Rect(r.xMax - 118f, r.y, 118f, r.height);
+            if (samples.Count < 2)
+            {
+                if (p.Occupied) Widgets.Label(graph, "Sampling mass…");
+                return;
+            }
+            float low = Mathf.Min(samples[0], samples[1]), high = Mathf.Max(samples[0], samples[1]);
+            foreach (float sample in samples)
+            {
+                low = Mathf.Min(low, sample);
+                high = Mathf.Max(high, sample);
+            }
+            Color line = samples[samples.Count - 1] >= samples[0] ? AccentCyan : AccentGold;
+            Vector2 Point(int i) => new Vector2(graph.x + graph.width * i / (samples.Count - 1),
+                graph.center.y - (samples[i] - (low + high) / 2f) * (graph.height - 4f) / Mathf.Max(0.1f, high - low));
+            for (int i = 1; i < samples.Count; i++)
+                Widgets.DrawLine(Point(i - 1), Point(i), line, 2f);
+            TooltipHandler.TipRegion(graph, $"Mass over the last {(samples.Count - 1) / 10f:F1} hours. Estimates use this trend.");
+        }
+
+        private static void DrawFlow(Rect area, Building_FatteningPlatform p)
+        {
+            DrawTrend(new Rect(area.x, area.y, area.width, 46f), p);
+            Vector2 center = area.center + new Vector2(0f, 16f);
+            Rect portrait = new Rect(center.x - 65f, center.y - 65f, 130f, 130f);
+            Widgets.DrawBoxSolid(portrait, BarTrack);
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            if (p.HeldPawn != null)
+                GUI.DrawTexture(portrait, PortraitsCache.Get(p.HeldPawn, portrait.size, Rot4.South));
+            else
+                Widgets.Label(portrait, "Empty bay");
+            Widgets.Label(new Rect(portrait.x, portrait.yMax, portrait.width, 22f), p.HeldPawn?.LabelShortCap.ToString() ?? "");
+
+            for (int i = 0; i < IFPUpgradeCatalog.All.Length; i++)
+            {
+                var spec = IFPUpgradeCatalog.All[i];
+                bool left = i % 2 == 0;
+                Rect node = new Rect(left ? area.x : area.xMax - 154f, area.y + 65f + i / 2 * 57f, 154f, 44f);
+                bool installed = p.HasModule(spec.Id);
+                bool active = installed && p.Running;
+                switch (spec.Id)
+                {
+                    case IFPModuleId.CaloriumExtractionUnit: active &= p.ExtractionFlow; break;
+                    case IFPModuleId.DairyVacuumExtractor: active &= p.DairyFlow; break;
+                    case IFPModuleId.PrecisionSlurryRegulator:
+                    case IFPModuleId.ParenteralSalineBypass: active &= p.Feeding && p.IsPumpingRecently; break;
+                    case IFPModuleId.MetabolicAccelerator:
+                    case IFPModuleId.IntegratedBioscanner: active &= p.Feeding; break;
+                    case IFPModuleId.PharmaInfusionBus: active &= p.GetActiveStabilizationFactor() > 0f || p.DairyFlow; break;
+                    case IFPModuleId.AnomalousInterface: active &= p.Feeding && p.mode == FatteningPlatformMode.StressLimit; break;
+                }
+                Color tint = active ? (spec.Id == IFPModuleId.CaloriumExtractionUnit ? AccentGold : AccentCyan)
+                    : installed ? TextMuted : BorderSubtle;
+                Vector2 port = new Vector2(left ? node.xMax : node.x, node.center.y);
+                Vector2 socket = new Vector2(left ? portrait.x : portrait.xMax, center.y + (i / 2 - 2.5f) * 19f);
+                Widgets.DrawLine(port, socket, tint, active ? 2f : 1f);
+                Widgets.DrawBoxSolid(new Rect(socket.x - 2f, socket.y - 2f, 5f, 5f), tint);
+                Widgets.DrawBoxSolid(node, installed ? BgCardAlt : BgCard);
+                Widgets.DrawBoxSolid(new Rect(node.x, node.yMax - 2f, node.width, 2f), tint);
+                GUI.color = installed ? Color.white : TextMuted;
+                Rect caption = node.ContractedBy(3f);
+                Widgets.Label(caption, Text.CalcHeight(spec.Label, caption.width) <= caption.height
+                    ? spec.Label : spec.Label.Truncate(caption.width));
+                GUI.color = Color.white;
+                TooltipHandler.TipRegion(node, spec.Label + (installed ? " • Installed" : " • Not installed") + "\n" + spec.DetailedEffect);
+            }
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.Font = GameFont.Small;
+        }
+
         private void DrawOverviewTab(Rect rect, Building_FatteningPlatform p)
         {
             float y = rect.y;
@@ -219,15 +290,12 @@ namespace RimRound.FatteningRig
                 held != null && p.HasModule(IFPModuleId.IntegratedBioscanner) ? $"Digestion: {p.GetDigestionRateMultiplier():F2}x" : null,
                 Color.white);
 
-            string gainRateSub = held != null && p.HasModule(IFPModuleId.IntegratedBioscanner)
-                ? $"Rate: +{p.SessionGainKgPerHour * uMult:F1} {unit}/hr"
-                : null;
-            DrawStatCard(rightCard, "Session gain",
-                held != null ? $"+{p.SessionGainKg * uMult:F1} {unit}" : "—",
-                gainRateSub,
-                held != null && p.SessionGainKg > 0.05f ? AccentGreen : TextMuted);
+            DrawStatCard(rightCard, "Session change",
+                held != null ? $"{p.SessionDelta * uMult:+0.0;-0.0;0.0} {unit}" : "—",
+                held != null ? p.MassForecast : null,
+                p.SessionDelta < 0f ? AccentGold : AccentGreen);
 
-            y += cardH + 14f;
+            y += cardH + 6f;
 
             // 4 live physiological progress bars
             float fullnessPct = p.GetFullnessPercentOfHardLimit();
@@ -322,7 +390,7 @@ namespace RimRound.FatteningRig
                     Widgets.CheckboxLabeled(new Rect(inner.x + 145f, inner.y, 180f, 20f), "Strain-guard auto-throttle", ref p.strainGuardThrottle);
                 }
 
-                Widgets.CheckboxLabeled(new Rect(inner.x, inner.y + 22f, 130f, 20f), "Auto-eject at", ref p.autoEjectAtTargetMass);
+                Widgets.CheckboxLabeled(new Rect(inner.x, inner.y + 22f, 130f, 20f), p.Extracting ? "Eject at or below" : "Eject at or above", ref p.autoEjectAtTargetMass);
                 p.autoEjectTargetKg = Widgets.HorizontalSlider(
                     new Rect(inner.x + 136f, inner.y + 24f, inner.width - 215f, 18f),
                     p.autoEjectTargetKg, 90f, 1500f, middleAlignment: true);
@@ -371,7 +439,7 @@ namespace RimRound.FatteningRig
             if (fw > 1f)
                 Widgets.DrawBoxSolid(new Rect(x, y, fw, 7f), barColor);
 
-            y += 14f;
+            y += 12f;
             Text.Font = GameFont.Small;
         }
 

@@ -342,6 +342,7 @@ namespace RimRound.FatteningRig
                     FleckMaker.ThrowMetaIcon(Platform.Position, pawn.Map, FleckDefOf.Heart);
                     // Attentive pampering gently boosts psychological conditioning too!
                     WeightConditioningUtility.ApplyConditioningPulse(held, 1.5f, pamperedOrStabilized: true, forcedMode: false, canTriggerGorgingBreak: false);
+                    IFPVocalizationUtility.TryDoWatcherBanter(pawn, Platform, held);
                 }
             };
             watch.AddFinishAction(() =>

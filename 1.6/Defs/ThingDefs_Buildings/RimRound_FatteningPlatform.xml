@@ -211,6 +211,160 @@
   </JoyGiverDef>
 
   <!-- Occupant & Spectator Moodlets -->
+  <ThingDef ParentName="BaseFilth">
+    <defName>RR_Filth_HydroGel</defName>
+    <label>hydro-gel splatter</label>
+    <statBases>
+      <Beauty>-5</Beauty>
+      <Cleanliness>-4</Cleanliness>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Filth/Spatter</texPath>
+      <color>(92, 224, 212, 200)</color>
+    </graphicData>
+    <filth>
+      <disappearsInDays>6~10</disappearsInDays>
+      <rainWashes>true</rainWashes>
+      <cleaningWorkToReduceThickness>45</cleaningWorkToReduceThickness>
+      <canFilthAttach>false</canFilthAttach>
+      <cleaningSound>Interact_CleanFilth_Fluid</cleaningSound>
+    </filth>
+  </ThingDef>
+
+  <HediffDef>
+    <defName>RR_BlowoutAftermath</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>post-blowout pliability</label>
+    <description>Surviving a high-pressure Hydro-Gel relief blowout leaves tissues newly stretched, warm, and hyper-pliable: +35% stomach elasticity and +25% digestion speed for ~18 hours, though mild decompression wooziness slows movement (-15%).</description>
+    <defaultLabelColor>(0.38, 0.88, 0.94)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1.0</initialSeverity>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-1.35</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>0.01</minSeverity>
+        <label>stretched &amp; pliable</label>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <offset>-0.15</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 9-stage Tiered Opinion-Aware IV-Bloated ThoughtDef (3 bloat tiers x 3 attitude brackets) -->
+  <ThoughtDef>
+    <defName>RR_Thought_SalineDistension</defName>
+    <workerClass>RimRound.FatteningRig.ThoughtWorker_SalineDistension</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <!-- Bracket 0: Averse (Hate / Dislike) -->
+      <li>
+        <label>swollen with IV fluid</label>
+        <description>Cold medical fluid is puffing me up from the inside. Uncomfortable and weird.</description>
+        <baseMoodEffect>-4</baseMoodEffect>
+      </li>
+      <li>
+        <label>miserably hydro-bloated</label>
+        <description>I feel heavy, tight, and sloshing with every single breath. Turn that injector off!</description>
+        <baseMoodEffect>-9</baseMoodEffect>
+      </li>
+      <li>
+        <label>over-pressurized IV dread</label>
+        <description>My skin feels drum-tight from hydro-gel pressure—I feel like one more pulse will blow the valves!</description>
+        <baseMoodEffect>-15</baseMoodEffect>
+      </li>
+      <!-- Bracket 1: Neutral -->
+      <li>
+        <label>saline plump</label>
+        <description>I feel strangely heavy and waterlogged from the IV line, though it doesn't hurt.</description>
+        <baseMoodEffect>0</baseMoodEffect>
+      </li>
+      <li>
+        <label>heavy &amp; sloshing</label>
+        <description>So much pressurized fluid inside me—moving around feels sluggish and sloshy.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+      <li>
+        <label>painfully over-pressurized</label>
+        <description>The IV distension is pushing right against my limits. Someone dial back the pressure!</description>
+        <baseMoodEffect>-7</baseMoodEffect>
+      </li>
+      <!-- Bracket 2: Enthusiastic (Like / Love / Fanatical / Feedee) -->
+      <li>
+        <label>pleasantly sloshing</label>
+        <description>That warm pressurized IV fluid is already making me feel wonderfully plush and heavy.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+      <li>
+        <label>blissfully hydro-bloated</label>
+        <description>Every breath sends a cozy, heavy slosh through my swollen frame—pure indulgence!</description>
+        <baseMoodEffect>7</baseMoodEffect>
+      </li>
+      <li>
+        <label>taut, sloshing perfection</label>
+        <description>Swollen drum-tight and humming with pressurized hydro-gel—I've never felt this gloriously huge!</description>
+        <baseMoodEffect>11</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_BlowoutAftermath</defName>
+    <workerClass>RimRound.FatteningRig.ThoughtWorker_BlowoutAftermath</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>blowout decompression shock</label>
+        <description>The IFP relief valves blew right under me—I'm drenched in gel, dizzy, and shaken up!</description>
+        <baseMoodEffect>-9</baseMoodEffect>
+      </li>
+      <li>
+        <label>post-blowout daze</label>
+        <description>Whoa... the pressure dump left my ears ringing and my belly feeling strangely stretched out.</description>
+        <baseMoodEffect>-2</baseMoodEffect>
+      </li>
+      <li>
+        <label>exhilarating blowout rush</label>
+        <description>That sudden pressure blowout was thrilling—I feel warm, newly stretched, and ready to hold even more!</description>
+        <baseMoodEffect>9</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_SplashedByBlowout_Happy</defName>
+    <durationDays>0.75</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>splashed by IFP blowout</label>
+        <description>Got drenched by a warm hydro-gel pressure blowout—now THAT'S pushing an IFP to the limit!</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>RR_Thought_SplashedByBlowout_Annoyed</defName>
+    <durationDays>0.75</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>soaked in hydro-gel</label>
+        <description>An IFP relief blowout sprayed sticky hydro-gel all over me. Ugh, it's in my joints!</description>
+        <baseMoodEffect>-4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
   <ThoughtDef>
     <defName>RR_OnFatteningPlatform</defName>
     <workerClass>RimRound.FatteningRig.ThoughtWorker_OnFatteningPlatform</workerClass>

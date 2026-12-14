@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- SpeakUp dialogue overrides for pawns hooked onto an Industrial Fattening Platform
+     or heavily IV hydro-bloated. Tone follows their RimRound weight opinion. -->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>/Defs/InteractionDef/logRulesInitiator/rulesStrings</xpath>
+    <value>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Hate)->[ifp_averse]</li>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Dislike)->[ifp_averse]</li>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Neutral-)->[ifp_neutral]</li>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Neutral)->[ifp_neutral]</li>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Neutral+)->[ifp_like]</li>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Like)->[ifp_like]</li>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Love)->[ifp_love]</li>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Fanatical)->[ifp_love]</li>
+      <li>r_logentry(priority=85,INITIATOR_thoughtDefName==RR_OnFatteningPlatform,INITIATOR_trait==Weight Opinion: Animalistic)->[ifp_love]</li>
+      <li>r_logentry(priority=84,INITIATOR_thoughtDefName==RR_OnFatteningPlatform)->[ifp_neutral]</li>
+
+      <li>ifp_averse->*mmph!* Shut the slurry pump off and unstrap me!</li>
+      <li>ifp_averse->*groan*... these hydraulic straps are digging right into me!</li>
+      <li>ifp_averse->Don't just stand there watching the gauge climb—let me off!</li>
+      <li>ifp_neutral->*glug*... steady on that throttle, please...</li>
+      <li>ifp_neutral->*huff*... this cradle is surprisingly plush, even if I'm way too full.</li>
+      <li>ifp_neutral->*urp*... how many liters are left in the hopper?</li>
+      <li>ifp_like->*gulp*... whoa, that slurry is rich—I can feel myself getting softer!</li>
+      <li>ifp_like->*mmph*... okay, maybe turn it up just a tiny notch...</li>
+      <li>ifp_love->*glug~* Mmm, don't slow down—I want to hear those hydraulics creak!</li>
+      <li>ifp_love->*happy sigh*... best seat in the whole colony~</li>
+      <li>ifp_love->*mmph~* Watch my belly swell, [RECIPIENT_nameDef]!</li>
+    </value>
+  </Operation>
+</Patch>

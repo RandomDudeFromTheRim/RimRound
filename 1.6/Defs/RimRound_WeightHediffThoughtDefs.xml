@@ -5,6 +5,7 @@
 	<ThoughtDef>
 		<defName>RR_WeightOpinion_Hate</defName>
 		<workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_Hate</workerClass>
+		<validWhileDespawned>true</validWhileDespawned>
 		<stages>
 		  <!--88lb-->
 		  <li>
@@ -253,6 +254,7 @@
 	  <ThoughtDef>
 		<defName>RR_WeightOpinion_Dislike</defName>
 		<workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_Dislike</workerClass>
+		<validWhileDespawned>true</validWhileDespawned>
 		<stages>
 		  <!--88lb-->
 		  <li>
@@ -499,6 +501,7 @@
 	  <ThoughtDef>
 		<defName>RR_WeightOpinion_NeutralMinus</defName>
 		<workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_NeutralMinus</workerClass>
+		<validWhileDespawned>true</validWhileDespawned>
 		<stages>
 		  <!--88lb-->
 		  <li>
@@ -745,6 +748,7 @@
 	  <ThoughtDef>
 		<defName>RR_WeightOpinion_Neutral</defName>
 		<workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_Neutral</workerClass>
+		<validWhileDespawned>true</validWhileDespawned>
 		<stages>
 		  <!--88lb-->
 		  <li>
@@ -991,6 +995,7 @@
 	  <ThoughtDef>
 		<defName>RR_WeightOpinion_NeutralPlus</defName>
 		<workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_NeutralPlus</workerClass>
+		<validWhileDespawned>true</validWhileDespawned>
 		<stages>
 		  <!--88lb-->
 		  <li>
@@ -1237,6 +1242,7 @@
 	  <ThoughtDef>
 		<defName>RR_WeightOpinion_Like</defName>
 		<workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_Like</workerClass>
+		<validWhileDespawned>true</validWhileDespawned>
 		<stages>
 		  <!--88lb-->
 		  <li>
@@ -1483,6 +1489,7 @@
 	  <ThoughtDef>
 		<defName>RR_WeightOpinion_Love</defName>
 		<workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_Love</workerClass>
+		<validWhileDespawned>true</validWhileDespawned>
 		<stages>
 		  <!--88lb-->
 		  <li>
@@ -1729,6 +1736,7 @@
 	  <ThoughtDef>
 		<defName>RR_WeightOpinion_Fanatical</defName>
 		<workerClass>RimRound.AI.ThoughtWorker_WeightOpinion_Fanatical</workerClass>
+		<validWhileDespawned>true</validWhileDespawned>
 		<stages>
 		  <!--88lb-->
 		  <li>

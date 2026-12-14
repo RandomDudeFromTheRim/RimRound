@@ -8,9 +8,9 @@ namespace RimRound.AI
 {
     public class StatPart_IncomingDamageFactor : StatPart
     {
-        private static float GetWellFedReduction(FullnessAndDietStats_ThingComp comp)
+        internal static float GetWellFedReduction(FullnessAndDietStats_ThingComp comp, int extraLevel = 0)
         {
-            int level = comp.GetPerkLevel("RR_WellFedProtection_Title");
+            int level = comp.GetPerkLevel("RR_WellFedProtection_Title") + extraLevel;
             if (level <= 0)
                 return 0f;
 

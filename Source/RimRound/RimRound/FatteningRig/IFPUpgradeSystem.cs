@@ -170,90 +170,90 @@ namespace RimRound.FatteningRig
                 IFPModuleId.AdaptiveHydraulicFrame, "AdaptiveHydraulicFrame", "Adaptive Hydraulic Frame", "Hydraulics", 1,
                 "RR_Research_IFP_Hydraulics",
                 "Snug expanding cradle up to 4.2x for massive bodies",
-                "Expands frame snugly up to 4.2x for Titanic/Gelatinous/modded giant bodies, +35% occupant comfort, -30% structural strain on Enormous+ occupants, adds heavy side hydraulic rails.",
-                steel: 85, plasteel: 15, indComp: 3, spacerComp: 0, bioferrite: 0, workAmount: 420),
+                "Expands frame snugly up to 4.2x for Titanic/Gelatinous/modded giant bodies, +35% occupant comfort, -30% structural strain on Enormous+ occupants, adds heavy corner hydraulic ram housings.",
+                steel: 50, plasteel: 0, indComp: 2, spacerComp: 0, bioferrite: 0, workAmount: 360),
 
             new IFPModuleSpec(
                 IFPModuleId.DairyVacuumExtractor, "DairyVacuumExtractor", "Integrated Dairy Vacuum Extractor", "Hydraulics", 1,
                 "RR_Research_IFP_Hydraulics",
                 "Harvests milk straight into Dairy / FoodNet pipes",
-                "Installs a sanitary integrated milking harness directly on this IFP bay (supports Biotech & Lactation Expansion). Routes milk straight into connected Dairy Pipes, loops back into FoodNet slurry, or bottles Milk/Weird Milk automatically. +20% to +40% yield when combined with Hydro-Gel Distension!",
-                steel: 65, plasteel: 5, indComp: 3, spacerComp: 0, bioferrite: 0, workAmount: 380),
+                "Installs a sanitary integrated milking harness directly on this IFP bay (supports Biotech & Lactation Expansion). Routes milk straight into connected Dairy Pipes, loops back into FoodNet slurry, or bottles Milk/Chocolate Milk/Honey-Gluttonium Cream automatically. +20% to +40% yield when combined with Hydro-Gel Distension!",
+                steel: 40, plasteel: 0, indComp: 2, spacerComp: 0, bioferrite: 0, workAmount: 320),
 
             new IFPModuleSpec(
                 IFPModuleId.AutomatedMaintenance, "AutomatedMaintenance", "Automated Maintenance Bus", "Hydraulics", 2,
                 "RR_Research_IFP_AdaptiveFrame",
                 "Self-lubricating frame, filth clearing & strain damping",
-                "Cuts breakdown rate in half, automatically cleans nearby filth/vomit, and adds +15% passive structural strain relief.",
-                steel: 65, plasteel: 20, indComp: 4, spacerComp: 0, bioferrite: 0, workAmount: 480,
+                "Installs an articulating corner maintenance scrubber arm: cuts breakdown rate in half, automatically cleans nearby filth/hydro-gel/vomit, and adds +15% passive structural strain relief.",
+                steel: 45, plasteel: 0, indComp: 2, spacerComp: 0, bioferrite: 0, workAmount: 400,
                 prereq: IFPModuleId.AdaptiveHydraulicFrame),
 
             new IFPModuleSpec(
                 IFPModuleId.PrecisionSlurryRegulator, "PrecisionSlurryRegulator", "Precision Slurry Regulator", "Metabolism", 1,
                 "RR_Research_IFP_Metabolism",
                 "Preserves true distilled FoodNet density",
-                "Eliminates slurry dilution — preserves full distilled FoodNet density (down to 0.05 L/nut) and increases pump flow +40%.",
-                steel: 60, plasteel: 0, indComp: 3, spacerComp: 0, bioferrite: 0, workAmount: 360),
+                "Bolts a brass pressure regulator drum and live gauge onto the feed rim — eliminates slurry dilution, preserves full distilled FoodNet density (down to 0.05 L/nut), and increases pump flow +40%.",
+                steel: 35, plasteel: 0, indComp: 1, spacerComp: 0, bioferrite: 0, workAmount: 300),
 
             new IFPModuleSpec(
                 IFPModuleId.MetabolicAccelerator, "MetabolicAccelerator", "Metabolic Accelerator", "Metabolism", 1,
                 "RR_Research_IFP_Metabolism",
                 "Overclocks digestion & stomach elasticity",
-                "+100% occupant digestion rate (2.25x base) and +75% stomach stretch elasticity while hooked to the platform.",
-                steel: 75, plasteel: 10, indComp: 4, spacerComp: 0, bioferrite: 0, workAmount: 450),
+                "Mounts lateral warming & metabolic stimulation coils along the bay rails: +100% occupant digestion rate (2.25x base) and +75% stomach stretch elasticity while hooked to the platform.",
+                steel: 45, plasteel: 0, indComp: 2, spacerComp: 0, bioferrite: 0, workAmount: 360),
 
             new IFPModuleSpec(
                 IFPModuleId.ParenteralSalineBypass, "ParenteralSalineBypass", "Saline Bypass & Nutrient Recovery", "Metabolism", 2,
                 "RR_Research_IFP_AdvancedDigestion",
                 "Direct rapid adipose bypass + 35% higher efficiency",
-                "Converts 35% of pumped nutrition via parenteral hyper-caloric saline directly into rapid weight gain bypassing stomach volume, adds +125% digestion speed, +35% weight conversion efficiency, +30% Hydro-Gel throughput, and reduces slurry usage by 25%.",
-                steel: 90, plasteel: 30, indComp: 4, spacerComp: 1, bioferrite: 0, workAmount: 600,
+                "Bolts twin pressurized IV bypass canisters onto the east manifold: converts 35% of pumped nutrition directly into rapid weight gain bypassing stomach volume, adds +125% digestion speed, +35% weight conversion efficiency, +30% Hydro-Gel throughput, and reduces slurry usage by 25%.",
+                steel: 55, plasteel: 10, indComp: 3, spacerComp: 0, bioferrite: 0, workAmount: 480,
                 prereq: IFPModuleId.MetabolicAccelerator),
 
             new IFPModuleSpec(
                 IFPModuleId.CaloriumExtractionUnit, "CaloriumExtractionUnit", "Reverse Calorium Extraction Unit", "Metabolism", 2,
                 "RR_Research_IFP_AdvancedDigestion",
                 "Reverse-mode adipose drain -> Liquid Calorium / 4x FoodNet",
-                "Installs a reversible high-pressure liposuction manifold on this IFP bay. Toggle 'Extract Calorium' mode to pump excess adipose mass OUT of occupants into 4x-density FoodNet slurry or bottled Liquid Calorium flasks (inflicting stacking Calorically Drained with rebound cravings).",
-                steel: 85, plasteel: 25, indComp: 4, spacerComp: 1, bioferrite: 0, workAmount: 540,
+                "Installs a reversible copper liposuction manifold on this IFP bay. Toggle 'Extract Calorium' mode to pump excess adipose mass OUT of occupants into 4x-density FoodNet slurry or bottled Liquid Calorium flasks (inflicting stacking Calorically Drained with rebound cravings).",
+                steel: 55, plasteel: 10, indComp: 3, spacerComp: 0, bioferrite: 0, workAmount: 460,
                 prereq: IFPModuleId.PrecisionSlurryRegulator),
 
             new IFPModuleSpec(
                 IFPModuleId.PharmaInfusionBus, "PharmaInfusionBus", "Precision Pharma Infusion Bus", "Metabolism", 1,
                 "RR_Research_IFP_Metabolism",
                 "Micro-dosing IV bus (-50% drug use, +comfort & +15% gel flow)",
-                "Installs an integrated micro-dosing IV manifold on this bay: cuts Central Pharma Manifold drug consumption in half, boosts occupant comfort +15%, stabilization +20%, and Hydro-Gel Synthesizer flow +15%.",
-                steel: 70, plasteel: 20, indComp: 4, spacerComp: 1, bioferrite: 0, workAmount: 460,
+                "Installs a 3-cartridge micro-dosing IV manifold on this bay: cuts Central Pharma Manifold drug consumption in half, boosts occupant comfort +15%, stabilization +20%, and Hydro-Gel Synthesizer flow +15%.",
+                steel: 45, plasteel: 0, indComp: 2, spacerComp: 0, bioferrite: 0, workAmount: 380,
                 prereq: IFPModuleId.MetabolicAccelerator),
 
             new IFPModuleSpec(
                 IFPModuleId.IntegratedBioscanner, "IntegratedBioscanner", "Integrated Bioscanner", "Monitoring", 1,
                 "RR_Research_IFP_Monitoring",
                 "Live physiological telemetry & +35% IFP data",
-                "Unlocks real-time gain rate (kg/hr), digestion throughput, density ratio, and conditioning telemetry in the IFP tab; boosts Experimental Data output by +35%.",
-                steel: 55, plasteel: 10, indComp: 3, spacerComp: 0, bioferrite: 0, workAmount: 380),
+                "Mounts an overhead laser bioscanner arc: unlocks real-time gain rate (kg/hr), digestion throughput, density ratio, and conditioning telemetry in the IFP tab; boosts Experimental Data output by +35%.",
+                steel: 35, plasteel: 0, indComp: 2, spacerComp: 0, bioferrite: 0, workAmount: 320),
 
             new IFPModuleSpec(
                 IFPModuleId.SmartController, "SmartController", "Smart Dietary Controller", "Monitoring", 2,
                 "RR_Research_IFP_SmartController",
                 "Custom fullness target, weight cap & auto-throttle",
-                "Unlocks programmable fullness % slider (30%–150%), auto-pause/auto-eject at a target mass (kg/lb), automatic strain-guard throttling, and Hydro-Gel Surge blowout protection (auto-caps at 92%).",
-                steel: 60, plasteel: 20, indComp: 3, spacerComp: 1, bioferrite: 0, workAmount: 500,
+                "Installs a dedicated bezel logic controller: unlocks programmable fullness % slider (30%–150%), auto-pause/auto-eject at a target mass (kg/lb), automatic strain-guard throttling, and Hydro-Gel Surge blowout protection (auto-caps at 92%).",
+                steel: 40, plasteel: 0, indComp: 3, spacerComp: 0, bioferrite: 0, workAmount: 420,
                 prereq: IFPModuleId.IntegratedBioscanner),
 
             new IFPModuleSpec(
                 IFPModuleId.AnomalousInterface, "AnomalousInterface", "Anomalous Bio-Interface", "Monitoring", 2,
                 "RR_Research_IFP_Monitoring",
                 "Supercharges Constrictor rigs & stress calibration",
-                "Boosts linked Gorge Constrictor Bio-Rig output +75%, imparts gluttonium-stretch resilience (+1 burst tier), and boosts experimental incident insights by +40%.",
-                steel: 50, plasteel: 15, indComp: 2, spacerComp: 0, bioferrite: 35, workAmount: 480),
+                "Bolts dark bioferrite resonance nodes onto the frame: boosts linked Gorge Constrictor Bio-Rig output +75%, imparts gluttonium-stretch resilience (+1 burst tier), and boosts experimental incident insights by +40%.",
+                steel: 35, plasteel: 0, indComp: 2, spacerComp: 0, bioferrite: 15, workAmount: 400),
 
             new IFPModuleSpec(
                 IFPModuleId.SpacerChassisRetrofit, "SpacerChassisRetrofit", "Spacer-Grade Mk III Retrofit", "Capstone", 3,
                 "RR_Research_IFP_SpacerGrade",
                 "Full illuminated Spacer Mk III integrated chassis",
-                "Upgrades platform chassis to Spacer Mk III: integrated glowing sensors, Flux Overdrive intake port, hydraulic side columns, +25% to digestion, conversion efficiency, comfort, and experimental data, and eliminates mechanical breakdowns. Requires a Metabolic Technician (when Ideology active).",
-                steel: 120, plasteel: 60, indComp: 4, spacerComp: 3, bioferrite: 0, workAmount: 840,
+                "Upgrades platform chassis to Spacer Mk III: integrated glowing Flux pylons, Flux Overdrive intake port, hydraulic side columns, +25% to digestion, conversion efficiency, comfort, and experimental data, and eliminates mechanical breakdowns. Requires a Metabolic Technician (when Ideology active).",
+                steel: 75, plasteel: 25, indComp: 3, spacerComp: 1, bioferrite: 0, workAmount: 680,
                 prereq: null, requiresFeederOrResearch: true)
         };
 

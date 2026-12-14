@@ -472,6 +472,11 @@ namespace RimRound.Utilities
             foreach (Map m in maps)
             {
                 List<Pawn> pawnsOnMap = m.mapPawns.AllPawns.ToList();
+                foreach (Pawn held in FatteningRig.Building_FatteningPlatform.EnumerateHeldPawnsOnMap(m))
+                {
+                    if (!pawnsOnMap.Contains(held))
+                        pawnsOnMap.Add(held);
+                }
                 foreach (Pawn p in pawnsOnMap)
                 {
                     PawnBodyType_ThingComp comp = p.TryGetComp<PawnBodyType_ThingComp>();
@@ -491,9 +496,15 @@ namespace RimRound.Utilities
             foreach (Map m in maps)
             {
                 List<Pawn> pawnsOnMap = m.mapPawns.AllPawns.ToList();
+                HashSet<Pawn> heldSet = new HashSet<Pawn>(FatteningRig.Building_FatteningPlatform.EnumerateHeldPawnsOnMap(m));
+                foreach (Pawn held in heldSet)
+                {
+                    if (!pawnsOnMap.Contains(held))
+                        pawnsOnMap.Add(held);
+                }
                 foreach (Pawn p in pawnsOnMap)
                 {
-                    if (!m.mapPawns.AllPawns.Contains(p))
+                    if (!m.mapPawns.AllPawns.Contains(p) && !heldSet.Contains(p))
                         continue;
 
                     PawnBodyType_ThingComp comp = p.TryGetComp<PawnBodyType_ThingComp>();

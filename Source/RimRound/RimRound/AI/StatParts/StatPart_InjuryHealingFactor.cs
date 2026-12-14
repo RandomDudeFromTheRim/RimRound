@@ -7,9 +7,9 @@ namespace RimRound.AI
 {
     internal class StatPart_InjuryHealingFactor : StatPart
     {
-        private static float GetDigestiveHealingBonus(FullnessAndDietStats_ThingComp comp)
+        internal static float GetDigestiveHealingBonus(FullnessAndDietStats_ThingComp comp, int extraLevel = 0)
         {
-            int level = comp.GetPerkLevel("RR_DigestiveHealing_Title");
+            int level = comp.GetPerkLevel("RR_DigestiveHealing_Title") + extraLevel;
             if (level <= 0 || !comp.IsActivelyDigesting)
                 return 0f;
 

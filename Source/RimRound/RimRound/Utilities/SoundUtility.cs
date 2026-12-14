@@ -382,7 +382,8 @@ namespace RimRound.Utilities
         public static void PlayOneShotForPawnIfNotWaiting(Pawn pawn, SoundDef sound, float secondsDelayBetweenPlays) 
         {
             // This often is the case if the sound is not supposed to play due to restrictions
-            if (pawn == null || sound == null || !pawn.Spawned) 
+            bool onIfp = pawn?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform && pawn.MapHeld != null;
+            if (pawn == null || sound == null || (!pawn.Spawned && !onIfp)) 
             {
                 return; 
             }
@@ -413,7 +414,10 @@ namespace RimRound.Utilities
                 
                 float clipDurationSeconds = GetAverageGrainDuration(sound);
 
-                sound.PlayOneShot(SoundInfo.InMap(new TargetInfo(pawn)));
+                TargetInfo target = pawn.Spawned
+                    ? new TargetInfo(pawn)
+                    : new TargetInfo(pawn.PositionHeld, pawn.MapHeld);
+                sound.PlayOneShot(SoundInfo.InMap(target));
                 pawnSoundDefNextMinStartTick[pawnID][sound.defName] = Find.TickManager.TicksAbs + ((clipDurationSeconds + secondsDelayBetweenPlays) * TICKS_PER_SECOND);
             }
         }

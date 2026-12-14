@@ -684,7 +684,7 @@ namespace RimRound.FatteningRig
 
             float gap = 10f;
             float cardW = (rect.width - 20f - gap) * 0.5f;
-            float cardH = 248f;
+            float cardH = 298f;
             int rows = Mathf.CeilToInt(bays.Count / 2f);
             Rect viewRect = new Rect(0f, 0f, rect.width - 16f, Mathf.Max(rect.height, rows * (cardH + gap)));
 
@@ -702,7 +702,7 @@ namespace RimRound.FatteningRig
         private void DrawBayCard(Rect card, Building_FatteningPlatform bp)
         {
             Widgets.DrawBoxSolid(card, BgCard);
-            bool hot = bp.GetStructuralStrainPercent() >= 0.65f || bp.fluxOverpressure >= 0.65f || bp.mode == FatteningPlatformMode.StressLimit;
+            bool hot = bp.GetStructuralStrainPercent() >= 0.65f || bp.fluxOverpressure >= 0.65f || (bp.Feeding && bp.mode == FatteningPlatformMode.StressLimit);
             GUI.color = !bp.Powered ? AccentCoral : (hot ? AccentGold : BorderSubtle);
             Widgets.DrawBox(card, 1);
             GUI.color = Color.white;
@@ -730,12 +730,14 @@ namespace RimRound.FatteningRig
             GUI.color = held != null ? AccentCyan : TextMuted;
             string salineStr = (held != null && bp.GetSalineBloatPercent() > 0.01f) ? $" • Gel {bp.GetSalineBloatPercent() * 100f:F0}%" : "";
             string occLine = held != null
-                ? $"{held.LabelShortCap} • {bp.CurrentOccupantMassKg * uMult:F1} {unit} (+{bp.SessionGainKg * uMult:F1}) • {bp.GetConversionEfficiencyMultiplier() * 100f:F0}% conv{salineStr}"
+                ? $"{held.LabelShortCap} • {bp.CurrentOccupantMassKg * uMult:F1} {unit} ({bp.SessionDelta * uMult:+0.0;-0.0;0.0}) • {bp.GetConversionEfficiencyMultiplier() * 100f:F0}% conv{salineStr}"
                 : "Empty bay — ready for occupant";
             Widgets.Label(new Rect(inner.x, y, inner.width, 18f), occLine);
             GUI.color = Color.white;
             y += 20f;
 
+            ITab_FatteningPlatform.DrawTrend(new Rect(inner.x, y, inner.width, 42f), bp);
+            y += 48f;
             float halfW = (inner.width - 8f) * 0.5f;
             DrawMiniBar(new Rect(inner.x, y, halfW, 14f), "Full", Mathf.Clamp01(bp.GetFullnessPercentOfHardLimit() / 1.4f), $"{bp.GetFullnessPercentOfHardLimit() * 100f:F0}%", AccentGold);
             DrawMiniBar(new Rect(inner.x + halfW + 8f, y, halfW, 14f), "Strain", bp.GetStructuralStrainPercent(), $"{bp.GetStructuralStrainPercent() * 100f:F0}%", AccentCoral);

@@ -801,7 +801,7 @@ namespace RimRound.FatteningRig
             for (int i = 0; i < targets.Count; i++)
             {
                 Building_FatteningPlatform platform = targets[i];
-                if (!platform.Feeding || platform.salinePressureLevel <= 0)
+                if (!platform.Feeding || platform.salinePressureLevel <= 0 || platform.blowoutCooldownTicks > 0)
                     continue;
                 if (internalGelStored <= 0.1f)
                     break;
@@ -895,17 +895,7 @@ namespace RimRound.FatteningRig
                     }
                     else
                     {
-                        comp.BleedFraction(0.45f);
-                        platform.salinePressureLevel = 1;
-                        if (Map != null)
-                        {
-                            FleckMaker.ThrowDustPuffThick(platform.DrawPos, Map, 2.2f, new Color(0.45f, 0.88f, 0.92f, 0.72f));
-                            FilthMaker.TryMakeFilth(platform.Position, Map, ThingDefOf.Filth_Water, 3);
-                        }
-                        Messages.Message(
-                            $"{platform.UnitDisplayName}: Hydro-Gel pressure blowout on {held.LabelShort}! Relief valves dumped 45% fluid bloat and stepped bay down to Steady.",
-                            new LookTargets(platform),
-                            MessageTypeDefOf.CautionInput);
+                        IFPVocalizationUtility.TriggerHydroGelBlowout(platform, held, comp, internalPolymerPurity);
                     }
                 }
             }

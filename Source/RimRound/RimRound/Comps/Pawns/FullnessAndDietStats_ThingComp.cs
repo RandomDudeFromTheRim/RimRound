@@ -253,22 +253,22 @@ namespace RimRound.Comps
             }
 
 
-            if (parent.Spawned) 
+            if (parent.Spawned || (onFatteningPlatform && parent.MapHeld != null)) 
             {
-                if (parent.AsPawn().pather?.MovingNow == true)
+                if (parent.Spawned && parent.AsPawn().pather?.MovingNow == true)
                     DoFootstepSounds();
                 if (parent.IsHashIntervalTick(30))
                 {
                     DoEmptyStomachSounds();
                     DoGurgleSounds();
-                    if (!IsConnectedToFeedingMachine)
+                    if (!IsConnectedToFeedingMachine || onFatteningPlatform)
                         DoBurpSounds();
                     DoStomachStretchSounds();
                 }
 
                 DoSloshSounds();
 
-                if (!IsConnectedToFeedingMachine && parent.IsHashIntervalTick(TICK_CHECK_INTERVAL_FOR_BREATHING))
+                if ((!IsConnectedToFeedingMachine || onFatteningPlatform) && parent.IsHashIntervalTick(TICK_CHECK_INTERVAL_FOR_BREATHING))
                 {
                     DoBreathingSounds();
                 }
@@ -315,8 +315,9 @@ namespace RimRound.Comps
         {
             BodyTypeDef thresholdForBreathingAllTheTime = Defs.BodyTypeDefOf.F_050_MorbidlyObese;
             float fullnessPercentForBreathing = 1f; // As percent of soft limit
+            bool onIfp = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform && parent.MapHeld != null;
 
-            if (!IsConnectedToFeedingMachine && ((parent?.AsPawn()?.pather?.Moving ?? false) ||
+            if ((!IsConnectedToFeedingMachine || onIfp) && ((parent?.AsPawn()?.pather?.Moving ?? false) ||
                 (fullnessbar?.CurrentFullnessAsPercentOfSoftLimit ?? 0) >= fullnessPercentForBreathing ||
                 BodyTypeUtility.PawnIsOverWeightThreshold(parent.AsPawn(), thresholdForBreathingAllTheTime)))
             {
@@ -324,7 +325,12 @@ namespace RimRound.Comps
                 {
                     var soundDef = SoundUtility.GetBreathingSoundByWeightOpinionAndGender(parent.AsPawn());
                     if (soundDef != null)
-                        breathSound = soundDef.TrySpawnSustainer(SoundInfo.InMap(parent.AsPawn()));
+                    {
+                        TargetInfo target = parent.Spawned
+                            ? new TargetInfo(parent.AsPawn())
+                            : new TargetInfo(parent.PositionHeld, parent.MapHeld);
+                        breathSound = soundDef.TrySpawnSustainer(SoundInfo.InMap(target));
+                    }
                 }
             }
             else
@@ -336,7 +342,8 @@ namespace RimRound.Comps
 
         private void DoSloshSounds() 
         {
-            if (!parent.Spawned)
+            bool onIfp = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform && parent.MapHeld != null;
+            if (!parent.Spawned && !onIfp)
             { 
                 return; 
             }
@@ -361,7 +368,10 @@ namespace RimRound.Comps
                 SoundDef sound = SoundUtility.GetStomachSloshByWeight(this);
                 if (sound != null && SoundUtility.PawnShouldPlaySound(parent.AsPawn()))
                 {
-                    sloshSound = sound.TrySpawnSustainer(SoundInfo.InMap(parent.AsPawn()));
+                    TargetInfo target = parent.Spawned
+                        ? new TargetInfo(parent.AsPawn())
+                        : new TargetInfo(parent.PositionHeld, parent.MapHeld);
+                    sloshSound = sound.TrySpawnSustainer(SoundInfo.InMap(target));
                 }
             }
         }
@@ -983,46 +993,59 @@ namespace RimRound.Comps
                 float platformElasticityMult = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform elastPlat
                     ? elastPlat.GetElasticityMultiplier()
                     : 1f;
+                float blowoutElasticityMult = HasBlowoutAftermath(parent as Pawn) ? 1.35f : 1f;
                 float elasticityValue = baseStomachElasticity *
                         (GlobalSettings.stomachElasticityMultiplier.threshold *
                         (1 + endlessIndulgenceMultBonus) *
                         (1 + statBonuses.stomachElasticityMultiplier) *
-                        platformElasticityMult) +
+                        platformElasticityMult *
+                        blowoutElasticityMult) +
                         statBonuses.stomachElasticityFlatBonus;
 
                 return Mathf.Clamp(elasticityValue, 0, float.MaxValue);
             }
         }
 
-        public float DigestionRate
+        private static bool HasBlowoutAftermath(Pawn pawn)
         {
-            get
-            {
-                if (this.parent.AsPawn()?.needs?.food == null)
-                    return 0f;
+            if (pawn?.health?.hediffSet == null)
+                return false;
+            HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail("RR_BlowoutAftermath");
+            return def != null && pawn.health.hediffSet.HasHediff(def);
+        }
 
-                float digestionBeyondQuestionMult = GetPerkLevel("RR_Digestion_Beyond_Question_Title") * 0.2f;
-                float gigaGurglingMult = GetPerkLevel("RR_GigaGurgling_Title") * 0.5f;
-                float titaniumStomachMultBonus = GetPerkLevel("RR_TitaniumStomach_Title") * 1f;
+        private int PreviewLevel(string preview, string key) => GetPerkLevel(key) + (preview == key ? 1 : 0);
 
-                float baseDigestionRate = 3.0f;
-                float platformDigestionMult = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform digPlat
-                    ? digPlat.GetDigestionRateMultiplier()
-                    : 1f;
-                float dilutedAcidMult = GetDilutedAcidDigestionMultiplier(this.parent.AsPawn());
+        public float DigestionRate => CalculateDigestionRate(null);
 
-                return Mathf.Clamp(
-                        (GlobalSettings.digestionRateMultiplier.threshold *
-                        baseDigestionRate *
-                        platformDigestionMult *
-                        dilutedAcidMult *
-                        (float)(this.parent.AsPawn().needs.food.FoodFallPerTickAssumingCategory(HungerCategory.Fed, true)) *
-                        (1 + statBonuses.digestionRateMultiplier + gigaGurglingMult + digestionBeyondQuestionMult + titaniumStomachMultBonus) *
-                        HungerDroneUtility.GetCurrentHungerMultiplierFromDrone(this.parent.AsPawn())) +
-                        statBonuses.digestionRateFlatBonus,
-                    0,
-                    float.MaxValue);
-            }
+        internal float CalculateDigestionRate(string preview)
+        {
+            if (this.parent.AsPawn()?.needs?.food == null)
+                return 0f;
+
+            float digestionBeyondQuestionMult = PreviewLevel(preview, "RR_Digestion_Beyond_Question_Title") * 0.2f;
+            float gigaGurglingMult = PreviewLevel(preview, "RR_GigaGurgling_Title") * 0.5f;
+            float titaniumStomachMultBonus = PreviewLevel(preview, "RR_TitaniumStomach_Title") * 1f;
+
+            float baseDigestionRate = 3.0f;
+            float platformDigestionMult = parent?.ParentHolder is RimRound.FatteningRig.Building_FatteningPlatform digPlat
+                ? digPlat.GetDigestionRateMultiplier()
+                : 1f;
+            float blowoutDigestionMult = HasBlowoutAftermath(this.parent.AsPawn()) ? 1.25f : 1f;
+            float dilutedAcidMult = GetDilutedAcidDigestionMultiplier(this.parent.AsPawn());
+
+            return Mathf.Clamp(
+                    (GlobalSettings.digestionRateMultiplier.threshold *
+                    baseDigestionRate *
+                    platformDigestionMult *
+                    blowoutDigestionMult *
+                    dilutedAcidMult *
+                    (float)(this.parent.AsPawn().needs.food.FoodFallPerTickAssumingCategory(HungerCategory.Fed, true)) *
+                    (1 + statBonuses.digestionRateMultiplier + gigaGurglingMult + digestionBeyondQuestionMult + titaniumStomachMultBonus) *
+                    HungerDroneUtility.GetCurrentHungerMultiplierFromDrone(this.parent.AsPawn())) +
+                    statBonuses.digestionRateFlatBonus,
+                0,
+                float.MaxValue);
         }
 
         public static float GetDilutedAcidDigestionMultiplier(Pawn pawn)
@@ -1216,20 +1239,19 @@ namespace RimRound.Comps
         public float debugSoftLimitDelta = 0;
         //In liters. represents threshold of stoach capacity. Initial value at pawn spawn.
         private float softLimitPersonal = defaultSoftLimit + Values.RandomFloat(softLimitVariation.x, softLimitVariation.y);
-        public float SoftLimit
-        {
-            get
-            {
-                float blackHolePerkBonus = 50f * GetPerkLevel("RR_BlackHole_Title");
-                float oneMoreBitePerkBonus = 1f * GetPerkLevel("RR_OneMoreBite_Title");
-                float debugIncrease = debugSoftLimitDelta;
+        public float SoftLimit => CalculateSoftLimit(null);
 
-                return
-                    Mathf.Clamp(softLimitPersonal *
-                    (GlobalSettings.softLimitMuliplier.threshold *
-                    (1 + statBonuses.softLimitMultiplier)) +
-                    statBonuses.softLimitFlatBonus + blackHolePerkBonus + oneMoreBitePerkBonus + debugIncrease, 0, float.MaxValue);
-            }
+        internal float CalculateSoftLimit(string preview)
+        {
+            float blackHolePerkBonus = 50f * PreviewLevel(preview, "RR_BlackHole_Title");
+            float oneMoreBitePerkBonus = 1f * PreviewLevel(preview, "RR_OneMoreBite_Title");
+            float debugIncrease = debugSoftLimitDelta;
+
+            return
+                Mathf.Clamp(softLimitPersonal *
+                (GlobalSettings.softLimitMuliplier.threshold *
+                (1 + statBonuses.softLimitMultiplier)) +
+                statBonuses.softLimitFlatBonus + blackHolePerkBonus + oneMoreBitePerkBonus + debugIncrease, 0, float.MaxValue);
         }
 
         public bool SetAboveHardLimit
@@ -1242,25 +1264,22 @@ namespace RimRound.Comps
 
         //How much more than the soft limit the Hard Limit is.
         private float hardLimitAdditionalPercentage = 0.3f;
-        public float HardLimit
+        public float HardLimit => CalculateHardLimit(null);
+
+        internal float CalculateHardLimit(string preview)
         {
-            get
-            {
-                float limitBreakMultBonus = GetPerkLevel("RR_LimitBreak_Title") * 0.1f;
+            float limitBreakMultBonus = PreviewLevel(preview, "RR_LimitBreak_Title") * 0.1f;
 
-                return SoftLimit *
-                    (1f +
-                    Mathf.Clamp(
-                        hardLimitAdditionalPercentage *
-                        ((1 + limitBreakMultBonus) *
-                        (1 + statBonuses.hardLimitAdditionalPercentageMultiplier) *
-                        GlobalSettings.hardLimitMuliplier.threshold +
-                        statBonuses.hardLimitAdditionalPercentageMultBonus), 0.3f, 10)
-                    );
-            }
+            return CalculateSoftLimit(preview) *
+                (1f +
+                Mathf.Clamp(
+                    hardLimitAdditionalPercentage *
+                    ((1 + limitBreakMultBonus) *
+                    (1 + statBonuses.hardLimitAdditionalPercentageMultiplier) *
+                    GlobalSettings.hardLimitMuliplier.threshold +
+                    statBonuses.hardLimitAdditionalPercentageMultBonus), 0.3f, 10)
+                );
         }
-
-
 
         bool ShouldShowWeightGizmo()
         {

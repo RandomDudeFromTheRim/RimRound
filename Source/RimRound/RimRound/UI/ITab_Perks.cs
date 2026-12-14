@@ -4,6 +4,7 @@ using RimWorld;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Linq;
 using UnityEngine;
 using Verse;
 using Verse.Sound;
@@ -19,7 +20,8 @@ namespace RimRound.UI
         {
             All,
             Available,
-            Unlocked
+            Unlocked,
+            Paths
         }
 
         private const float OuterMargin = 10f;
@@ -179,13 +181,14 @@ namespace RimRound.UI
 
             // Row 3: Filter pills (All / Available / Unlocked)
             float filterY = barRect.yMax + 8f;
-            float pillWidth = (headerRect.width - 12f) / 3f;
+            float pillWidth = (headerRect.width - 18f) / 4f;
             Text.Font = GameFont.Small;
 
             DrawFilterButton(new Rect(headerRect.x, filterY, pillWidth, 26f), "RR_Perks_FilterAll".Translate(), PerkFilterMode.All);
             DrawFilterButton(new Rect(headerRect.x + pillWidth + 6f, filterY, pillWidth, 26f), "RR_Perks_FilterAvailable".Translate(), PerkFilterMode.Available);
             DrawFilterButton(new Rect(headerRect.x + (pillWidth + 6f) * 2f, filterY, pillWidth, 26f), "RR_Perks_FilterUnlocked".Translate(), PerkFilterMode.Unlocked);
 
+            DrawFilterButton(new Rect(headerRect.x + (pillWidth + 6f) * 3f, filterY, pillWidth, 26f), "Paths", PerkFilterMode.Paths);
             Text.Anchor = TextAnchor.UpperLeft;
             GUI.color = new Color(1f, 1f, 1f, 0.25f);
             Widgets.DrawLineHorizontal(headerRect.x, headerRect.yMax - 2f, headerRect.width);
@@ -214,6 +217,9 @@ namespace RimRound.UI
 
         private float DrawPerks(Rect viewRect, Pawn pawn, FullnessAndDietStats_ThingComp fdsComp)
         {
+            if (filterMode == PerkFilterMode.Paths)
+                return DrawPaths(viewRect, pawn, fdsComp);
+
             float curY = 4f;
             int visibleCount = 0;
 
@@ -306,6 +312,102 @@ namespace RimRound.UI
             return curY + totalRows * (CardHeight + CardGap) + 10f;
         }
 
+        private static readonly List<Perk> AllPerks = basicPerks.Concat(advancedPerks)
+            .Concat(elitePerks).Concat(ultimatePerks).Concat(abilities).ToList();
+
+        private float DrawPaths(Rect view, Pawn pawn, FullnessAndDietStats_ThingComp comp)
+        {
+            int complete = AscensionRequirements.Count(p => comp.GetPerkLevel(p.perkName) >= p.numberOfLevels);
+            float y = 4f;
+            float width = (view.width - 32f) / 3f;
+            Rect Card(int col, float top) => new Rect(col * (width + 16f), top, width, CardHeight);
+            void Heading(string label)
+            {
+                Text.Anchor = TextAnchor.MiddleLeft;
+                Text.Font = GameFont.Small;
+                GUI.color = MaxBadgeTextColor;
+                Widgets.Label(new Rect(0f, y, view.width, 25f), label);
+                GUI.color = Color.white;
+                y += 31f;
+            }
+
+            Heading($"Ascension  •  {complete} / {AscensionRequirements.Count} required perks mastered");
+            Widgets.DrawBoxSolid(new Rect(0f, y, view.width, 3f), CardBorderBlocked);
+            Widgets.DrawBoxSolid(new Rect(0f, y, view.width * complete / AscensionRequirements.Count, 3f), MaxBadgeTextColor);
+            y += 14f;
+            var visible = AllPerks.Where(p => p.showPerkInMenu == null || p.showPerkInMenu(comp) || GlobalSettings.showAllPerks).ToList();
+            var children = visible.Where(p => Prerequisites.ContainsKey(p.perkName))
+                .ToLookup(p => Prerequisites[p.perkName].parent);
+
+            float Branch(Perk perk, int col, float top)
+            {
+                Rect card = Card(col, top);
+                float bottom = card.yMax;
+                float childTop = top;
+                foreach (Perk child in children[perk.perkName])
+                {
+                    Rect next = Card(col + 1, childTop);
+                    Color color = comp.GetPerkLevel(perk.perkName) >= Prerequisites[child.perkName].level
+                        ? BadgePointsReadyColor : CardBorderBlocked;
+                    Widgets.DrawBoxSolid(new Rect(card.xMax, card.center.y, 8f, 2f), color);
+                    Widgets.DrawBoxSolid(new Rect(card.xMax + 7f, card.center.y, 2f, next.center.y - card.center.y + 2f), color);
+                    Widgets.DrawBoxSolid(new Rect(card.xMax + 8f, next.center.y, 8f, 2f), color);
+                    bottom = Branch(child, col + 1, childTop);
+                    childTop = bottom + CardGap;
+                }
+                DrawSinglePerkCard(perk, card, pawn, comp);
+                return bottom;
+            }
+
+            foreach (Perk root in AscensionRequirements)
+                if (children.Contains(root.perkName) && !Prerequisites.ContainsKey(root.perkName))
+                    y = Branch(root, 0, y) + 10f;
+
+            void Grid(IEnumerable<Perk> perks)
+            {
+                int index = 0;
+                foreach (var perk in perks)
+                {
+                    DrawSinglePerkCard(perk, Card(index % Columns, y + index / Columns * (CardHeight + CardGap)), pawn, comp);
+                    index++;
+                }
+                y += ((index + Columns - 1) / Columns) * (CardHeight + CardGap) + 6f;
+            }
+
+            Grid(AscensionRequirements.Where(p => !children.Contains(p.perkName) && !Prerequisites.ContainsKey(p.perkName)));
+            Heading("Final unlocks  •  Ascension ends the game");
+            y = Branch(ultimatePerks.First(p => p.perkName == "RR_Even_Further_Beyond_Title"), 0, y) + 12f;
+            Heading("Optional perks and abilities");
+            Grid(visible.Where(p => !AscensionRequirements.Contains(p) && !Prerequisites.ContainsKey(p.perkName)
+                && p.perkName != "RR_Even_Further_Beyond_Title"));
+            return y;
+        }
+
+        private static string NextRankPreview(FullnessAndDietStats_ThingComp comp, string key)
+        {
+            switch (key)
+            {
+                case "RR_Digestion_Beyond_Question_Title":
+                case "RR_GigaGurgling_Title":
+                case "RR_TitaniumStomach_Title":
+                    return $"Digestion   {comp.DigestionRate * 2500f:F2} → {comp.CalculateDigestionRate(key) * 2500f:F2} L/h";
+                case "RR_BlackHole_Title":
+                case "RR_OneMoreBite_Title":
+                case "RR_LimitBreak_Title":
+                    return $"Hard limit   {comp.HardLimit:F2} → {comp.CalculateHardLimit(key):F2} L";
+                case "RR_WellFedProtection_Title":
+                    float now = AI.StatPart_IncomingDamageFactor.GetWellFedReduction(comp);
+                    float next = AI.StatPart_IncomingDamageFactor.GetWellFedReduction(comp, 1);
+                    return $"Damage reduction at current fullness   {now:P1} → {next:P1}";
+                case "RR_DigestiveHealing_Title":
+                    float healing = AI.StatPart_InjuryHealingFactor.GetDigestiveHealingBonus(comp);
+                    float upgraded = AI.StatPart_InjuryHealingFactor.GetDigestiveHealingBonus(comp, 1);
+                    return $"Current healing bonus   {healing:P1} → {upgraded:P1}";
+                default:
+                    return null;
+            }
+        }
+
         private void DrawSinglePerkCard(Perk perk, Rect cardRect, Pawn pawn, FullnessAndDietStats_ThingComp comp)
         {
             int currentLevel = comp.GetPerkLevel(perk.perkName);
@@ -379,6 +481,12 @@ namespace RimRound.UI
             {
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine(translatedTitle);
+                if (!isMaxed)
+                {
+                    string preview = NextRankPreview(comp, perk.perkName);
+                    if (preview != null)
+                        sb.AppendLine(preview.Colorize(BadgePointsReadyColor));
+                }
                 if (!eligibility)
                 {
                     sb.AppendLine();
@@ -397,7 +505,7 @@ namespace RimRound.UI
                 sb.AppendLine($"{"RR_Perks_CostPerLevel".Translate()}: {perk.cost}");
                 sb.AppendLine($"{"RR_Perks_CurrentLevel".Translate()}: {currentLevel}/{perk.numberOfLevels}");
                 return sb.ToString().TrimEnd();
-            }, GenText.StableStringHash("RR_Perk_" + perk.perkName));
+            }, GenText.StableStringHash("RR_Perk_" + perk.perkName) ^ pawn.thingIDNumber);
 
             MouseoverSounds.DoRegion(cardRect);
             if (Widgets.ButtonInvisible(cardRect, true))

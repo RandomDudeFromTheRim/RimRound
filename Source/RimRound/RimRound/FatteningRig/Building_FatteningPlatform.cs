@@ -79,6 +79,10 @@ namespace RimRound.FatteningRig
         public float lastIncomingDensity = 1.0f;
         public int lastPumpTick = -9999;
         public int calibrationTicksRemaining = 0;
+        public int blowoutCooldownTicks = 0;
+        internal int stageUpJoltTicks = 0;
+        private BodyTypeDef lastObservedBodyType;
+        private int exemptionsSyncedPawnId = -1;
         private float sessionLastMilestoneKg = 0f;
         private float cachedPadScale = 1f;
 
@@ -114,11 +118,26 @@ namespace RimRound.FatteningRig
         public Pawn HeldPawn => innerContainer?.InnerListForReading.FirstOrDefault(t => t is Pawn) as Pawn;
         public bool Occupied => HeldPawn != null;
 
+        public static IEnumerable<Pawn> EnumerateHeldPawnsOnMap(Map map)
+        {
+            if (map == null)
+                yield break;
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail("RR_FatteningPlatform");
+            if (def == null)
+                yield break;
+            List<Thing> list = map.listerThings.ThingsOfDef(def);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] is Building_FatteningPlatform plat && !plat.Destroyed && plat.HeldPawn is Pawn held && !held.Dead && !held.Destroyed)
+                    yield return held;
+            }
+        }
+
         public CompAffectedByFacilities FacilitiesComp => facilitiesComp ?? (facilitiesComp = GetComp<CompAffectedByFacilities>());
         public new CompPowerTrader PowerComp => powerComp ?? (powerComp = GetComp<CompPowerTrader>());
         public CompBreakdownable BreakdownComp => breakdownComp ?? (breakdownComp = GetComp<CompBreakdownable>());
         public bool Powered => (PowerComp == null || PowerComp.PowerOn) && (BreakdownComp == null || !BreakdownComp.BrokenDown);
-        public bool IsPumpingRecently => Find.TickManager != null && (Find.TickManager.TicksGame - lastPumpTick) <= 100;
+        public bool IsPumpingRecently => Feeding && Find.TickManager != null && (Find.TickManager.TicksGame - lastPumpTick) <= 100;
         public bool IsCalibrated => calibrationTicksRemaining > 0;
 
         public string UnitDisplayName => $"IFP — Unit {(unitSerial > 0 ? unitSerial : 1):D3}";
@@ -544,6 +563,59 @@ namespace RimRound.FatteningRig
             }
         }
 
+        internal readonly List<float> MassHistory = new List<float>(25);
+        internal float SessionDelta => Occupied ? CurrentOccupantMassKg - sessionStartWeightKg : 0f;
+        private int lastFluxTick = -9999;
+        private int lastExtractionTick = -9999;
+        private int lastDairyTick = -9999;
+        internal bool FluxFlow => Feeding && Find.TickManager.TicksGame - lastFluxTick < 90;
+        internal bool ExtractionFlow => Running && Extracting && Find.TickManager.TicksGame - lastExtractionTick < 100;
+        internal bool DairyFlow => Running && Find.TickManager.TicksGame - lastDairyTick < 190;
+
+        internal string OperatingState
+        {
+            get
+            {
+                if (!Powered) return "Offline";
+                if (!Occupied) return "Standby";
+                if (!Running) return "Paused";
+                if (Extracting)
+                {
+                    float floor = autoEjectAtTargetMass && HasModule(IFPModuleId.SmartController) ? autoEjectTargetKg : 75f;
+                    if (CurrentOccupantMassKg <= Mathf.Max(floor, GlobalSettings.minWeight.threshold + 10f) + 0.001f)
+                        return "At weight floor";
+                    return ExtractionFlow ? "Extracting" : "Extraction idle";
+                }
+                if (FluxFlow) return "Overdrive";
+                if (HasModule(IFPModuleId.SmartController) && strainGuardThrottle
+                    && mode != FatteningPlatformMode.StressLimit && GetStructuralStrainPercent() >= 0.68f)
+                    return "Strain guard";
+                if (IsPumpingRecently) return "Feeding";
+                var stats = HeldPawn?.TryGetComp<FullnessAndDietStats_ThingComp>();
+                if (stats == null || stats.Disabled) return "Cannot feed";
+                if (stats.CurrentFullness > stats.HardLimit && mode == FatteningPlatformMode.Safe)
+                    return "Decompressing";
+                if (PumpNutritionRoom(GetMinimumPreservedDensity()) <= 0f) return "At capacity";
+                return GetNutrientSupplyPercent() <= 0f ? "No supply" : "Awaiting pump";
+            }
+        }
+
+        internal string MassForecast
+        {
+            get
+            {
+                if (!Running || MassHistory.Count < 2) return OperatingState;
+                float rate = (MassHistory[MassHistory.Count - 1] - MassHistory[0]) * 10f / (MassHistory.Count - 1);
+                float factor = GlobalSettings.usePoundsWherePossible ? 2.20462f : 1f;
+                string unit = GlobalSettings.usePoundsWherePossible ? "lb" : "kg";
+                string result = $"{rate * factor:+0.0;-0.0;0.0} {unit}/h";
+                if (!autoEjectAtTargetMass || !HasModule(IFPModuleId.SmartController)) return result;
+                float remaining = autoEjectTargetKg - CurrentOccupantMassKg;
+                return result + (TargetReached ? "   Target reached" :
+                    remaining * rate > 0f ? $"   ETA {remaining / rate:F1} h" : "   No progress");
+            }
+        }
+
         public float SessionGainKg => Occupied ? Mathf.Max(0f, CurrentOccupantMassKg - sessionStartWeightKg) : 0f;
 
         public float SessionGainKgPerHour
@@ -701,8 +773,12 @@ namespace RimRound.FatteningRig
 
             heldStartTick = Find.TickManager?.TicksGame ?? 0;
             sessionStartWeightKg = CurrentOccupantMassKg;
+            MassHistory.Clear();
+            lastPumpTick = lastFluxTick = lastExtractionTick = lastDairyTick = -9999;
             sessionLastMilestoneKg = sessionStartWeightKg;
             sessionNutritionConsumed = 0f;
+            lastObservedBodyType = pawn.story?.bodyType;
+            exemptionsSyncedPawnId = -1;
             IFPBodyBoundsCache.Update(pawn);
             cachedPadScale = CurrentPadScale;
 
@@ -776,6 +852,7 @@ namespace RimRound.FatteningRig
                 released.Drawer?.renderer?.SetAllGraphicsDirty();
             }
 
+            MassHistory.Clear();
             heldStartTick = -1;
             sessionStartWeightKg = 0f;
             sessionNutritionConsumed = 0f;
@@ -845,6 +922,20 @@ namespace RimRound.FatteningRig
 
             if (calibrationTicksRemaining > 0)
                 calibrationTicksRemaining--;
+            if (blowoutCooldownTicks > 0)
+            {
+                blowoutCooldownTicks--;
+                if (Map != null && this.IsHashIntervalTick(25))
+                {
+                    float rimOff = 1.25f * Mathf.Max(1f, cachedPadScale);
+                    Vector3 leftValve = DrawPos + new Vector3(-rimOff, 0f, 0.2f);
+                    Vector3 rightValve = DrawPos + new Vector3(rimOff, 0f, 0.2f);
+                    FleckMaker.ThrowDustPuffThick(leftValve, Map, 0.75f, new Color(0.55f, 0.90f, 0.96f, 0.45f));
+                    FleckMaker.ThrowDustPuffThick(rightValve, Map, 0.75f, new Color(0.55f, 0.90f, 0.96f, 0.45f));
+                }
+            }
+            if (stageUpJoltTicks > 0)
+                stageUpJoltTicks--;
 
             // Spacer Mk III never breaks down; Automated Maintenance also clears nearby filth!
             if (HasModule(IFPModuleId.SpacerChassisRetrofit) && BreakdownComp != null && BreakdownComp.BrokenDown)
@@ -884,13 +975,23 @@ namespace RimRound.FatteningRig
             innerContainer.DoTick();
             MaintainSustainer();
 
+            if (this.IsHashIntervalTick(250))
+            {
+                if (MassHistory.Count == 25)
+                    MassHistory.RemoveAt(0);
+                MassHistory.Add(CurrentOccupantMassKg);
+            }
+
             bool autoRelease = Running && autoEjectAtTargetMass && HasModule(IFPModuleId.SmartController);
             if (Running && Extracting && this.IsHashIntervalTick(90) && (!autoRelease || !TargetReached))
             {
                 float floor = autoRelease ? autoEjectTargetKg : 75f;
                 float extracted = CaloriumUtility.ExtractWeightFromPawn(held, 4f, floor);
                 if (extracted > 0f)
+                {
+                    lastExtractionTick = Find.TickManager.TicksGame;
                     CaloriumUtility.DepositExtractedCalorium(this, extracted, ref caloriumExtractionBufferKg, true);
+                }
             }
             if (autoRelease && TargetReached)
             {
@@ -931,6 +1032,7 @@ namespace RimRound.FatteningRig
                     float harvested = Building_MilkExtractor.TrySiphonMilkFrom(held);
                     if (harvested > 0.001f)
                     {
+                        lastDairyTick = Find.TickManager.TicksGame;
                         DairyOutputRecipe activeTier = LactationTiersUtility.ResolveOutputTier(
                             held,
                             dairyOutputRecipe,
@@ -985,11 +1087,38 @@ namespace RimRound.FatteningRig
                 if (Running && held.needs?.rest != null && held.needs.rest.CurLevel < restTarget)
                     held.needs.rest.CurLevel = Mathf.Min(restTarget, held.needs.rest.CurLevel + 0.010f);
 
-                // Refresh body sprite live as weight climbs on the expanding pad.
+                // Refresh body sprite & exemptions live as weight climbs on the expanding pad.
                 if (held.TryGetComp<PawnBodyType_ThingComp>() is PawnBodyType_ThingComp pbt)
                 {
+                    if (exemptionsSyncedPawnId != held.thingIDNumber)
+                    {
+                        BodyTypeUtility.AssignPersonalCategoricalExemptions(pbt);
+                        exemptionsSyncedPawnId = held.thingIDNumber;
+                    }
+                    BodyTypeDef beforeBody = held.story?.bodyType;
                     if (BodyTypeUtility.UpdatePawnSprite(held, pbt.PersonallyExempt, pbt.CategoricallyExempt, false, true))
+                    {
                         held.Drawer?.renderer?.SetAllGraphicsDirty();
+                        BodyTypeDef afterBody = held.story?.bodyType;
+                        if (lastObservedBodyType != null && afterBody != null && afterBody != beforeBody && afterBody != lastObservedBodyType)
+                        {
+                            IFPVocalizationUtility.OnWeightStageAdvanced(this, held, afterBody);
+                        }
+                        lastObservedBodyType = afterBody;
+                    }
+                    else if (lastObservedBodyType == null)
+                    {
+                        lastObservedBodyType = beforeBody;
+                    }
+                }
+
+                // Periodic occupant vocalizations, native swallow sounds, and high-strain steam puffs!
+                IFPVocalizationUtility.TickOccupantVocalizations(this, held);
+                if (Map != null && blowoutCooldownTicks <= 0 && GetStructuralStrainPercent() >= 0.62f && Rand.Chance(0.55f))
+                {
+                    float rimOff = 1.22f * Mathf.Max(1f, cachedPadScale);
+                    Vector3 valve = DrawPos + new Vector3(Rand.Bool ? -rimOff : rimOff, 0f, -0.15f);
+                    FleckMaker.ThrowDustPuffThick(valve, Map, 0.65f, new Color(0.95f, 0.88f, 0.80f, 0.40f));
                 }
 
                 if (Feeding)
@@ -1083,6 +1212,7 @@ namespace RimRound.FatteningRig
 
             lastPumpTick = Find.TickManager?.TicksGame ?? 0;
 
+            lastFluxTick = lastPumpTick;
             // Zero-food rapid mass gain directly from piped Gluttonium / Void Flux!
             float kilosGain = drawn * (usingVoid ? 5.2f : 3.2f) * GetConversionEfficiencyMultiplier();
             Utilities.HediffUtility.AddHediffSeverity(
@@ -1526,7 +1656,8 @@ namespace RimRound.FatteningRig
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
             float t = Time.realtimeSinceStartup;
-            float breathe = Occupied && IsPumpingRecently ? (Mathf.Sin(t * 3.8f) * 0.012f) : 0f;
+            float jolt = stageUpJoltTicks > 0 ? Mathf.Sin(stageUpJoltTicks * 0.65f) * 0.032f * (stageUpJoltTicks / 32f) : 0f;
+            float breathe = (Occupied && IsPumpingRecently ? (Mathf.Sin(t * 3.8f) * 0.012f) : 0f) + jolt;
 
             Pawn held = HeldPawn;
             float bodyHalfW = 0.45f, bodyTopZ = 0.65f, bodyBotZ = -0.55f;
@@ -1541,24 +1672,27 @@ namespace RimRound.FatteningRig
             Matrix4x4 matrix = Matrix4x4.TRS(drawLoc, Rotation.AsQuat, new Vector3(scaledSize.x, 1f, scaledSize.y));
             Graphics.DrawMesh(MeshPool.plane10, matrix, GetChassisMaterial(), 0);
 
-            // 2. Live status LED / Bioscanner telemetry display along top steel rim (clears huge heads/ears!)
-            if (Powered)
+            // 1b. Live visible hardware attachments for every installed upgrade module!
+            IFPModuleVisuals.DrawInstalledModules(this, drawLoc, padScale, t);
+
+            // 2. Live status LED along top steel rim (superseded by RR_IFPMod_BioscannerBar sprite unless warning!)
+            if (Powered && (!HasModule(IFPModuleId.IntegratedBioscanner) || GetStructuralStrainPercent() > 0.65f))
             {
                 float yLed = drawLoc.y + 0.14f;
-                float topZ = drawLoc.z + Mathf.Max(1.24f * padScale, bodyTopZ + 0.14f);
+                float topZ = drawLoc.z + Mathf.Max(1.30f * padScale, bodyTopZ + 0.14f);
                 float strain = GetStructuralStrainPercent();
                 bool blink = Mathf.Sin(t * (strain > 0.6f ? 9.0f : 3.2f)) > -0.25f;
 
                 Material ledMat = strain > 0.65f ? LedRedMat
                     : (mode == FatteningPlatformMode.StressLimit ? LedRedMat
                     : (mode == FatteningPlatformMode.Stretch || mode == FatteningPlatformMode.Overload ? LedAmberMat
-                    : (HasModule(IFPModuleId.IntegratedBioscanner) || ChassisTier == IFPChassisTier.Mk3 ? LedCyanMat : LedGreenMat)));
+                    : (ChassisTier == IFPChassisTier.Mk3 ? LedCyanMat : LedGreenMat)));
 
                 if (blink || strain <= 0.65f)
                 {
-                    float baseScreenW = (HasModule(IFPModuleId.IntegratedBioscanner) || ChassisTier == IFPChassisTier.Mk3) ? 0.90f : 0.28f;
+                    float baseScreenW = (ChassisTier == IFPChassisTier.Mk3 && !HasModule(IFPModuleId.IntegratedBioscanner)) ? 0.62f : 0.28f;
                     float screenW = baseScreenW * Mathf.Clamp(Mathf.Sqrt(padScale), 1f, 2.2f);
-                    Matrix4x4 ledM = Matrix4x4.TRS(new Vector3(drawLoc.x, yLed, topZ), Quaternion.identity, new Vector3(screenW, 1f, 0.12f));
+                    Matrix4x4 ledM = Matrix4x4.TRS(new Vector3(drawLoc.x, yLed, topZ), Quaternion.identity, new Vector3(screenW, 1f, 0.10f));
                     Graphics.DrawMesh(MeshPool.plane10, ledM, ledMat, 0);
                 }
             }
@@ -1820,9 +1954,11 @@ namespace RimRound.FatteningRig
             StringBuilder sb = new StringBuilder(base.GetInspectString());
             if (sb.Length > 0) sb.AppendLine();
 
-            sb.Append($"{UnitDisplayName} ({TierLabel}) | Mode: {mode} | Modules: {installedModules?.Count ?? 0}/{IFPUpgradeCatalog.All.Length}");
+            sb.Append($"{UnitDisplayName} ({TierLabel}) | {OperatingState} ({mode}) | Modules: {installedModules?.Count ?? 0}/{IFPUpgradeCatalog.All.Length}");
             if (IsCalibrated)
                 sb.Append(" [Calibrated]");
+            if (blowoutCooldownTicks > 0)
+                sb.Append($" [Venting: {Mathf.CeilToInt(blowoutCooldownTicks / 60f)}s]");
             if (QueuedModuleSpec != null)
             {
                 sb.AppendLine();
@@ -1833,7 +1969,7 @@ namespace RimRound.FatteningRig
                 Pawn held = HeldPawn;
                 float kg = CurrentOccupantMassKg;
                 string weightText = GlobalSettings.usePoundsWherePossible ? $"{kg * 2.20462f:F1} lb" : $"{kg:F1} kg";
-                string gainText = GlobalSettings.usePoundsWherePossible ? $"+{SessionGainKg * 2.20462f:F1} lb" : $"+{SessionGainKg:F1} kg";
+                string gainText = GlobalSettings.usePoundsWherePossible ? $"{SessionDelta * 2.20462f:+0.0;-0.0;0.0} lb" : $"{SessionDelta:+0.0;-0.0;0.0} kg";
                 sb.AppendLine();
                 sb.Append($"Occupant: {held.LabelShortCap} ({weightText}, {gainText} session) | Digestion: {GetDigestionRateMultiplier():F2}x");
             }
@@ -1864,6 +2000,7 @@ namespace RimRound.FatteningRig
             Scribe_Values.Look(ref sessionNutritionConsumed, "sessionNutritionConsumed", 0f);
             Scribe_Values.Look(ref lastIncomingDensity, "lastIncomingDensity", 1f);
             Scribe_Values.Look(ref calibrationTicksRemaining, "calibrationTicksRemaining", 0);
+            Scribe_Values.Look(ref blowoutCooldownTicks, "rrBlowoutCooldownTicks", 0);
             Scribe_Values.Look(ref cachedPadScale, "cachedPadScale", 1f);
             Scribe_Values.Look(ref slurryFlowThrottle, "slurryFlowThrottle", 1.0f);
             Scribe_Values.Look(ref digestionBoostThrottle, "digestionBoostThrottle", 1.0f);
