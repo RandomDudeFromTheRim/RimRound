@@ -159,19 +159,23 @@ namespace RimRoundRimatomics
         }
     }
 
-    [HarmonyPatch(typeof(CoolingTower), nameof(CoolingTower.GetGizmos))]
+    // CoolingTower no longer declares GetGizmos - it inherits Building's. Patching by
+    // typeof(CoolingTower) therefore resolved to nothing and aborted the whole bootstrap, so the
+    // patch goes on the declaring type and filters by instance instead.
+    [HarmonyPatch(typeof(Building), nameof(Building.GetGizmos))]
     public static class Patch_CoolingTower_Gizmos
     {
-        public static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> values, CoolingTower __instance)
+        public static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> values, Building __instance)
         {
             foreach (Gizmo g in values)
                 yield return g;
 
-            if (__instance == null || !__instance.Spawned)
+            CoolingTower tower = __instance as CoolingTower;
+            if (tower == null || !tower.Spawned)
                 yield break;
 
-            bool enabled = CoolingPlumeTracker.IsVentingEnabled(__instance);
-            bool linked = CoolingPlumeTracker.IsConnectedToGluttoniumCore(__instance, out _);
+            bool enabled = CoolingPlumeTracker.IsVentingEnabled(tower);
+            bool linked = CoolingPlumeTracker.IsConnectedToGluttoniumCore(tower, out _);
             if (!enabled && !linked)
                 yield break;
 
@@ -180,11 +184,11 @@ namespace RimRoundRimatomics
                 defaultLabel = "Open-Loop Gluttonium Plume",
                 defaultDesc = "Vent unscrubbed Gluttonium coolant steam directly into the atmosphere for +35% free cooling capacity.\n\nSustains map-wide Gluttonium Fallout (ambient outdoor weight gain) for as long as open-loop venting remains active. Indoor pawns, Androids, and Radiation/MOPP-suited colonists stay protected.",
                 icon = ContentFinder<Texture2D>.Get("Things/Item/Resource/Gluttonium/Gluttonium_a", false) ?? BaseContent.BadTex,
-                isActive = () => CoolingPlumeTracker.IsVentingEnabled(__instance),
+                isActive = () => CoolingPlumeTracker.IsVentingEnabled(tower),
                 toggleAction = () =>
                 {
-                    bool next = !CoolingPlumeTracker.IsVentingEnabled(__instance);
-                    CoolingPlumeTracker.SetVentingEnabled(__instance, next);
+                    bool next = !CoolingPlumeTracker.IsVentingEnabled(tower);
+                    CoolingPlumeTracker.SetVentingEnabled(tower, next);
                     SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(null);
                 }
             };
@@ -218,17 +222,18 @@ namespace RimRoundRimatomics
         }
     }
 
-    [HarmonyPatch(typeof(CoolingTower), nameof(CoolingTower.ExposeData))]
+    // Same story: CoolingTower inherits ExposeData from Building.
+    [HarmonyPatch(typeof(Building), nameof(Building.ExposeData))]
     public static class Patch_CoolingTower_ExposeData
     {
-        public static void Postfix(CoolingTower __instance)
+        public static void Postfix(Building __instance)
         {
-            if (__instance == null)
+            if (!(__instance is CoolingTower tower))
                 return;
-            bool val = CoolingPlumeTracker.IsVentingEnabled(__instance);
+            bool val = CoolingPlumeTracker.IsVentingEnabled(tower);
             Scribe_Values.Look(ref val, "RR_openLoopGluttoniumPlume", false);
             if (Scribe.mode == LoadSaveMode.LoadingVars && val)
-                CoolingPlumeTracker.SetVentingEnabled(__instance, true);
+                CoolingPlumeTracker.SetVentingEnabled(tower, true);
         }
     }
 }

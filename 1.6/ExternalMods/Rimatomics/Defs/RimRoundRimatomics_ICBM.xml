@@ -56,7 +56,7 @@
     <defName>RR_CaloricSaturationStrike</defName>
     <label>caloric saturation detonation</label>
     <thingClass>RimRoundRimatomics.Thing_CaloricSaturationStrike</thingClass>
-    <category>Special</category>
+    <category>Projectile</category>
     <tickerType>Normal</tickerType>
     <useHitPoints>false</useHitPoints>
     <selectable>false</selectable>

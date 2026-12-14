@@ -16,7 +16,27 @@ namespace RimRoundRimatomics
         static RimRoundRimatomicsBootstrap()
         {
             var harmony = new Harmony("RimRound.RimatomicsCompat");
-            harmony.PatchAll();
+
+            // Apply patch classes one at a time. PatchAll aborts on the first failure and leaves
+            // every later class unpatched; that is how a single moved Rimatomics method took the
+            // whole compat assembly down (CoolingTower.GetGizmos is inherited from Building in
+            // current Rimatomics, not declared). Isolating each class keeps the rest working and
+            // makes the log say which one failed.
+            foreach (Type patchType in AccessTools.GetTypesFromAssembly(typeof(RimRoundRimatomicsBootstrap).Assembly))
+            {
+                if (!patchType.IsDefined(typeof(HarmonyPatch), inherit: false))
+                    continue;
+
+                try
+                {
+                    harmony.CreateClassProcessor(patchType).Patch();
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"[RimRoundRimatomics] Failed to apply {patchType.FullName}: {e}");
+                }
+            }
+
             RimatomicsSafetyParity.Register();
             Log.Message("[RimRoundRimatomics] Loaded Rimatomics compat assembly (Tier 1-3 Gluttonium Cores, Safety Parity, Cooling Plumes, Caloric Turret Mods, ADS, ICBM & Chain-Burst Sabot).");
         }
