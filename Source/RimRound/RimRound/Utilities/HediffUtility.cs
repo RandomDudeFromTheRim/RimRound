@@ -49,6 +49,22 @@ namespace RimRound.Utilities
         }
 
         /// <summary>
+        /// True for living flesh pawns that can actually gain RimRound weight: a working
+        /// diet comp plus weight hediff, or a registered companion mass handler. False for
+        /// androids, mechanoids, non-flesh races and pawns whose diet comp is disabled.
+        /// Use this to gate weight-based interactions (fleshbeast melding, sweet slime
+        /// infesting, feeding-monster targeting) so immune pawns are left alone.
+        /// </summary>
+        public static bool CanGainWeight(Pawn pawn)
+        {
+            if (pawn == null || pawn.Dead || !Hediff_GluttoniumExposure.SupportsGluttoniumWeightGain(pawn))
+                return false;
+
+            var fnd = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
+            return fnd == null || !fnd.Disabled;
+        }
+
+        /// <summary>
         /// 
         /// </summary>
         /// <param name="pawn"></param>

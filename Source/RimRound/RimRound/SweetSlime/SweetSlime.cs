@@ -25,11 +25,11 @@ namespace RimRound.SweetSlime
 
         /// <summary>Someone a puffkiss can swell.</summary>
         public static bool CanPuff(Pawn p) =>
-            p != null && !p.Dead && p.RaceProps.Humanlike && Utilities.HediffUtility.WeightHediff(p) != null;
+            p != null && !p.Dead && p.RaceProps.Humanlike && Utilities.HediffUtility.CanGainWeight(p);
 
         public static bool CanInfest(Pawn p) =>
             p != null && !p.Dead && p.RaceProps.Humanlike && !p.health.hediffSet.HasHediff(Infestation)
-            && p.TryGetComp<Comps.FullnessAndDietStats_ThingComp>() is Comps.FullnessAndDietStats_ThingComp fnd && !fnd.Disabled;
+            && Utilities.HediffUtility.CanGainWeight(p);
 
         public static bool Infest(Pawn p)
         {

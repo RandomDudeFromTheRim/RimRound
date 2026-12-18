@@ -92,6 +92,15 @@ namespace RimRound.Comps
                 return;
             }
 
+            // Pawns that cannot gain weight (androids, mechanoids, non-flesh or immune
+            // races) have nothing for the meld to grow into — leave them to normal combat.
+            if (!Utilities.HediffUtility.CanGainWeight(target))
+            {
+                lastTarget = null;
+                tickCounter = 0;
+                return;
+            }
+
             float dist = (pawn.Position - target.Position).LengthHorizontal;
             if (dist > Props.mergeRange)
             {
