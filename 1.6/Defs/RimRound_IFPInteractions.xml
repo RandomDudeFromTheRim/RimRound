@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- IFP Occupant Interactions (Anomaly holding-platform pattern: jobs target RR_FatteningPlatform) -->
+
+  <JobDef>
+    <defName>RR_TendIFPOccupant</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_TendIFPOccupant</driverClass>
+    <reportString>tending TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>RR_InteractIFPPrisoner</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_InteractIFPPrisoner</driverClass>
+    <reportString>interacting with TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>RR_VisitIFPOccupant</defName>
+    <driverClass>RimRound.FatteningRig.JobDriver_VisitIFPOccupant</driverClass>
+    <reportString>keeping TargetA company.</reportString>
+    <joyDuration>1200</joyDuration>
+    <joyGainRate>1</joyGainRate>
+    <joyKind>Social</joyKind>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>RR_TendIFPOccupant</defName>
+    <label>tend IFP occupants</label>
+    <giverClass>RimRound.FatteningRig.WorkGiver_TendIFPOccupant</giverClass>
+    <workType>Doctor</workType>
+    <priorityInType>115</priorityInType>
+    <verb>tend</verb>
+    <gerund>tending</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>RR_WardenIFPPrisoner</defName>
+    <label>interact with restrained prisoners</label>
+    <giverClass>RimRound.FatteningRig.WorkGiver_Warden_IFPPrisoner</giverClass>
+    <workType>Warden</workType>
+    <priorityInType>95</priorityInType>
+    <verb>interact with</verb>
+    <gerund>interacting with</gerund>
+    <workTags>
+      <li>Social</li>
+    </workTags>
+    <canBeDoneByMechs>false</canBeDoneByMechs>
+    <requiredCapacities>
+      <li>Talking</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>RR_VisitIFPOccupant</defName>
+    <label>visit IFP occupants</label>
+    <giverClass>RimRound.FatteningRig.WorkGiver_VisitIFPOccupant</giverClass>
+    <workType>Doctor</workType>
+    <priorityInType>15</priorityInType>
+    <verb>visit</verb>
+    <gerund>visiting</gerund>
+    <workTags>
+      <li>Social</li>
+    </workTags>
+    <canBeDoneByMechs>false</canBeDoneByMechs>
+    <requiredCapacities>
+      <li>Talking</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <JoyGiverDef>
+    <defName>RR_VisitIFPOccupant</defName>
+    <giverClass>RimRound.FatteningRig.JoyGiver_VisitIFPOccupant</giverClass>
+    <baseChance>1.5</baseChance>
+    <jobDef>RR_VisitIFPOccupant</jobDef>
+    <joyKind>Social</joyKind>
+    <requiredCapacities>
+      <li>Talking</li>
+    </requiredCapacities>
+  </JoyGiverDef>
+
+</Defs>

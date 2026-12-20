@@ -776,29 +776,6 @@ namespace RimRound.FeedOther
     }
 
     [HarmonyPatch(
-        typeof(Graphic_LinkedFood),
-        nameof(Graphic_LinkedFood.ShouldLinkWith))]
-    internal static class FoodNetworkV2LinkedGraphicPatch
-    {
-        private static bool Prefix(
-            IntVec3 c,
-            Thing parent,
-            ref bool __result)
-        {
-            if (!FeedOtherMod.Settings.foodNetworkV2Enabled)
-            {
-                return true;
-            }
-            FoodNetworkV2MapComponent manager =
-                FoodNetworkV2MapComponent.For(parent.Map);
-            __result = manager != null &&
-                manager.NetworkFor(parent) != null &&
-                manager.NetworkFor(parent) == manager.NetworkAt(c);
-            return false;
-        }
-    }
-
-    [HarmonyPatch(
         typeof(Graphic_LinkedFoodOverlay),
         nameof(Graphic_LinkedFoodOverlay.ShouldLinkWith))]
     internal static class FoodNetworkV2LinkedOverlayPatch

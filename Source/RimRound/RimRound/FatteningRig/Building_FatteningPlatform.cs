@@ -203,7 +203,8 @@ namespace RimRound.FatteningRig
             if (!spec.IsResearchUnlocked())
             {
                 ResearchProjectDef rp = DefDatabase<ResearchProjectDef>.GetNamedSilentFail(spec.RequiredResearchDefName);
-                reason = $"Requires research: {rp?.LabelCap ?? spec.RequiredResearchDefName}";
+                string techLabel = rp != null ? rp.LabelCap.ToString() : GameComponent_IFPResearch.GetTechLabel(spec.RequiredResearchDefName);
+                reason = $"Requires research: {techLabel}";
                 return false;
             }
             if (spec.PrerequisiteModule.HasValue && !HasModule(spec.PrerequisiteModule.Value))
@@ -958,6 +959,14 @@ namespace RimRound.FatteningRig
                         powerMult *= 1.35f;
                 }
                 PowerComp.PowerOutput = -PowerComp.Props.PowerConsumption * powerMult;
+            }
+
+            if (innerContainer != null && innerContainer.Count > 0 && !Occupied)
+            {
+                // Pawn.Kill() replaces a pawn inside ThingOwner<Thing> with a Corpse,
+                // leaving HeldPawn == null while the corpse remains trapped inside.
+                EjectContents();
+                return;
             }
 
             if (!Occupied)
@@ -1859,6 +1868,55 @@ namespace RimRound.FatteningRig
             }
             else
             {
+                Pawn held = HeldPawn;
+                bool canReach = selPawn.CanReserveAndReach(this, PathEndMode.ClosestTouch, Danger.Deadly);
+                if (canReach && held != null && !held.Dead)
+                {
+                    if (held.health?.HasHediffsNeedingTend() == true)
+                    {
+                        JobDef tendDef = DefDatabase<JobDef>.GetNamedSilentFail("RR_TendIFPOccupant");
+                        if (tendDef != null)
+                        {
+                            yield return new FloatMenuOption($"Tend {held.LabelShort}", () =>
+                            {
+                                Thing med = HealthAIUtility.FindBestMedicine(selPawn, held);
+                                Job j = JobMaker.MakeJob(tendDef, this, med != null ? (LocalTargetInfo)med : LocalTargetInfo.Invalid);
+                                j.playerForced = true;
+                                selPawn.jobs.TryTakeOrderedJob(j, JobTag.Misc);
+                            });
+                        }
+                    }
+
+                    if (IFPInteractionHelper.CanWardenInteractWithHeldPrisoner(selPawn, this, forced: true))
+                    {
+                        JobDef wardenDef = DefDatabase<JobDef>.GetNamedSilentFail("RR_InteractIFPPrisoner");
+                        if (wardenDef != null)
+                        {
+                            string modeLabel = held.guest?.ExclusiveInteractionMode?.label ?? "interact";
+                            yield return new FloatMenuOption($"Interact with {held.LabelShort} ({modeLabel})", () =>
+                            {
+                                Job j = JobMaker.MakeJob(wardenDef, this);
+                                j.playerForced = true;
+                                selPawn.jobs.TryTakeOrderedJob(j, JobTag.Misc);
+                            });
+                        }
+                    }
+
+                    if (IFPInteractionHelper.CanVisitOccupant(selPawn, this, forced: true))
+                    {
+                        JobDef visitDef = DefDatabase<JobDef>.GetNamedSilentFail("RR_VisitIFPOccupant");
+                        if (visitDef != null)
+                        {
+                            yield return new FloatMenuOption($"Chat with {held.LabelShort}", () =>
+                            {
+                                Job j = JobMaker.MakeJob(visitDef, this);
+                                j.playerForced = true;
+                                selPawn.jobs.TryTakeOrderedJob(j, JobTag.Misc);
+                            });
+                        }
+                    }
+                }
+
                 if (selPawn.CanReserveAndReach(this, PathEndMode.Touch, Danger.Deadly))
                 {
                     yield return new FloatMenuOption($"Calibrate {UnitDisplayName} (+IFP Data & +20% speed)", () =>
@@ -1977,8 +2035,12 @@ namespace RimRound.FatteningRig
                 float kg = CurrentOccupantMassKg;
                 string weightText = GlobalSettings.usePoundsWherePossible ? $"{kg * 2.20462f:F1} lb" : $"{kg:F1} kg";
                 string gainText = GlobalSettings.usePoundsWherePossible ? $"{SessionDelta * 2.20462f:+0.0;-0.0;0.0} lb" : $"{SessionDelta:+0.0;-0.0;0.0} kg";
+                float fluidKg = CaloriumUtility.GetNonExtractableFluidKg(held);
+                string fluidText = fluidKg >= 0.1f
+                    ? (GlobalSettings.usePoundsWherePossible ? $", {fluidKg * 2.20462f:F1} lb non-extractable fluid" : $", {fluidKg:F1} kg non-extractable fluid")
+                    : "";
                 sb.AppendLine();
-                sb.Append($"Occupant: {held.LabelShortCap} ({weightText}, {gainText} session) | Digestion: {GetDigestionRateMultiplier():F2}x");
+                sb.Append($"Occupant: {held.LabelShortCap} ({weightText}{fluidText}, {gainText} session) | Digestion: {GetDigestionRateMultiplier():F2}x");
             }
             else
             {
@@ -2065,6 +2127,12 @@ namespace RimRound.FatteningRig
 
         private static readonly Dictionary<Texture, Bounds?> byTex = new Dictionary<Texture, Bounds?>();
         private static readonly Dictionary<int, Bounds> byPawn = new Dictionary<int, Bounds>();
+
+        public static void Clear()
+        {
+            byTex.Clear();
+            byPawn.Clear();
+        }
 
         public static bool TryGet(Pawn p, out Bounds bounds)
         {

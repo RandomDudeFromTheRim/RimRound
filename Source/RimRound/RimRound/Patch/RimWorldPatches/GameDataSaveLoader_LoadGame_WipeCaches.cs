@@ -34,6 +34,12 @@ namespace RimRound.Patch
             Hediffs.Hediff_Weight.ClearLoggedNullPawns();
             ConstrictorBodyMeasure.ClearCache();
             PawnRenderNodeWorker_Body_CanDrawNow_AdjustForShowBlanketSetting.InvalidateCaches();
+            GameOverUtility.timeLeft = -1f;
+            FatteningRig.IFPVocalizationUtility.ClearCooldowns();
+            FatteningRig.IFPBodyBoundsCache.Clear();
+            FatteningRig.Building_MetabolicConsole.ClearSupervisionCache();
+            UI.MainTabWindow_RRGlobalSettings.ClearNutritionSnapshot();
+            AI.HistoryAutoRecorderGroupWeight.ResetInstance();
         }
 
         public static void Postfix()

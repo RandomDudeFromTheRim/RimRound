@@ -709,7 +709,11 @@ namespace RimRound.FatteningRig
                 Vector3 scanBar = new Vector3(drawLoc.x, yTop, drawLoc.z + 1.14f * padScale);
                 DrawAttachment(scanBar, new Vector2(1.18f * s, 0.44f * s), MatBioscannerBar);
 
-                if (active && p.Occupied)
+                // Pulse one diagnostic sweep every ~16s while actively running (continuous during calibration)
+                // instead of sweeping non-stop 24/7 whenever powered and occupied.
+                float cyclePhase = (t + p.thingIDNumber * 0.7f) % 16f;
+                bool scanningNow = p.Occupied && (p.calibrationTicksRemaining > 0 || (p.Running && cyclePhase < 3.3f));
+                if (active && scanningNow)
                 {
                     float sweep = Mathf.Sin(t * 1.9f);
                     float scanZ = drawLoc.z + sweep * (0.82f * padScale);

@@ -48,6 +48,15 @@ namespace RimRound.Hediffs
             int elapsed = Find.TickManager.TicksGame - startTick;
             float t = Mathf.Clamp01((float)elapsed / BuildUpTicks);
 
+            // Wait cleanly if unspawned in a non-IFP container (pod/casket/caravan) rather than
+            // re-stunning forever once elapsed passes BuildUpTicks.
+            if (!pawn.Spawned && !(pawn.ParentHolder is FatteningRig.Building_FatteningPlatform))
+            {
+                if (pawn.Drawer?.renderer?.CurAnimation == Defs.RRAnimationDefOf.RR_BurstSwell)
+                    pawn.Drawer.renderer.SetAnimation(null);
+                return;
+            }
+
             // held rigid and trembling while it happens
             if (pawn.IsHashIntervalTick(30))
                 pawn.stances?.stunner?.StunFor(45, pawn, addBattleLog: false, showMote: false);
@@ -68,6 +77,13 @@ namespace RimRound.Hediffs
 
             if (elapsed >= BuildUpTicks)
             {
+                if (!pawn.Spawned && pawn.ParentHolder is FatteningRig.Building_FatteningPlatform ifp)
+                    ifp.EjectContents();
+                if (pawn.Map == null)
+                {
+                    pawn.Drawer?.renderer?.SetAnimation(null);
+                    return;
+                }
                 pawn.health.hediffSet.GetFirstHediff<Hediff_RRConstricted>()?.ConsumeBeast();
                 pawn.Drawer?.renderer?.SetAnimation(null);
                 MeldBurstUtility.Burst(pawn, message, bonusGluttonium, infectiousRupture, splashRadius);

@@ -77,13 +77,18 @@ namespace RimRound.FeedOther
             if (IsFattenPrisoner(prisoner))
             {
                 EnsureFattenBedLock(prisoner);
-                Job fattenJob;
-                if (TryMakeDirectFattenJob(warden, prisoner, __2, out fattenJob))
+                if (prisoner.InBed())
                 {
-                    __result = fattenJob;
-                }
+                    Job fattenJob;
+                    if (TryMakeDirectFattenJob(warden, prisoner, __2, out fattenJob))
+                    {
+                        __result = fattenJob;
+                    }
 
-                return false;
+                    return false;
+                }
+                // No available prisoner bed: fall through to normal delivery/patient
+                // feeding so the prisoner does not starve while waiting for a bed.
             }
 
             // Downed or medically resting prisoners remain the responsibility of
@@ -492,7 +497,8 @@ namespace RimRound.FeedOther
         public static bool ShouldBlockFattenSelfEating(Pawn prisoner)
         {
             // Fatten prisoners are bed-locked and fed exclusively by wardens.
-            return IsFattenPrisoner(prisoner);
+            // If they cannot be placed in a bed, let them eat so they do not starve.
+            return IsFattenPrisoner(prisoner) && prisoner.InBed();
         }
 
         private static int fattenFeedCacheTick = -1;
@@ -840,7 +846,7 @@ namespace RimRound.FeedOther
         [HarmonyPriority(Priority.Last)]
         public static void Postfix(Pawn __0, ref Job __result)
         {
-            if (PrisonerFatteningFoodPatch.IsFattenPrisoner(__0))
+            if (PrisonerFatteningFoodPatch.ShouldBlockFattenSelfEating(__0))
             {
                 __result = null;
             }
@@ -855,7 +861,8 @@ namespace RimRound.FeedOther
         [HarmonyPriority(Priority.First)]
         public static bool Prefix(Thing __1, ref Job __result)
         {
-            if (PrisonerFatteningFoodPatch.IsFattenPrisoner(__1 as Pawn))
+            Pawn prisoner = __1 as Pawn;
+            if (PrisonerFatteningFoodPatch.IsFattenPrisoner(prisoner) && prisoner.InBed())
             {
                 // Fatten uses only RR_FattenPrisonerDirectFeed. This prevents a
                 // second vanilla medical-feeding route from bypassing the 80/10
@@ -900,7 +907,8 @@ namespace RimRound.FeedOther
         [HarmonyPriority(Priority.First)]
         public static bool Prefix(Thing __1, ref Job __result)
         {
-            if (PrisonerFatteningFoodPatch.IsFattenPrisoner(__1 as Pawn))
+            Pawn prisoner = __1 as Pawn;
+            if (PrisonerFatteningFoodPatch.IsFattenPrisoner(prisoner) && prisoner.InBed())
             {
                 __result = null;
                 return false;

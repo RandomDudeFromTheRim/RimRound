@@ -30,7 +30,7 @@ namespace RimRound.Comps
         {
             get 
             {
-                return Props.droneLevel;
+                return this.droneLevel;
             }
         }
 

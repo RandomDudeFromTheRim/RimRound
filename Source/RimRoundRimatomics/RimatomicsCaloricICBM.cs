@@ -555,6 +555,11 @@ namespace RimRoundRimatomics
             Destroy();
 
             MapParent mp = Find.WorldObjects.MapParentAt(tile);
+            if (mp?.Faction != null && mp.Faction != Faction.OfPlayer && !mp.Faction.IsPlayer)
+            {
+                mp.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -40, canSendMessage: true, canSendHostilityLetter: true, HistoryEventDefOf.AttackedSettlement);
+            }
+
             if (mp != null && mp.HasMap && mp.Map != null)
             {
                 CaloricSiloTracker.SpawnIncomingCaloricWarhead(mp.Map, cell.IsValid ? cell : mp.Map.Center, fac);
@@ -584,10 +589,6 @@ namespace RimRoundRimatomics
             }
 
             string targetLabel = mp != null ? mp.LabelCap : $"tile {tile}";
-            if (mp?.Faction != null && mp.Faction != Faction.OfPlayer && !mp.Faction.IsPlayer)
-            {
-                mp.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -40, canSendMessage: true, canSendHostilityLetter: true, HistoryEventDefOf.AttackedSettlement);
-            }
 
             Find.LetterStack.ReceiveLetter(
                 "Caloric ICBM Impact",

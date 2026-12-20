@@ -1,40 +1,66 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
-
-<!--Stuffing Hediff-->
 <Defs>
 	<HediffDef>
 		<defName>RimRound_Diabetes</defName>
-		<label>Fatty liver disease</label>
-		<defaultLabelColor>(1,0,0.5)</defaultLabelColor>
-		<labelNoun>fullness</labelNoun>
-		<description>Fatty liver disease (FLD) is a condition that causes fatigue and abdominal pain. This condition is caused by being significantly overweight, but requires a genetic predisposition to occur. If further weight gain continues this may progress advanced FLD followed by liver failure.</description>	
-	
-	
-	
-	
+		<label>diabetes</label>
+		<defaultLabelColor>(0.9,0.5,0.4)</defaultLabelColor>
+		<labelNoun>diabetes</labelNoun>
+		<description>A chronic metabolic disorder associated with sustained excess weight and genetic predisposition. Impaired glucose regulation leads to persistent hunger, fatigue, and strained kidney filtration.</description>
 		<hediffClass>HediffWithComps</hediffClass>
-		
-		<comps>
-		</comps>
-		
 		<isBad>true</isBad>
-	
-	
 		<stages>
 			<li>
-				<minSeverity>1.0</minSeverity>
-				<label>Empty Stomach</label>
-				<lifeThreatening>false</lifeThreatening>
-				<painOffset>0.05</painOffset>
-				<capMods>	
+				<minSeverity>0.0</minSeverity>
+				<label>borderline</label>
+				<hungerRateFactorOffset>0.10</hungerRateFactorOffset>
+			</li>
+			<li>
+				<minSeverity>0.35</minSeverity>
+				<label>mild</label>
+				<hungerRateFactorOffset>0.20</hungerRateFactorOffset>
+				<restFallFactorOffset>0.10</restFallFactorOffset>
+				<capMods>
 					<li>
-						<capacity>Eating</capacity>
-						<offset>0.20</offset>
+						<capacity>BloodFiltration</capacity>
+						<offset>-0.08</offset>
 					</li>
 				</capMods>
 			</li>
-	
+			<li>
+				<minSeverity>0.70</minSeverity>
+				<label>severe</label>
+				<painOffset>0.05</painOffset>
+				<hungerRateFactorOffset>0.35</hungerRateFactorOffset>
+				<restFallFactorOffset>0.25</restFallFactorOffset>
+				<capMods>
+					<li>
+						<capacity>BloodFiltration</capacity>
+						<offset>-0.20</offset>
+					</li>
+					<li>
+						<capacity>Consciousness</capacity>
+						<offset>-0.08</offset>
+					</li>
+				</capMods>
+			</li>
+			<li>
+				<minSeverity>0.90</minSeverity>
+				<label>acute</label>
+				<lifeThreatening>true</lifeThreatening>
+				<painOffset>0.12</painOffset>
+				<hungerRateFactorOffset>0.50</hungerRateFactorOffset>
+				<restFallFactorOffset>0.40</restFallFactorOffset>
+				<capMods>
+					<li>
+						<capacity>BloodFiltration</capacity>
+						<offset>-0.35</offset>
+					</li>
+					<li>
+						<capacity>Consciousness</capacity>
+						<offset>-0.20</offset>
+					</li>
+				</capMods>
+			</li>
 		</stages>
 	</HediffDef>
 </Defs>

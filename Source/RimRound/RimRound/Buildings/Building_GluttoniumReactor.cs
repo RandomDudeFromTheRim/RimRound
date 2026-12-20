@@ -29,6 +29,7 @@ namespace RimRound.Buildings
 
         private CompRefuelable refuelComp;
         private CompFlickable flickComp;
+        private CompBreakdownable breakdownComp;
         private CompPowerPlant powerPlantComp;
 
         private const int PulseInterval = 120;
@@ -44,10 +45,12 @@ namespace RimRound.Buildings
 
         public CompRefuelable RefuelComp => refuelComp ?? (refuelComp = GetComp<CompRefuelable>());
         public CompFlickable FlickComp => flickComp ?? (flickComp = GetComp<CompFlickable>());
+        public CompBreakdownable BreakdownComp => breakdownComp ?? (breakdownComp = GetComp<CompBreakdownable>());
         public CompPowerPlant PowerPlantComp => powerPlantComp ?? (powerPlantComp = GetComp<CompPowerPlant>());
 
         public bool Active => Spawned && Map != null
             && (FlickComp == null || FlickComp.SwitchIsOn)
+            && (BreakdownComp == null || !BreakdownComp.BrokenDown)
             && (RefuelComp == null || RefuelComp.HasFuel);
 
         private static void EnsureRimatomicsReflection()

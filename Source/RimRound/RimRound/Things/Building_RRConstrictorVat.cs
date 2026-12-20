@@ -298,8 +298,8 @@ namespace RimRound.Things
 
             int tickStep = CheckInterval;
             // Spec §4: Piping Gluttonium or Void Flux into the Constrictor Vat accelerates mutation growth by +50%!
-            PipeSystem.PipeNet fluxNet = ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(Map, Position, 2.2f, ComplexLogistics.FluxLogisticsUtility.VoidFluxNetDefName)
-                ?? ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(Map, Position, 2.2f, ComplexLogistics.FluxLogisticsUtility.FluxNetDefName);
+            PipeSystem.PipeNet fluxNet = ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(Map, Position, 2.6f, ComplexLogistics.FluxLogisticsUtility.VoidFluxNetDefName)
+                ?? ComplexLogistics.FluxLogisticsUtility.FindPipeNetNear(Map, Position, 2.6f, ComplexLogistics.FluxLogisticsUtility.FluxNetDefName);
             if (fluxNet != null && fluxNet.Stored >= 0.4f)
             {
                 fluxNet.DrawAmongStorage(0.4f, out float fxDrawn, null, drawFromOverflow: true);
@@ -433,7 +433,8 @@ namespace RimRound.Things
                                 .Where(t => !t.IsForbidden(Faction.OfPlayer))
                                 .Select(t => new FloatMenuOption(t.LabelCap, () => selectedConstrictor = t, t, Color.white))
                                 .ToList();
-                            Find.WindowStack.Add(new FloatMenu(opts));
+                            if (opts.Count > 0)
+                                Find.WindowStack.Add(new FloatMenu(opts));
                         },
                     };
                     if (!Map.listerThings.ThingsOfDef(ThingDef.Named("RR_BoundConstrictor")).Any(t => !t.IsForbidden(Faction.OfPlayer)))

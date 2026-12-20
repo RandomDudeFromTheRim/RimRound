@@ -78,8 +78,8 @@ namespace RimRound.UI
 
 		public override bool InheritInteractionsFrom(Gizmo other)
 		{
-			Command_Toggle command_Toggle = other as Command_Toggle;
-			return command_Toggle != null && command_Toggle.isActive() == this.isActive();
+			SleepingPositionGizmo otherGizmo = other as SleepingPositionGizmo;
+			return otherGizmo != null && otherGizmo.isActive() == this.isActive();
 		}
 
 		public Func<bool> isActive;

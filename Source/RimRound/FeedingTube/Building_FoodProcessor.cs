@@ -29,6 +29,7 @@ namespace RimRound.FeedingTube
         {
             base.SpawnSetup(map, respawningAfterLoad);
             this.trader = base.GetComp<FoodNetTrader_ThingComp>();
+            cachedAdjCells = null;
         }
 
         static Texture2D cachedHopperIcon;

@@ -592,7 +592,7 @@ namespace RimRound.FatteningRig
                     : $"Hybrid IV/Gel ({polymerPurity * 100f:F0}% polymer)");
                 float hoursLeft = lastDecayDailyRate > 0.01f ? (parent.Severity / lastDecayDailyRate) * 24f : 0f;
                 int dairyPct = Mathf.RoundToInt((0.20f + 0.10f * parent.Severity + 0.10f * polymerPurity) * 100f);
-                return $"Fluid mass: +{FluidKilos:F1} kg ({blendStr})\n" +
+                return $"Fluid mass: +{FluidKilos:F1} kg ({blendStr}, non-extractable)\n" +
                     $"State: {(IsActivelyPressurized ? "Actively pressurized via IV line" : $"Draining ({lastDecayDailyRate * 100f:F0}%/day, ~{hoursLeft:F1}h left)")}\n" +
                     (!string.IsNullOrEmpty(lastRateSummary) ? $"Factors: {lastRateSummary}\n" : "") +
                     $"Benefits: Reverses BloodLoss • Offsets hunger • +{dairyPct}% dairy yield • Conditions stretch ceiling.";

@@ -49,6 +49,8 @@ namespace RimRound.AI
         {
             if (initiator == recipient || !initiator.RaceProps.Humanlike || !recipient.RaceProps.Humanlike)
                 return false;
+            if (recipient.DevelopmentalStage == DevelopmentalStage.Baby)
+                return false;
             if (initiator.Inhumanized() || recipient.Inhumanized())
                 return false;
             if (!CloseContactUtility.InTouchRange(initiator, recipient))
@@ -186,6 +188,8 @@ namespace RimRound.AI
         {
             if (initiator == recipient || !initiator.RaceProps.Humanlike || !recipient.RaceProps.Humanlike)
                 return false;
+            if (recipient.DevelopmentalStage == DevelopmentalStage.Baby)
+                return false;
             if (initiator.Inhumanized() || recipient.Inhumanized())
                 return false;
             if (!CloseContactUtility.InTouchRange(initiator, recipient))
@@ -312,6 +316,8 @@ namespace RimRound.AI
         static bool CanWetSmother(Pawn initiator, Pawn recipient)
         {
             if (initiator == recipient || !initiator.RaceProps.Humanlike || !recipient.RaceProps.Humanlike)
+                return false;
+            if (recipient.DevelopmentalStage == DevelopmentalStage.Baby)
                 return false;
             if (initiator.Inhumanized() || recipient.Inhumanized())
                 return false;

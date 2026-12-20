@@ -143,7 +143,7 @@ namespace RimRound.Incidents
             quest.End(QuestEndOutcome.Fail, FailGoodwill, faction, missed, QuestPart.SignalListenMode.OngoingOnly, sendStandardLetter: true);
 
             // losing the guest before then
-            foreach (string sig in new[] { "lodgers.Destroyed", "lodgers.Arrested", "lodgers.Kidnapped", "lodgers.Banished", "lodgers.LeftMap", "lodgers.BecameMutant" })
+            foreach (string sig in new[] { "lodgers.Destroyed", "lodgers.Killed", "lodgers.Arrested", "lodgers.Kidnapped", "lodgers.Banished", "lodgers.LeftMap", "lodgers.BecameMutant" })
                 quest.End(QuestEndOutcome.Fail, LostGoodwill, faction, QuestGenUtility.HardcodedSignalWithQuestID(sig), QuestPart.SignalListenMode.OngoingOnly, sendStandardLetter: true);
 
             slate.Set("faction", faction);
@@ -203,6 +203,8 @@ namespace RimRound.Incidents
         /// </summary>
         static void SendHome(Pawn pawn, Quest quest)
         {
+            if (pawn.ParentHolder is FatteningRig.Building_FatteningPlatform ifp)
+                ifp.EjectContents();
             LeaveQuestPartUtility.MakePawnsLeave(new[] { pawn }, sendLetter: false, quest, wakeUp: true);
             if (pawn.Spawned && pawn.Downed)
             {

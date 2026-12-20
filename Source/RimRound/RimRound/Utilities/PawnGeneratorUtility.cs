@@ -22,9 +22,9 @@ namespace RimRound.Utilities
 
                 var raceDict = RacialBodyTypeInfoUtility.GetRacialDictionary(pawn);
                 float weightMultiplier = 1;
-                if (raceDict != null)
+                if (raceDict != null && raceDict.Count > 0)
                 {
-                    string finalBodyTypeDefName = raceDict?.Last().Key?.defName;
+                    string finalBodyTypeDefName = raceDict.Last().Key?.defName;
                     if (finalBodyTypeDefName != null)
                         weightMultiplier = RacialBodyTypeInfoUtility.GetBodyTypeWeightRequirementMultiplierByDefName(finalBodyTypeDefName);
                 }
@@ -45,20 +45,22 @@ namespace RimRound.Utilities
                     return;
                 }
 
+                WeightOpinion startOpinion = pawn.TryGetComp<ThingComp_PawnAttitude>()?.weightOpinion ?? WeightOpinion.Neutral;
                 Utilities.HediffUtility.SetHediffSeverity(
                     Defs.HediffDefOf.RimRound_Weight,
                     pawn,
                     Utilities.HediffUtility.KilosToSeverityWithBaseWeight(
                         GetRandomStartingWeight(GetWeightPercentileByFaction(pawn)) * 1000 * weightMultiplier) + 
-                        WeightOpinionUtility.GetBonusWeightSeverityForWeightOpinion(pawn.TryGetComp<ThingComp_PawnAttitude>().weightOpinion)
+                        WeightOpinionUtility.GetBonusWeightSeverityForWeightOpinion(startOpinion)
                     );
 
             }
         }
 
         public static void SetNutritionMode(Pawn pawn) { 
-            if (pawn.ageTracker.CurLifeStage.developmentalStage == DevelopmentalStage.Baby)
-                pawn.TryGetComp<FullnessAndDietStats_ThingComp>().DietMode = DietMode.Disabled;
+            if (pawn?.ageTracker?.CurLifeStage?.developmentalStage == DevelopmentalStage.Baby
+                && pawn.TryGetComp<FullnessAndDietStats_ThingComp>() is FullnessAndDietStats_ThingComp fnd)
+                fnd.DietMode = DietMode.Disabled;
         }
 
         public static void SetDefaultBodyType(Pawn pawn)
@@ -80,6 +82,8 @@ namespace RimRound.Utilities
         static void SetPawnReluctanceValues(Pawn pawn) 
         {
             var comp = pawn.TryGetComp<ThingComp_PawnAttitude>();
+            if (comp == null)
+                return;
             WeightOpinion pawnOpinion = comp.weightOpinion;
             comp.WeightOpinionGainResistance = Mathf.Clamp(WeightOpinionUtility.weightOpinionToGainResistance[pawnOpinion] + Values.RandomFloat(-0.4f, 0.4f), 0.3f, 1.0f);
             comp.WeightOpinionLossResistance = Mathf.Clamp(WeightOpinionUtility.weightOpinionToLossResistance[pawnOpinion] + Values.RandomFloat(-0.4f, 0.4f), 0.3f, 1.0f);
@@ -193,7 +197,7 @@ namespace RimRound.Utilities
 
             }
 
-            return weightPercentiles.First().First;
+            return weightPercentiles.First().Second;
 
         }
 

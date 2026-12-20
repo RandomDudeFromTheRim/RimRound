@@ -1,140 +1,68 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
-
-<!--Stuffing Hediff-->
 <Defs>
 	<HediffDef>
 		<defName>RimRound_Arthritis</defName>
-		<label>EMPTY</label>
-		<defaultLabelColor>(1,0,0.5)</defaultLabelColor>
-		<labelNoun>NOT</labelNoun>
-		<description>AAAAAA</description>	
-	
-	
-	
-	
+		<label>weight-induced arthritis</label>
+		<defaultLabelColor>(0.9,0.5,0.4)</defaultLabelColor>
+		<labelNoun>arthritis</labelNoun>
+		<description>Chronic inflammation and degeneration of the joints caused by prolonged excessive load. Progressive stiffness and pain make movement and delicate tasks increasingly difficult.</description>
 		<hediffClass>HediffWithComps</hediffClass>
-		
-		<comps>
-		</comps>
-		
 		<isBad>true</isBad>
-	
-	
 		<stages>
-			<!--Stage 1-->
 			<li>
 				<minSeverity>0.0</minSeverity>
-				<label>Empty Stomach</label>
-				<lifeThreatening>false</lifeThreatening>
-				
-				<capMods>	
-					<li>
-						<capacity>Eating</capacity>
-						<offset>0.20</offset>
-					</li>							
-				</capMods>
-			</li>
-			
-			<!--Stage 2-->
-			<li>
-				<minSeverity>0.5</minSeverity>
-				<label>Moderate Fullness</label>
-				<lifeThreatening>false</lifeThreatening>
-			</li>
-			
-			<!--Stage 3-->
-			<li>
-				<minSeverity>0.60</minSeverity>
-				<label>Full</label>
-				<lifeThreatening>false</lifeThreatening>
-				
-				<capMods>
-					<li>
-						<capacity>Eating</capacity>
-						<offset>-0.30</offset>
-					</li>					
-					<li>
-						<capacity>Moving</capacity>
-						<offset>-0.10</offset>
-					</li>							
-				</capMods>
-			</li>
-			
-			<!--Stage 4-->
-			<li>
-				<minSeverity>0.70</minSeverity>
-				<label>Very Full</label>
-				<lifeThreatening>false</lifeThreatening>
-				
-				
+				<label>mild</label>
 				<painOffset>0.05</painOffset>
 				<capMods>
 					<li>
-						<capacity>Eating</capacity>
-						<offset>-0.60</offset>
-					</li>					
-					<li>
 						<capacity>Moving</capacity>
-						<offset>-0.30</offset>
-					</li>							
+						<offset>-0.05</offset>
+					</li>
 				</capMods>
 			</li>
-			
-			<!--Stage 5-->
 			<li>
-				<minSeverity>0.80</minSeverity>
-				<label>Painfully Full</label>
-				<lifeThreatening>false</lifeThreatening>
-				
-				<painOffset>0.15</painOffset>
+				<minSeverity>0.35</minSeverity>
+				<label>moderate</label>
+				<painOffset>0.12</painOffset>
 				<capMods>
-					<li>
-						<capacity>Eating</capacity>
-						<offset>-0.80</offset>
-					</li>					
 					<li>
 						<capacity>Moving</capacity>
-						<offset>-0.50</offset>
-					</li>							
-				</capMods>
-			</li>	
-			
-			<!--Stage 6-->
-			<li>
-				<minSeverity>0.90</minSeverity>
-				<label>About to Burst</label>
-				<lifeThreatening>true</lifeThreatening>
-				
-				<painOffset>0.40</painOffset>
-				<capMods>
-					<li>
-						<capacity>Eating</capacity>
-						<offset>-0.90</offset>
-					</li>				
-					<li>
-						<capacity>Moving</capacity>
-						<offset>-0.70</offset>
-					</li>							
-				</capMods>
-			</li>
-			
-			<!--Stage 7-->
-			<li>
-				<minSeverity>1.00</minSeverity>
-				<label>Stomach Ruptured</label>
-				<lifeThreatening>false</lifeThreatening>
-				<destroyPart>false</destroyPart>
-				<painOffset>1.0</painOffset>
-				<capMods>
-					<li>
-						<capacity>Eating</capacity>
-						<setMax>0</setMax>
+						<offset>-0.12</offset>
 					</li>
 					<li>
+						<capacity>Manipulation</capacity>
+						<offset>-0.05</offset>
+					</li>
+				</capMods>
+			</li>
+			<li>
+				<minSeverity>0.70</minSeverity>
+				<label>severe</label>
+				<painOffset>0.22</painOffset>
+				<capMods>
+					<li>
 						<capacity>Moving</capacity>
-						<offset>-0.80</offset>
-					</li>							
+						<offset>-0.25</offset>
+					</li>
+					<li>
+						<capacity>Manipulation</capacity>
+						<offset>-0.12</offset>
+					</li>
+				</capMods>
+			</li>
+			<li>
+				<minSeverity>0.90</minSeverity>
+				<label>debilitating</label>
+				<painOffset>0.35</painOffset>
+				<capMods>
+					<li>
+						<capacity>Moving</capacity>
+						<offset>-0.40</offset>
+					</li>
+					<li>
+						<capacity>Manipulation</capacity>
+						<offset>-0.20</offset>
+					</li>
 				</capMods>
 			</li>
 		</stages>

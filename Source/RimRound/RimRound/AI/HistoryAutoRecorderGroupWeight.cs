@@ -13,6 +13,7 @@ namespace RimRound.AI
     public class HistoryAutoRecorderGroupWeight : IExposable
     {
         private static HistoryAutoRecorderGroupWeight _instance;
+        public static void ResetInstance() => _instance = null;
         public static HistoryAutoRecorderGroupWeight Instance() 
         {
             if (HistoryAutoRecorderGroupWeight._instance is null)

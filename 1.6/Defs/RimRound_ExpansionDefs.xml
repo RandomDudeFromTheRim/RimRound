@@ -4,7 +4,7 @@
     <defName>RimRound_Expansion_Vanilla</defName>
     <label>RimRound Vanilla</label>
 	<linkedMod>Niwatori401.RimRound</linkedMod>
-    <description>Test</description>
+    <description>Dynamic weight gain, fullness mechanics, feeding networks, and related colony systems.</description>
     <iconPath>UI/HeroArt/RimWorldLogo</iconPath>
     <backgroundPath>UI/HeroArt/VanillaBG</backgroundPath>
 	<isCore>True</isCore>
@@ -13,7 +13,7 @@
     <defName>RimRound_Expansion_Royalty</defName>
     <label>RimRound</label>
 	<linkedMod>Niwatori401.RimRound</linkedMod>
-    <description>Test</description>
+    <description>Dynamic weight gain, fullness mechanics, feeding networks, and related colony systems.</description>
     <iconPath>UI/HeroArt/RimWorldLogo</iconPath>
     <backgroundPath>UI/HeroArt/RoyaltyBG</backgroundPath>
 	<isCore>True</isCore>
@@ -23,7 +23,7 @@
     <defName>RimRound_Expansion_Ideology</defName>
     <label>RimRound Ideology</label>
 	<linkedMod>Niwatori401.RimRound</linkedMod>
-    <description>Test</description>
+    <description>Dynamic weight gain, fullness mechanics, feeding networks, and related colony systems.</description>
     <iconPath>UI/HeroArt/RimWorldLogo</iconPath>
     <backgroundPath>UI/HeroArt/IdeologyBG</backgroundPath>
 	<isCore>True</isCore>

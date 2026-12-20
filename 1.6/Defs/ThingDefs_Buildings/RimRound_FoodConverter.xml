@@ -53,7 +53,7 @@
       <li Class="CompProperties_Breakdownable"/>
       <li Class="CompProperties_Forbiddable"/>
       <!-- VNPE paste net membership (VEF PipeSystem) -->
-      <li Class="PipeSystem.CompProperties_Resource">
+      <li Class="PipeSystem.CompProperties_Resource" MayRequire="VanillaExpanded.VNutrientE">
         <pipeNet>VNPE_NutrientPasteNet</pipeNet>
       </li>
       <!-- RimRound Refrigerated Dairy net membership (VEF PipeSystem) -->

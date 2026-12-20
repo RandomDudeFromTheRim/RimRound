@@ -33,7 +33,7 @@ namespace RimRound.AI
 			Utilities.HediffUtility.AddHediffSeverity(
 				Defs.HediffDefOf.RimRound_Weight,
 				pawn,
-				-1 * beforeSev * Values.RandomFloat(variationPercent, 1.0f + variationPercent) * fatRemovedMultiplier);
+				-1 * beforeSev * Values.RandomFloat(1.0f - variationPercent, 1.0f + variationPercent) * fatRemovedMultiplier);
 			float removedSev = UnityEngine.Mathf.Max(0f, beforeSev - (weight?.Severity ?? 0f));
 			if (removedSev > 0.0001f)
 				RimRound.FatteningRig.BioRanchingUtility.SpawnLiposuctionTallow(pawn, Utilities.HediffUtility.SeverityToKilosWithoutBaseWeight(removedSev));

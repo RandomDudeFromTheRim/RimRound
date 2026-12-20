@@ -30,13 +30,6 @@
     <defName>RR_GluttoniumFiber</defName>
     <label>gluttonium fiber</label>
     <thingClass>ThingWithComps</thingClass>
-    <recipeMaker>
-      <researchPrerequisite>RR_Research_GlutoniumEnrichedFoods</researchPrerequisite>
-      <recipeUsers>
-        <li>RR_UltraTechCookingStation</li>
-      </recipeUsers>
-      <soundWorking>Recipe_Machining</soundWorking>
-    </recipeMaker>
     <costList>
       <RR_Gluttonium>15</RR_Gluttonium>
     </costList>
@@ -90,8 +83,8 @@
     <statBases>
       <MaxHitPoints>150</MaxHitPoints>
       <Mass>3</Mass>
-      <StuffPower_Armor_Sharp>0.60</StuffPower_Armor_Sharp>
-      <StuffPower_Armor_Blunt>0.40</StuffPower_Armor_Blunt>
+      <ArmorRating_Sharp>0.60</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.40</ArmorRating_Blunt>
       <ToxicResistance>0.75</ToxicResistance>
     </statBases>
     <thingCategories>

@@ -1,4 +1,4 @@
-﻿using RimRound.Comps;
+using RimRound.Comps;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -22,7 +22,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return "";
 
-                    int theresTheBeefLevel = comp.perkLevels.PerkToLevels?["RR_TheresTheBeef_Title"] ?? 0;
+                    int theresTheBeefLevel = comp.GetPerkLevel("RR_TheresTheBeef_Title");
 
                     val += theresTheBeefLevel * 0.5f;
 
@@ -43,7 +43,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return;
 
-                    int theresTheBeefLevel = comp.perkLevels.PerkToLevels?["RR_TheresTheBeef_Title"] ?? 0;
+                    int theresTheBeefLevel = comp.GetPerkLevel("RR_TheresTheBeef_Title");
 
                     val += theresTheBeefLevel * 0.5f;
                 }

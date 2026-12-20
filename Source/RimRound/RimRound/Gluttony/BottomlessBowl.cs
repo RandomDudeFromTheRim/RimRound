@@ -272,9 +272,9 @@ namespace RimRound.Gluttony
 
         static IEnumerable<Pawn> AllAllured() =>
             BowlUtility.Allure == null ? Enumerable.Empty<Pawn>() :
-            Find.Maps.SelectMany(m => m.mapPawns.AllPawns)
+            Find.Maps.SelectMany(m => m.mapPawns.AllPawns.Concat(FatteningRig.Building_FatteningPlatform.EnumerateHeldPawnsOnMap(m)))
                 .Concat(Find.WorldPawns.AllPawnsAlive)
-                .Where(p => p.health.hediffSet.HasHediff(BowlUtility.Allure))
+                .Where(p => p?.health?.hediffSet?.HasHediff(BowlUtility.Allure) == true)
                 .Distinct();
 
         protected override void OnInteracted(Pawn caster)
@@ -420,7 +420,7 @@ namespace RimRound.Gluttony
     public class IncidentWorker_RRBottomlessBowl : IncidentWorker
     {
         protected override bool CanFireNowSub(IncidentParms parms) =>
-            BowlUtility.Bowl != null && parms.target is Map map && !map.listerThings.ThingsOfDef(BowlUtility.Bowl).Any();
+            ModsConfig.AnomalyActive && BowlUtility.Bowl != null && parms.target is Map map && !map.listerThings.ThingsOfDef(BowlUtility.Bowl).Any();
 
         protected override bool TryExecuteWorker(IncidentParms parms)
         {

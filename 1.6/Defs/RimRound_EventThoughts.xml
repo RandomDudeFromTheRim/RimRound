@@ -29,6 +29,7 @@
     <defName>RR_ConstrictedNearBurst</defName>
     <workerClass>RimRound.Thoughts.ThoughtWorker_RRConstrictedNearBurst</workerClass>
     <thoughtClass>Thought_Situational</thoughtClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li>
         <label>about to burst</label>
@@ -66,6 +67,7 @@
     <defName>RR_CommissionGuest</defName>
     <workerClass>RimRound.Thoughts.ThoughtWorker_RRCommissionGuest</workerClass>
     <thoughtClass>Thought_Situational</thoughtClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li>
         <label>on a fattening commission</label>

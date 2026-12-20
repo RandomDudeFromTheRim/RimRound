@@ -443,6 +443,20 @@ namespace RimRound.FeedingTube
         public override string GetInspectString()
         {
             StringBuilder sb = new StringBuilder(base.GetInspectString());
+            if (FoodNetworkAccess.UsingV2Network)
+            {
+                if (forcedTarget.IsValid && CurrentPawn != null)
+                {
+                    float acidMult = FullnessAndDietStats_ThingComp.GetDilutedAcidDigestionMultiplier(CurrentPawn);
+                    if (acidMult < 0.99f)
+                    {
+                        if (sb.Length > 0) sb.AppendLine();
+                        sb.Append($"Acid dilution: {Mathf.RoundToInt((1f - acidMult) * 100f)}% slower digestion");
+                    }
+                }
+                return sb.ToString().TrimEndNewlines();
+            }
+
             if (sb.Length > 0) sb.AppendLine();
 
             string modeLabel = GetModeLabel(CurrentMode);

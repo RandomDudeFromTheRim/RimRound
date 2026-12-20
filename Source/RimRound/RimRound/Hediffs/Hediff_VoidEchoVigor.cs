@@ -46,6 +46,37 @@ namespace RimRound.Hediffs
             contained.Add(meal);
         }
 
+        public static bool AnyHoldingOnMap(Map map)
+        {
+            if (map?.mapPawns?.AllPawns == null)
+                return false;
+            var pawns = map.mapPawns.AllPawns;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                var vigor = pawns[i]?.health?.hediffSet?.GetFirstHediff<Hediff_VoidEchoVigor>();
+                if (vigor != null && vigor.ContainedCount > 0)
+                    return true;
+            }
+            return false;
+        }
+
+        public static void ReleaseAllOnMap(Map map)
+        {
+            if (map?.mapPawns?.AllPawns == null)
+                return;
+            var holders = new List<Pawn>(map.mapPawns.AllPawns);
+            for (int i = 0; i < holders.Count; i++)
+            {
+                Pawn echo = holders[i];
+                var vigor = echo?.health?.hediffSet?.GetFirstHediff<Hediff_VoidEchoVigor>();
+                if (vigor != null && vigor.ContainedCount > 0)
+                {
+                    IntVec3 at = echo.PositionHeld.InBounds(map) ? echo.PositionHeld : map.Center;
+                    vigor.ReleaseAll(at, map);
+                }
+            }
+        }
+
         /// <summary>Everyone climbs back out — dazed, heavier, and full of stories.</summary>
         public void ReleaseAll(IntVec3 at, Map map)
         {

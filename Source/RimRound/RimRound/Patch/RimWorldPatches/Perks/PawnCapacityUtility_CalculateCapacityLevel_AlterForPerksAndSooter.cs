@@ -31,7 +31,7 @@ namespace RimRound.Patch
                 return;
 
             Pawn pawn = diffSet?.pawn;
-            if (pawn is null || !pawn.RaceProps.Humanlike)
+            if (pawn is null || pawn.Dead || result <= 0f || !pawn.RaceProps.Humanlike)
                 return;
 
             var comp = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
@@ -78,7 +78,7 @@ namespace RimRound.Patch
             {
                 Pawn pawn = diffSet?.pawn;
 
-                if (pawn is null || !pawn.RaceProps.Humanlike)
+                if (pawn is null || pawn.Dead || __result <= 0f || !pawn.RaceProps.Humanlike)
                     return;
 
                 var comp = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
@@ -115,7 +115,7 @@ namespace RimRound.Patch
                 Pawn pawn = diffSet?.pawn;
 
 
-                if (pawn is null || !pawn.RaceProps.Humanlike)
+                if (pawn is null || pawn.Dead || __result <= 0f || !pawn.RaceProps.Humanlike)
                     return;
 
                 int itsComingThisWayLevel = pawn.TryGetComp<FullnessAndDietStats_ThingComp>()?.GetPerkLevel("RR_ItsComingThisWay_Title") ?? 0;
@@ -149,7 +149,7 @@ namespace RimRound.Patch
             {
                 Pawn pawn = diffSet?.pawn;
 
-                if (pawn is null || !pawn.RaceProps.Humanlike)
+                if (pawn is null || pawn.Dead || __result <= 0f || !pawn.RaceProps.Humanlike)
                     return;
 
                 int heavyRevianLevel = pawn.TryGetComp<FullnessAndDietStats_ThingComp>()?.GetPerkLevel("RR_HeavyRevian_Title") ?? 0;

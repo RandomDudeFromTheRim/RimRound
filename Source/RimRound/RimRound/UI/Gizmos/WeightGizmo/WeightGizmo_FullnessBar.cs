@@ -440,7 +440,7 @@ namespace RimRound.UI
 		{
 			get
 			{
-				return fullnessAndDietStats.CurrentFullness / fullnessAndDietStats.SoftLimit;
+				return fullnessAndDietStats.SoftLimit > 0.0001f ? fullnessAndDietStats.CurrentFullness / fullnessAndDietStats.SoftLimit : 0f;
 			}
 			private set
 			{

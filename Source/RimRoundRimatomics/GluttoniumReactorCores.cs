@@ -1,3 +1,4 @@
+using HarmonyLib;
 using Rimatomics;
 using RimRound.ComplexLogistics;
 using RimRound.FatteningRig;
@@ -7,6 +8,8 @@ using RimWorld;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Text;
 using UnityEngine;
 using Verse;
@@ -147,12 +150,6 @@ namespace RimRoundRimatomics
             base.Tick();
             if (!Spawned || Map == null)
                 return;
-
-            // Cooling-loop Meld fouling degrades effective thermal dissipation!
-            if (meldFouling > 0.05f && !IsShutdown && FinalFlux > 0.05f)
-            {
-                overheatingTarget += meldFouling * 165f;
-            }
 
             if (!this.IsHashIntervalTick(120))
                 return;
@@ -739,6 +736,53 @@ namespace RimRoundRimatomics
                 if (TargetA.Thing is Core_GluttoniumBase core)
                     core.ScrubMeldFouling(pawn);
             });
+        }
+    }
+
+    /// <summary>
+    /// Injects Gluttonium core meld-fouling overheat penalty into reactorCore.Interps()
+    /// right after overheatingTarget is recomputed and before SmoothDamp reads it.
+    /// </summary>
+    [HarmonyPatch(typeof(reactorCore), nameof(reactorCore.Interps))]
+    public static class Patch_ReactorCore_Interps_MeldFoulingOverheat
+    {
+        private static readonly FieldInfo OverheatingTargetField =
+            AccessTools.Field(typeof(reactorCore), nameof(reactorCore.overheatingTarget));
+        private static readonly MethodInfo ApplyMethod =
+            AccessTools.Method(typeof(Patch_ReactorCore_Interps_MeldFoulingOverheat), nameof(ApplyMeldFoulingHeat));
+
+        public static void ApplyMeldFoulingHeat(reactorCore core)
+        {
+            if (core is Core_GluttoniumBase g && g.meldFouling > 0.05f && !g.IsShutdown && g.FinalFlux > 0.05f)
+            {
+                g.overheatingTarget += g.meldFouling * 165f;
+            }
+        }
+
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            if (OverheatingTargetField == null || ApplyMethod == null)
+            {
+                Log.Error("[RimRoundRimatomics] Failed to resolve reactorCore.overheatingTarget for meld-fouling overheat patch.");
+                foreach (CodeInstruction inst in instructions)
+                    yield return inst;
+                yield break;
+            }
+
+            int injected = 0;
+            foreach (CodeInstruction inst in instructions)
+            {
+                yield return inst;
+                if (inst.opcode == OpCodes.Stfld && Equals(inst.operand, OverheatingTargetField))
+                {
+                    yield return new CodeInstruction(OpCodes.Ldarg_0);
+                    yield return new CodeInstruction(OpCodes.Call, ApplyMethod);
+                    injected++;
+                }
+            }
+
+            if (injected == 0)
+                Log.Error("[RimRoundRimatomics] Injected 0 meld-fouling overheat hooks into reactorCore.Interps().");
         }
     }
 }

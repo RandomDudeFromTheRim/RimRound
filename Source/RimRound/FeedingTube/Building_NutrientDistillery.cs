@@ -62,7 +62,7 @@ namespace RimRound.FeedingTube
             float targetDensity = 1f / Mathf.Max(0.0001f, targetRatio);
             sb.Append($"\nTarget nutrition density: {targetDensity:F1}x ({targetRatio:F2} L/nut)");
 
-            if (Map != null)
+            if (Map != null && !FoodNetworkAccess.UsingV2Network)
             {
                 Pair<FoodNet, FoodNet> nets = GetFoodNets();
                 PipeSystem.PipeNet dairyIn = GetInputDairyNet();

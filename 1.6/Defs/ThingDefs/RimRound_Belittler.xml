@@ -59,6 +59,7 @@
       <ComponentIndustrial>2</ComponentIndustrial>
     </costList>
     <recipeMaker>
+      <researchPrerequisite>RR_Research_ExperimentalWeapons</researchPrerequisite>
       <skillRequirements>
         <Crafting>5</Crafting>
       </skillRequirements>
@@ -94,8 +95,5 @@
         <cooldownTime>2</cooldownTime>
       </li>
     </tools>
-	<researchPrerequisites>
-		<li>RR_Research_ExperimentalWeapons</li>
-	</researchPrerequisites>
   </ThingDef>
 </Defs>

@@ -34,6 +34,8 @@ namespace RimRound.FeedingTube.UI
 							bool hasHopper = false;
 							foreach (IntVec3 c in GenAdj.CellsAdjacentCardinal(thing))
 							{
+								if (!c.InBounds(thing.Map))
+									continue;
 								Thing edifice = c.GetEdifice(thing.Map);
 								if (edifice != null && (edifice.def == ThingDefOf.Hopper || edifice.def == Defs.ThingDefOf.RR_Hopper))
 								{

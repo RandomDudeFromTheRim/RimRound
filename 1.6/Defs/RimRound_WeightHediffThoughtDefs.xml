@@ -223,7 +223,7 @@
 		  </li>
                    <!--Gelatinous 27-->
 		  <li>
-			<label>Catalysmic</label>
+			<label>Cataclysmic</label>
 			<description>If there's nowhere else to go, does it even matter what I think anymore?</description>
 			<baseMoodEffect>-350</baseMoodEffect>
 		  </li>
@@ -472,7 +472,7 @@
 		  </li>
                    <!--Gelatinous 27-->
 		  <li>
-			<label>Catalysmic</label>
+			<label>Cataclysmic</label>
 			<description>More food, someone, anyone...can't...</description>
 			<baseMoodEffect>-160</baseMoodEffect>
 		  </li>
@@ -719,7 +719,7 @@
 		  </li>
                    <!--Gelatinous 27-->
 		  <li>
-			<label>Catalysmic</label>
+			<label>Cataclysmic</label>
 			<description>When I consider my situation, I suppose it can't  really get any worse anymore. But I'm still not happy about it at all.</description>
 			<baseMoodEffect>-30</baseMoodEffect>
 		  </li>
@@ -966,7 +966,7 @@
 		  </li>
                    <!--Gelatinous 27-->
 		  <li>
-			<label>Catalysmic</label>
+			<label>Cataclysmic</label>
 			<description>...</description>
 			<baseMoodEffect>0</baseMoodEffect>
 		  </li>
@@ -1213,7 +1213,7 @@
 		  </li>
                    <!--Gelatinous 27-->
 		  <li>
-			<label>Catalysmic</label>
+			<label>Cataclysmic</label>
 			<description>They're going to turn me into a galaxy of fat. I must be crazy for wanting more, but...</description>
 			<baseMoodEffect>5</baseMoodEffect>
 		  </li>
@@ -1460,7 +1460,7 @@
 		  </li>
                    <!--Gelatinous 27-->
 		  <li>
-			<label>Catalysmic</label>
+			<label>Cataclysmic</label>
 			<description>...</description>
 			<baseMoodEffect>0</baseMoodEffect>
 		  </li>
@@ -1672,62 +1672,62 @@
                      <!--Gelatinous 21-->
 		  <li>
 			<label>Fat landscape</label>
-			<description>The hunger, the hunger...</description>
-			<baseMoodEffect>-70</baseMoodEffect>
+			<description>I have become warm, rolling terrain as far as the eye can see. Simply breathtaking.</description>
+			<baseMoodEffect>78</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 22-->
 		  <li>
 			<label>Country-sized</label>
-			<description>I can only eat, but it's never enough...so much...</description>
-			<baseMoodEffect>-75</baseMoodEffect>
+			<description>Nations could fit across my folds. I have never felt more wondrously soft or alive.</description>
+			<baseMoodEffect>80</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 23-->
 		  <li>
 			<label>Deific</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>They could build temples to my curves alone. It feels almost sacred to be this huge.</description>
+			<baseMoodEffect>82</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 24-->
 		  <li>
 			<label>Continental</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>Oceans lap politely against my edges. Every gentle shift sends bliss rippling through me.</description>
+			<baseMoodEffect>85</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 25-->
 		  <li>
 			<label>Hemispheric</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>Half a world wrapped in sheer, pillowy perfection. I could drift like this forever.</description>
+			<baseMoodEffect>88</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 26-->
 		  <li>
 			<label>Planetary</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>The planet itself cradles me like a second coat. Absolute serenity fills every inch of me.</description>
+			<baseMoodEffect>90</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 27-->
 		  <li>
-			<label>Catalysmic</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<label>Cataclysmic</label>
+			<description>My very breathing rearranges the horizon. Such glorious, awe-inspiring softness.</description>
+			<baseMoodEffect>92</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 28-->
 		  <li>
 			<label>Apocalyptic</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>Old maps mean nothing now—only my endlessly billowing form remains, and it is radiant.</description>
+			<baseMoodEffect>95</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 29-->
 		  <li>
 			<label>Stellar</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>Warmth radiates off me like a gentle sun. Everything nearby is drawn close to bask in my plushness.</description>
+			<baseMoodEffect>97</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 30-->
 		  <li>
 			<label>Cosmic</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>I span the heavens in pure velvet mass. Beauty, comfort, and eternity are mine.</description>
+			<baseMoodEffect>100</baseMoodEffect>
 		  </li>
 		</stages>
 	  </ThoughtDef>
@@ -1919,62 +1919,62 @@
                      <!--Gelatinous 21-->
 		  <li>
 			<label>Fat landscape</label>
-			<description>The hunger, the hunger...</description>
-			<baseMoodEffect>-70</baseMoodEffect>
+			<description>Mountains and valleys are mere imitations of my splendor. Every contour belongs to me.</description>
+			<baseMoodEffect>95</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 22-->
 		  <li>
 			<label>Country-sized</label>
-			<description>I can only eat, but it's never enough...so much...</description>
-			<baseMoodEffect>-75</baseMoodEffect>
+			<description>Empires rise and fall in my shadow. Let them marvel at the throne of flesh I have become.</description>
+			<baseMoodEffect>100</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 23-->
 		  <li>
 			<label>Deific</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>Mortals whisper prayers to my silhouette. At last they understand what true divinity looks like.</description>
+			<baseMoodEffect>104</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 24-->
 		  <li>
 			<label>Continental</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>Tectonic plates yield politely beneath my weight. I am the foundation of the world.</description>
+			<baseMoodEffect>108</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 25-->
 		  <li>
 			<label>Hemispheric</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>Dawn breaks across my flanks while dusk settles on the far fold. Glorious, limitless abundance.</description>
+			<baseMoodEffect>112</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 26-->
 		  <li>
 			<label>Planetary</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>I have completely eclipsed this pebble of a world. Still, there is room for so much more.</description>
+			<baseMoodEffect>116</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 27-->
 		  <li>
-			<label>Catalysmic</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<label>Cataclysmic</label>
+			<description>Gravity itself bends in reverence around my majestic bulk. Pure, overwhelming perfection.</description>
+			<baseMoodEffect>120</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 28-->
 		  <li>
 			<label>Apocalyptic</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>The old order has been smothered beneath transcendent softness. Only my triumph endures.</description>
+			<baseMoodEffect>124</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 29-->
 		  <li>
 			<label>Stellar</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>Moons and wanderers fall into orbit around my splendor. I outshine every star in the sky.</description>
+			<baseMoodEffect>127</baseMoodEffect>
 		  </li>
                    <!--Gelatinous 30-->
 		  <li>
 			<label>Cosmic</label>
-			<description>...</description>
-			<baseMoodEffect>0</baseMoodEffect>
+			<description>All of creation bows to my infinite expanse. I am the cosmos, and the cosmos is sublime.</description>
+			<baseMoodEffect>130</baseMoodEffect>
 		  </li>
 		</stages>
 	  </ThoughtDef>

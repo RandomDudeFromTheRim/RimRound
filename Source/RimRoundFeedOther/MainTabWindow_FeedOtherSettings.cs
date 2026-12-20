@@ -421,10 +421,8 @@ namespace RimRound.FeedOther
         private static void DrawFoodNetwork(SettingsDrawer drawer, FeedOtherSettings settings)
         {
             drawer.Header("RR_FoodNetworkSettingsHeader");
-            drawer.Checkbox(ref settings.foodNetworkV2Enabled,
-                "RR_FoodNetworkSettingsEnabled", "RR_FoodNetworkSettingsEnabledTip",
-                true, "Live");
-            bool enabled = settings.foodNetworkV2Enabled;
+            drawer.Note("RR_FoodNetworkSettingsEnabledTip".Translate());
+            bool enabled = true;
             drawer.Checkbox(ref settings.processPreparedMealsInFoodProcessor,
                 "RR_FoodNetworkSettingsPreparedMeals", "RR_FoodNetworkSettingsPreparedMealsTip",
                 enabled, "Live");

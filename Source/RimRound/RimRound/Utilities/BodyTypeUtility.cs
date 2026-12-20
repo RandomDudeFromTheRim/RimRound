@@ -439,7 +439,7 @@ namespace RimRound.Utilities
                 return new ExemptionReason("RR_ExemptionReason_FemaleDisabled".Translate());
             else if (GlobalSettings.bodyChangeMale is false && p.gender is Gender.Male)
                 return new ExemptionReason("RR_ExemptionReason_MaleDisabled".Translate());
-            else if (GlobalSettings.bodyChangeFriendlyNPC is false && p.Faction != Faction.OfPlayer && (p.Faction == null || p.Faction.AllyOrNeutralTo(Faction.OfPlayer)))
+            else if (GlobalSettings.bodyChangeFriendlyNPC is false && p.Faction != Faction.OfPlayer && !p.IsPrisoner && !p.IsSlaveOfColony && (p.Faction == null || p.Faction.AllyOrNeutralTo(Faction.OfPlayer)))
                 return new ExemptionReason("RR_ExemptionReason_FriendlyDisabled".Translate());
             else if (GlobalSettings.bodyChangeHostileNPC is false && p.Faction != null && p.Faction.HostileTo(Faction.OfPlayer) && !p.IsPrisoner)
                 return new ExemptionReason("RR_ExemptionReason_HostileDisabled".Translate());

@@ -149,7 +149,7 @@
   <RR_FeedOtherSettingsTabFoodNetwork>Food network</RR_FeedOtherSettingsTabFoodNetwork>
   <RR_FoodNetworkSettingsHeader>Food processing, pipes, storage, and automatic feeders</RR_FoodNetworkSettingsHeader>
   <RR_FoodNetworkSettingsEnabled>Food Network v2 overhaul</RR_FoodNetworkSettingsEnabled>
-  <RR_FoodNetworkSettingsEnabledTip>Uses the transactional pipe network, FIFO food batches, safe dispenser jobs, validated bed links, and two-port distiller. Turning this off returns the machines to RimRound's original implementation; saved v2 batches are retained.</RR_FoodNetworkSettingsEnabledTip>
+  <RR_FoodNetworkSettingsEnabledTip>Food Network v2 is always active, using the transactional pipe network, FIFO food batches, safe dispenser jobs, validated bed links, and two-port distiller.</RR_FoodNetworkSettingsEnabledTip>
   <RR_FoodNetworkSettingsPreparedMeals>Allow prepared meals in food processors</RR_FoodNetworkSettingsPreparedMeals>
   <RR_FoodNetworkSettingsPreparedMealsTip>Lets a processor liquefy prepared meals accepted by its hopper filter. Raw foods and ingredients remain accepted either way.</RR_FoodNetworkSettingsPreparedMealsTip>
   <RR_FoodNetworkSettingsProcessorRate>Processor throughput per 60-tick cycle</RR_FoodNetworkSettingsProcessorRate>

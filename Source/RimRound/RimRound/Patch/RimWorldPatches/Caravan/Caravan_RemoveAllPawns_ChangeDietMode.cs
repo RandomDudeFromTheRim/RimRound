@@ -34,7 +34,7 @@ namespace RimRound.Patch
                         if (boardedPawns == null)
                         {
                             Log.Error($"Boarded pawns were null in {nameof(Caravan_RemoveAllPawns_ChangeDietMode)}");
-                            return true;
+                            continue;
                         }
 
                         foreach (Pawn b in boardedPawns)

@@ -109,8 +109,8 @@ namespace RimRound.Mime
                     break;
 
                 case MimeState.Feral:
-                    // carried off the map when it turned: finish turning once it's back on one
-                    if (p.Spawned && !feralConversionCompleted && p.Faction == Faction.OfPlayer)
+                    // carried off the map (or inside an IFP/pod) when it turned: finish turning once it's back on one
+                    if (p.Spawned && !feralConversionCompleted && (p.Faction == Faction.OfPlayer || p.IsPrisonerOfColony || p.IsSlaveOfColony))
                         RRMimeUtility.GoFeral(p, this, starved: false, quiet: p.health.hediffSet.HasHediff(DefDatabase<HediffDef>.GetNamedSilentFail("RR_MimeFeral")));
                     break;
             }

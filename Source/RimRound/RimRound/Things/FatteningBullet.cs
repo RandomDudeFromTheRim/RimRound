@@ -16,12 +16,15 @@ namespace RimRound.Things
 
         protected override void Impact(Thing hitThing, bool BlockedByShield = false)
         {
-            base.Impact(hitThing);
+            base.Impact(hitThing, BlockedByShield);
+
+            if (BlockedByShield || Props == null || Props.numberOfApplications <= 0)
+                return;
 
             if (Values.RandomFloat(0, 1) >= Props.chanceToInflictIllness)
                 return;
 
-            if (!(hitThing is Pawn p && p.RaceProps.Humanlike))
+            if (!(hitThing is Pawn p && !p.Dead && p.RaceProps.Humanlike))
                 return;
 
             if (!(p.WeightHediff() is Hediff))
@@ -29,7 +32,7 @@ namespace RimRound.Things
 
             var comp = p.TryGetComp<FullnessAndDietStats_ThingComp>();
 
-            if (comp is null)
+            if (comp is null || comp.Disabled)
                 return;
 
             float kilosPerApplication = Props.kilosToAdd / Props.numberOfApplications;

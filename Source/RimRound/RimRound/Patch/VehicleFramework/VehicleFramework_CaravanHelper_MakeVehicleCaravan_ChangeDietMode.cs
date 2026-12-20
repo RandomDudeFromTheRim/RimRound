@@ -17,13 +17,15 @@ namespace RimRound.Patch
 
             if (__result == null) 
             { 
-                Log.Error($"Caravan was null in {nameof(VehicleFramework_CaravanHelper_MakeVehicleCaravan_ChangeDietMode)}"); 
+                Log.Error($"Caravan was null in {nameof(VehicleFramework_CaravanHelper_MakeVehicleCaravan_ChangeDietMode)}");
+                return;
             }
             
             Type t = VehicleFramework_CaravanHelper_MakeVehicleCaravan_ChangeDietMode.GetVehiclePawnType();
             if (t == null)
             {
                 Log.Error("GetVehiclePawnType was null!");
+                return;
             }
 
 
@@ -31,7 +33,7 @@ namespace RimRound.Patch
 
             if (!CaravanPatchUtility.activeCaravans.ContainsKey(id))
             {
-                CaravanPatchUtility.activeCaravans.Add(id, new List<Pawn>(__0));
+                CaravanPatchUtility.activeCaravans.Add(id, new List<Pawn>());
             }
            
 

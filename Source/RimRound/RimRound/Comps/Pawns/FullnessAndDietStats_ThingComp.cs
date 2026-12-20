@@ -1328,19 +1328,25 @@ namespace RimRound.Comps
 
         public void SetRangesByValue(float first, float second)
         {
+            if (nutritionbar?.needFood == null || fullnessbar == null)
+                return;
             float maxNutrition = nutritionbar.needFood.MaxLevel;
             float maxDisplayFullness = fullnessbar.DisplayLimit;
             switch (this.DietMode)
             {
                 case DietMode.Nutrition:
-                    nutritionbar.SetRanges(first / maxNutrition, second / maxNutrition);
+                    if (maxNutrition > 0.0001f)
+                        nutritionbar.SetRanges(first / maxNutrition, second / maxNutrition);
                     return;
                 case DietMode.Hybrid:
-                    nutritionbar.SetRanges(first / maxNutrition, 0);
-                    fullnessbar.SetRanges(second / maxDisplayFullness, 0);
+                    if (maxNutrition > 0.0001f)
+                        nutritionbar.SetRanges(first / maxNutrition, 0);
+                    if (maxDisplayFullness > 0.0001f)
+                        fullnessbar.SetRanges(second / maxDisplayFullness, 0);
                     return;
                 case DietMode.Fullness:
-                    fullnessbar.SetRanges(first / maxDisplayFullness, second / maxDisplayFullness);
+                    if (maxDisplayFullness > 0.0001f)
+                        fullnessbar.SetRanges(first / maxDisplayFullness, second / maxDisplayFullness);
                     return;
                 case DietMode.Disabled:
                     return;
@@ -1386,7 +1392,10 @@ namespace RimRound.Comps
                 return;
             }
 
-            float maxNutrition = parent.AsPawn().needs.food.MaxLevel;
+            Need_Food foodNeed = parent.AsPawn()?.needs?.food;
+            if (foodNeed == null || nutritionbar == null || fullnessbar == null)
+                return;
+            float maxNutrition = foodNeed.MaxLevel;
             float maxFullness = this.HardLimit;
 
             switch (this.DietMode)

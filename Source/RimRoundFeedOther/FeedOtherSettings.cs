@@ -359,6 +359,11 @@ namespace RimRound.FeedOther
                 1f);
             changed |= ClampRounded(ref advancedAutoFeederRange, 2f, 20f, 1f);
             changed |= ClampRounded(ref advancedAutoFeederBedLimit, 1f, 12f, 1f);
+            if (!foodNetworkV2Enabled)
+            {
+                foodNetworkV2Enabled = true;
+                changed = true;
+            }
             return changed;
         }
 

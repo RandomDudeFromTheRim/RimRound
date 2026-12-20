@@ -763,7 +763,7 @@ namespace RimRound.FatteningRig
                 ResearchManager rm = Find.ResearchManager;
                 if (proj == null || rm == null) return false;
 
-                float remaining = Mathf.Max(1f, proj.CostApparent - proj.ProgressApparent);
+                float remaining = Mathf.Max(1f, proj.baseCost - rm.GetProgress(proj));
                 float dataNeeded = Mathf.Ceil(remaining / pointsPerData);
                 float dataToSpend = Mathf.Min(experimentalData, Mathf.Min(clickCap, dataNeeded));
                 if (dataToSpend <= 0f) return false;

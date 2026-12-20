@@ -19,13 +19,6 @@
       <li>MortarShells</li>
     </thingCategories>
     <projectileWhenLoaded>RR_MeldAerosolShellProjectile</projectileWhenLoaded>
-    <recipeMaker>
-      <researchPrerequisite>RR_Research_MeldAerosol</researchPrerequisite>
-      <recipeUsers>
-        <li>DrugLab</li>
-      </recipeUsers>
-      <soundWorking>Recipe_Machining</soundWorking>
-    </recipeMaker>
     <costList>
       <RR_Gluttonium>20</RR_Gluttonium>
       <Meat_Twisted MayRequire="Ludeon.RimWorld.Anomaly">15</Meat_Twisted>
@@ -64,13 +57,6 @@
       </li>
     </verbs>
     <soundInteract>Interact_Grenade</soundInteract>
-    <recipeMaker>
-      <researchPrerequisite>RR_Research_MeldAerosol</researchPrerequisite>
-      <recipeUsers>
-        <li>DrugLab</li>
-      </recipeUsers>
-      <soundWorking>Recipe_Machining</soundWorking>
-    </recipeMaker>
     <costList>
       <RR_Gluttonium>5</RR_Gluttonium>
       <Meat_Twisted MayRequire="Ludeon.RimWorld.Anomaly">5</Meat_Twisted>

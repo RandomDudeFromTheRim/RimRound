@@ -19,16 +19,22 @@ namespace RimRound.FeedingTube.AI
 
         public override Job TryGiveJobWhileInBed(Pawn pawn)
         {
+            if (pawn?.Map == null)
+                return null;
             Job result;
             try
             {
-                advancedAutoFeederCandidates.AddRange(pawn?.Map?.listerThings?.ThingsMatching(ThingRequest.ForDef(Defs.ThingDefOf.RR_AdvancedAutoFeeder))?.Where(delegate (Thing thing)
+                var feeders = pawn.Map.listerThings?.ThingsMatching(ThingRequest.ForDef(Defs.ThingDefOf.RR_AdvancedAutoFeeder));
+                if (feeders != null)
                 {
-                    return thing is Building_AdvancedAutoFeeder autoFeeder && autoFeeder.CurrentPawn != null && autoFeeder.CurrentPawn.Name == pawn.Name;
+                    foreach (Thing thing in feeders)
+                    {
+                        if (thing is Building_AdvancedAutoFeeder autoFeeder && autoFeeder.CurrentPawn == pawn)
+                            advancedAutoFeederCandidates.Add(thing);
+                    }
+                }
 
-                }));
-
-                if (advancedAutoFeederCandidates.Count() >= 1)
+                if (advancedAutoFeederCandidates.Count >= 1)
                     result = JobMaker.MakeJob(this.def.jobDef, advancedAutoFeederCandidates[0], pawn.Position, pawn.Position.GetEdifice(pawn.Map));
                 else
                     result = null;

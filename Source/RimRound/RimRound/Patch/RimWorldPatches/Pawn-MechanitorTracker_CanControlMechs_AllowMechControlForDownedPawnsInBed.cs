@@ -29,8 +29,8 @@ namespace RimRound.Patch
 
             MethodInfo replacementMI = typeof(Pawn_MechanitorTracker_CanControlMechs_AllowMechControlForDownedPawnsInBed).GetMethod(nameof(ReplacementMethod), BindingFlags.NonPublic | BindingFlags.Static);
 
-            if (pawnDownedMI is null)
-                Log.Error($"Pawn downed getter was null in {nameof(Pawn_MechanitorTracker_CanControlMechs_AllowMechControlForDownedPawnsInBed)}");
+            if (replacementMI is null)
+                Log.Error($"Replacement method was null in {nameof(Pawn_MechanitorTracker_CanControlMechs_AllowMechControlForDownedPawnsInBed)}");
 
             for (int i = 0; i < codeInstructions.Count; i++)
             {

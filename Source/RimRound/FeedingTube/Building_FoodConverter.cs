@@ -31,7 +31,7 @@ namespace RimRound.FeedingTube
             base.Tick();
             if (!FeedingTubeUtility.IsHashIntervalTick(CheckIntervalTicks))
                 return;
-            if (powerComp != null && !powerComp.PowerOn)
+            if ((powerComp != null && !powerComp.PowerOn) || (foodTrader != null && !foodTrader.CanBeOn))
                 return;
             ProcessConversion();
         }

@@ -106,8 +106,6 @@ namespace RimRound.AI
 
             initThought?.memories.TryGainMemory(RimRound.Defs.ThoughtDefOf.RR_FondledInitiator, recipient);
 
-            if (initAtt?.weightOpinion >= WeightOpinion.Fanatical)
-
             AdjustIntimacyNeed(initiator, recipient, stage);
         }
 

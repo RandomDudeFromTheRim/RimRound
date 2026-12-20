@@ -14,7 +14,7 @@ namespace RimRound.Patch
             if (pawn is null || !(pawn.TryGetComp<FullnessAndDietStats_ThingComp>() is FullnessAndDietStats_ThingComp comp))
                 return true;
 
-            if ((comp.perkLevels?.PerkToLevels?["RR_TitaniumStomach_Title"] ?? 0) > 0)
+            if (comp.GetPerkLevel("RR_TitaniumStomach_Title") > 0)
                 return false;
 
             return true;

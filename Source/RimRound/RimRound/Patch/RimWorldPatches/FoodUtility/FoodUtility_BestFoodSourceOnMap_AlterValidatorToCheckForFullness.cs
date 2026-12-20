@@ -75,7 +75,7 @@ namespace RimRound.Patch
             {
                 if (eater is null || !eater.RaceProps.Humanlike || t is null || !(eater.TryGetComp<FullnessAndDietStats_ThingComp>() is FullnessAndDietStats_ThingComp fullnessComp) || fullnessComp is null)
                 {
-                    if (!eater.RaceProps.Humanlike && t != null)
+                    if (eater != null && !eater.RaceProps.Humanlike && t != null)
                     {
                         bool value = false;
                         try

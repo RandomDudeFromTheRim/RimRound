@@ -1,4 +1,4 @@
-﻿using RimRound.Comps;
+using RimRound.Comps;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -22,7 +22,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return "";
 
-                    int cropNotchLevel = comp.perkLevels.PerkToLevels?["RR_CropNotch_Title"] ?? 0;
+                    int cropNotchLevel = comp.GetPerkLevel("RR_CropNotch_Title");
 
                     val += cropNotchLevel * 0.1f;
 
@@ -43,7 +43,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return;
 
-                    int cropNotchLevel = comp.perkLevels.PerkToLevels?["RR_CropNotch_Title"] ?? 0;
+                    int cropNotchLevel = comp.GetPerkLevel("RR_CropNotch_Title");
 
                     val += cropNotchLevel * 0.1f;
                 }

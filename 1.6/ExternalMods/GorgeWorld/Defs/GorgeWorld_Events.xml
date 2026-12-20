@@ -20,6 +20,7 @@
   <ThoughtDef>
     <defName>RR_GorgeAir</defName>
     <workerClass>RimRound.GorgeWorld.ThoughtWorker_GorgeAir</workerClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <nullifyingHediffs>
       <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
     </nullifyingHediffs>

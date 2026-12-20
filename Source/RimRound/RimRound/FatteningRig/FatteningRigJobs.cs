@@ -110,8 +110,25 @@ namespace RimRound.FatteningRig
 
         public static bool ConsumeMaterialsFromMap(Map map, List<ThingDefCountClass> required)
         {
-            if (!HasRequiredMaterialsOnMap(map, required))
+            if (map == null || required == null)
                 return false;
+            // Pre-verify full unreserved, non-forbidden counts before destroying any stack.
+            for (int i = 0; i < required.Count; i++)
+            {
+                int available = 0;
+                List<Thing> stacks = map.listerThings.ThingsOfDef(required[i].thingDef);
+                for (int s = 0; s < stacks.Count; s++)
+                {
+                    Thing st = stacks[s];
+                    if (st == null || st.Destroyed || !st.Spawned || st.IsForbidden(Faction.OfPlayer))
+                        continue;
+                    if (map.reservationManager != null && map.reservationManager.IsReservedByAnyoneOf(st, Faction.OfPlayer))
+                        continue;
+                    available += st.stackCount;
+                }
+                if (available < required[i].count)
+                    return false;
+            }
             for (int i = 0; i < required.Count; i++)
             {
                 int remaining = required[i].count;
@@ -119,7 +136,9 @@ namespace RimRound.FatteningRig
                 for (int s = stacks.Count - 1; s >= 0 && remaining > 0; s--)
                 {
                     Thing st = stacks[s];
-                    if (st == null || st.Destroyed || st.IsForbidden(Faction.OfPlayer))
+                    if (st == null || st.Destroyed || !st.Spawned || st.IsForbidden(Faction.OfPlayer))
+                        continue;
+                    if (map.reservationManager != null && map.reservationManager.IsReservedByAnyoneOf(st, Faction.OfPlayer))
                         continue;
                     int take = Mathf.Min(remaining, st.stackCount);
                     st.SplitOff(take).Destroy(DestroyMode.Vanish);

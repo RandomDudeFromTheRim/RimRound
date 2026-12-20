@@ -16,7 +16,7 @@ namespace RimRound.Patch
     {
         public static void Postfix(ref float __result, Pawn __0)
         {
-            if (!__0?.RaceProps?.Humanlike ?? false)
+            if (__0?.RaceProps?.Humanlike != true)
                 return;
 
             FullnessAndDietStats_ThingComp comp = __0.TryGetComp<FullnessAndDietStats_ThingComp>();
@@ -24,7 +24,7 @@ namespace RimRound.Patch
             if (comp is null)
                 return;
 
-            int packWhaleLevel = comp?.perkLevels?.PerkToLevels?["RR_PackWhale_Title"] ?? 0;
+            int packWhaleLevel = comp.GetPerkLevel("RR_PackWhale_Title");
 
             if (packWhaleLevel >= 1 && Utilities.BodyTypeUtility.PawnIsOverWeightThreshold(__0, Defs.BodyTypeDefOf.F_040_Obese))
             {

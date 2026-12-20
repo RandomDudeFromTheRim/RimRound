@@ -24,7 +24,7 @@ namespace RimRound.FeedOther
                 // whole small-food item is still consumed, but any excess fullness
                 // is discarded and can never trigger Painfully Full or collapse.
                 float target = FeedOtherUtility.FeedingTarget(pawn);
-                __0 = UnityEngine.Mathf.Min(__0, target);
+                __0 = __state >= target ? __state : UnityEngine.Mathf.Min(__0, target);
 
                 // Snap a rising value that lands within floating-point epsilon to
                 // the exact threshold so the session latch and mood thought cannot

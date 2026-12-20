@@ -1,4 +1,4 @@
-﻿using RimRound.Comps;
+using RimRound.Comps;
 using RimRound.Utilities;
 using RimWorld;
 using System;
@@ -21,7 +21,7 @@ namespace RimRound.AI
             if (comp is null)
                 return "";
 
-            int thatLevel = comp.perkLevels.PerkToLevels?["RR_That_Title"] ?? 0;
+            int thatLevel = comp.GetPerkLevel("RR_That_Title");
 
             if (!BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_500_Gelatinous))
                 thatLevel = 0;
@@ -38,7 +38,7 @@ namespace RimRound.AI
             if (comp is null)
                 return;
 
-            int thatLevel = comp.perkLevels.PerkToLevels?["RR_That_Title"] ?? 0;
+            int thatLevel = comp.GetPerkLevel("RR_That_Title");
 
             if (!BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_500_Gelatinous))
                 thatLevel = 0;

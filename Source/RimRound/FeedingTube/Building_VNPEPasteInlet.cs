@@ -36,7 +36,7 @@ namespace RimRound.FeedingTube
         protected override void Tick()
         {
             base.Tick();
-            if (powerComp != null && !powerComp.PowerOn)
+            if ((powerComp != null && !powerComp.PowerOn) || (foodTrader != null && !foodTrader.CanBeOn))
             {
                 transferringNow = false;
                 return;

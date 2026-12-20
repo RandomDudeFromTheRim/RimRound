@@ -23,12 +23,18 @@ namespace RimRound.Hediffs
             }
             set
             {
-                if (value > 0)
+                if (value <= 0f)
                 {
+                    totalMeldMass = 0f;
+                    weightedBodySizeSum = 0f;
+                    _displaySeverity = 0f;
+                }
+                else
+                {
+                    float avgBodySize = totalMeldMass > 0f ? (weightedBodySizeSum / totalMeldMass) : 1.0f;
                     totalMeldMass = value;
+                    weightedBodySizeSum = value * avgBodySize;
                     _displaySeverity = value;
-                    if (weightedBodySizeSum == 0)
-                        weightedBodySizeSum = value * 1.0f;
                 }
             }
         }

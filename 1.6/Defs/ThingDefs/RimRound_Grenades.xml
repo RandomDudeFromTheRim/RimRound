@@ -5,7 +5,7 @@
 		<label>flab grenades</label>
 		<description>A project designed to create the effects of the embiggener on multiple targets in a radius, it suffers many of the same drawbacks, the biggest being that the expansion is merely temporary. The high-tech canisters release a mutagenic compound that rapidly fattens anything in its radius.</description>
 		<recipeMaker>
-			<researchPrerequisite>Machining</researchPrerequisite>
+			<researchPrerequisite>RR_Research_ExperimentalGrenades</researchPrerequisite>
 		</recipeMaker>
 		<tickerType>Normal</tickerType>
 		<graphicData>
@@ -59,9 +59,6 @@
 				<postExplosionGasType>256</postExplosionGasType> <!-- temporary fattening gas -->
 			</li>	  
 		</comps>
-		<researchPrerequisites>
-			<li>RR_Research_ExperimentalGrenades</li>
-		</researchPrerequisites>	
 	</ThingDef>
   
 	<ThingDef ParentName="BaseFragGrenadeProjectile">

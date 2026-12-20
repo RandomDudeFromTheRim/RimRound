@@ -360,7 +360,10 @@ namespace RimRound.SweetSlime
             IntVec3 at = host.Position;
             IntVec3 spawnCell = at;
             if (!CanPlaceCocoonSafely(at, map))
-                CellFinder.TryFindRandomCellNear(at, map, 3, c => CanPlaceCocoonSafely(c, map), out spawnCell);
+            {
+                if (!CellFinder.TryFindRandomCellNear(at, map, 3, c => CanPlaceCocoonSafely(c, map), out spawnCell))
+                    spawnCell = at;
+            }
             var cocoon = (Building_RRSlimeCocoon)ThingMaker.MakeThing(ThingDef.Named("RR_SlimeCocoon"));
             GenSpawn.Spawn(cocoon, spawnCell, map, CanPlaceCocoonSafely(spawnCell, map) ? WipeMode.VanishOrMoveAside : WipeMode.Vanish);
             cocoon.Enclose(host);

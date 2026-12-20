@@ -120,17 +120,10 @@
     <Compile Include="FeedingTube\FoodNet.cs" />
     <Compile Include="FeedingTube\FoodTransmitter_NetManager.cs" />
     <Compile Include="FeedingTube\FoodTransmitter_PlaceWorker.cs" />
-    <Compile Include="FeedingTube\Graphic_LinkedFood.cs" />
     <Compile Include="FeedingTube\Graphic_LinkedFoodOverlay.cs" />
     <Compile Include="FeedingTube\NutrientDistillery_PlaceWorker.cs" />
     <Compile Include="FeedingTube\Patches\Designator-Build_SelectedUpdate_UpdateLastDrawnFrameForFoodPipes.cs" />
     <Compile Include="FeedingTube\Patches\Designator-Install_SelectedUpdate_UpdateLastDrawnFrameForFoodPipes.cs" />
-    <Compile Include="FeedingTube\Patches\FoodUtility_GetFinalIngestibleDef_AddFoodFaucetSupport.cs" />
-    <Compile Include="FeedingTube\Patches\FoodUtility_SpawnedFoodSearchInnerScan_ChangeValidatorToAccountForFoodFaucet.cs" />
-    <Compile Include="FeedingTube\Patches\JobDriver-Ingest_MakeNewToils_AddExceptionForFaucet.cs" />
-    <Compile Include="FeedingTube\Patches\JobDriver-Ingest_PrepareToIngestToils_AddFaucetSupport.cs" />
-    <Compile Include="FeedingTube\Patches\JobDriver-Ingest_TryMakePreToilReservations_AddExceptionForFaucet.cs" />
-    <Compile Include="FeedingTube\Patches\ThingListGroupHelper_Includes_AddSupportForFaucet.cs" />
     <Compile Include="FeedingTube\Resources.cs" />
     <Compile Include="FeedingTube\SectionLayer_ThingsFoodGrid.cs" />
     <Compile Include="FeedingTube\UI\Alert_FoodProcessorNeedsDispenser.cs" />
@@ -221,7 +214,6 @@
     <Compile Include="RimRound\Patch\RimWorldPatches\FurDef_GetFurBodyGraphicPath_ReturnTransparentForRR.cs" />
     <Compile Include="RimRound\Patch\RimWorldPatches\GameDataSaveLoader_LoadGame_WipeCaches.cs" />
     <Compile Include="RimRound\Patch\RimWorldPatches\HistoryAutoRecorderGroup_AddOrRemoveHistoryRecorders_AddAGraphForEachPawn.cs" />
-    <Compile Include="RimRound\Patch\RimWorldPatches\HistoryAutoRecorderGroup_DrawGraph_OnlyShowSelectedPawns.cs" />
     <Compile Include="RimRound\Patch\RimWorldPatches\InteractionUtility_CanReceiveRandomInteraction_AllowImmobilePawnsToRecieveInteractions.cs" />
     <Compile Include="RimRound\Patch\RimWorldPatches\MenuPatches\ModSummaryWindow_DrawContents_RemoveRRFromTheOfficialContentList.cs" />
     <Compile Include="RimRound\Patch\RimWorldPatches\Page-ConfigureStartingPawns_PostOpen_WarnForCertainMods.cs" />
@@ -491,6 +483,7 @@
     <Compile Include="RimRound\Comps\Buildings\Comp_GluttoniumDeconArch.cs" />
     <Compile Include="RimRound\FatteningRig\Building_FatteningPlatform.cs" />
     <Compile Include="RimRound\FatteningRig\IFPEnhancements.cs" />
+    <Compile Include="RimRound\FatteningRig\IFPOccupantInteractions.cs" />
     <Compile Include="RimRound\FatteningRig\Building_MetabolicConsole.cs" />
     <Compile Include="RimRound\FatteningRig\FatteningRigJobs.cs" />
     <Compile Include="RimRound\FatteningRig\FatteningRigModules.cs" />

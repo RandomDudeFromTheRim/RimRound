@@ -213,6 +213,12 @@ namespace RimRound.FatteningRig
         }
 
         private static readonly Dictionary<int, MapSupervisionCacheEntry> supervisionCache = new Dictionary<int, MapSupervisionCacheEntry>();
+
+        public static void ClearSupervisionCache()
+        {
+            supervisionCache.Clear();
+            cachedPlatformDef = null;
+        }
         private static ThingDef cachedPlatformDef;
         private const int SupervisionCacheIntervalTicks = 60;
 
@@ -520,7 +526,7 @@ namespace RimRound.FatteningRig
 
         public override void DoWindowContents(Rect inRect)
         {
-            if (console == null || !console.Spawned || console.Map == null)
+            if (console == null || !console.Spawned || console.Map == null || !console.Online)
             {
                 Close();
                 return;

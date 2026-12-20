@@ -83,13 +83,6 @@
     <ingestible>
       <preferability>MealLavish</preferability>
     </ingestible>
-    <recipeMaker>
-      <researchPrerequisite>RR_Research_GlutoniumEnrichedFoods</researchPrerequisite>
-      <recipeUsers>
-        <li>RR_UltraTechCookingStation</li>
-      </recipeUsers>
-      <soundWorking>Recipe_CookMeal</soundWorking>
-    </recipeMaker>
     <costList>
       <RR_VoidGluttonium>5</RR_VoidGluttonium>
       <RR_Gluttonium>20</RR_Gluttonium>

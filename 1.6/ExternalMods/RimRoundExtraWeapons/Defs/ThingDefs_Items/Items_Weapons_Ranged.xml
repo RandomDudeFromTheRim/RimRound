@@ -18,7 +18,7 @@
 	
 	<ThingDef ParentName="BaseHumanMakeableGun">
 		<defName>RREW_FatteningPistol</defName>
-		<label>experimental experimental enbiggener</label>
+		<label>experimental enbiggener</label>
 		<description>This weapon uses specialized cartridges that inject the target with a highly concentrated mutagenic substance. When this substance enters the blood stream it interacts with fat cells causing them to multiply rapidly.</description>
 		<possessionCount>1</possessionCount>
 		<graphicData>
@@ -50,6 +50,7 @@
 			<ComponentIndustrial>2</ComponentIndustrial>
 		</costList>
 		<recipeMaker>
+			<researchPrerequisite>RR_Research_ExperimentalWeapons</researchPrerequisite>
 			<skillRequirements>
 				<Crafting>5</Crafting>
 			</skillRequirements>
@@ -85,8 +86,5 @@
 				<cooldownTime>2</cooldownTime>
 			</li>
 		</tools>
-		<researchPrerequisites>
-			<li>RR_Research_ExperimentalWeapons</li>
-		</researchPrerequisites>
 	</ThingDef>
 </Defs>

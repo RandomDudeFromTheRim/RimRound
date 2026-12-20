@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using RimRound.Comps;
 using RimWorld;
 using System;
@@ -74,13 +74,13 @@ namespace RimRound.Patch
 
             if (stat.defName == "ButcheryFleshEfficiency")
             {
-                int theresTheBeefLevel = comp.perkLevels.PerkToLevels?["RR_TheresTheBeef_Title"] ?? 0; // One possible level, total of 50%
+                int theresTheBeefLevel = comp.GetPerkLevel("RR_TheresTheBeef_Title"); // One possible level, total of 50%
 
                 bonusToMax = theresTheBeefLevel * 0.50f;
             }
             else if (stat.defName == "PlantHarvestYield")
             {
-                int cropNotchLevel = comp.perkLevels.PerkToLevels?["RR_CropNotch_Title"] ?? 0; // Five possible levels, total of 50%
+                int cropNotchLevel = comp.GetPerkLevel("RR_CropNotch_Title"); // Five possible levels, total of 50%
 
                 bonusToMax = cropNotchLevel * 0.10f;
             }

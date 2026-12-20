@@ -824,6 +824,14 @@ namespace RimRound.UI
         private static float nutritionSnapshotTotal;
         private static float nutritionSnapshotExpires;
 
+        public static void ClearNutritionSnapshot()
+        {
+            nutritionSnapshotMap = null;
+            nutritionSnapshot = default;
+            nutritionSnapshotTotal = 0f;
+            nutritionSnapshotExpires = 0f;
+        }
+
         private static float DrawNutritionOverview(Rect rect)
         {
             Map map = Find.CurrentMap;

@@ -40,7 +40,7 @@ namespace RimRound.Hediffs
                     return 1f;
                 }
                 float statBonusPainMitigation = Mathf.Clamp01(1 - comp.statBonuses.painMitigationMultBonus_Fullness);
-                int noPainStillGainLevel = comp?.perkLevels?.PerkToLevels?["RR_NoPainStillGain_Title"] ?? 0;
+                int noPainStillGainLevel = comp.GetPerkLevel("RR_NoPainStillGain_Title");
                 float noPainStillGainPainMitigation = Mathf.Clamp01(1 - (0.1f * noPainStillGainLevel));
                 return Mathf.Clamp01(noPainStillGainPainMitigation * statBonusPainMitigation);
             }

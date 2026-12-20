@@ -14,7 +14,7 @@ namespace RimRound.Incidents
     {
         protected override bool CanFireNowSub(IncidentParms parms)
         {
-            if (!base.CanFireNowSub(parms) || !(parms.target is Map map))
+            if (!ModsConfig.AnomalyActive || !base.CanFireNowSub(parms) || !(parms.target is Map map))
                 return false;
 
             if (PortalExists(map))

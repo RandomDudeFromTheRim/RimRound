@@ -15,7 +15,7 @@ namespace RimRound.Patch
     {
         public static void Prefix(Pawn ___pawn, ref bool disableCache)
         {
-            if (!disableCache && Hediff_RRConstricted.Victims.Count > 0 && Hediff_RRConstricted.Victims.Contains(___pawn))
+            if (!disableCache && !Hediff_RRConstricted.Victims.IsEmpty && ___pawn != null && Hediff_RRConstricted.Victims.ContainsKey(___pawn))
                 disableCache = true;
         }
     }

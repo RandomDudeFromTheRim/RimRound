@@ -17,7 +17,7 @@ namespace RimRound.Patch
             // Only swallow the known PipeSystem postfix bug (a PipeNetDef whose
             // designator lacks designationCategoryDef); let any other NRE through.
             if (__exception is NullReferenceException &&
-                __exception.StackTrace.Contains("PipeSystem.ResolvedAllowedDesignators_Patch"))
+                (__exception.StackTrace?.Contains("PipeSystem.ResolvedAllowedDesignators_Patch") ?? false))
             {
                 if (!loggedOnce)
                 {

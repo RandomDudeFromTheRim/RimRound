@@ -255,6 +255,7 @@ Another pawn can tear it off, which is harder the fuller it still is. Alone, a v
     <defName>RR_BeingConstricted</defName>
     <workerClass>RimRound.Thoughts.ThoughtWorker_RRConstricted</workerClass>
     <thoughtClass>Thought_Situational</thoughtClass>
+    <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li>
         <label>constricted and pumped</label>

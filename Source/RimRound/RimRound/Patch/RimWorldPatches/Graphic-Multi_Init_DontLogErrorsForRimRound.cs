@@ -17,12 +17,28 @@ namespace RimRound.Patch
     [HarmonyPatch(nameof(Graphic_Multi.Init))]
     public class Graphic_Multi_Init_DontLogErrorsForRimRound
     {
-        /// <summary>
-        /// Filler function to consume the string off of the stack in place of the error logger.
-        /// </summary>
-        static internal void Dugma(string string1) 
+        private static readonly string[] SuppressedPathTokens =
         {
-            return;
+            "RimRound", "_070", "_090", "Gelatinous", "Chonky", "Corpulent",
+            "MorbidlyObese", "Lardy", "Enormous", "Gigantic", "Titanic",
+            "Chubby", "Emaciated", "Starved", "Scrawny"
+        };
+
+        /// <summary>
+        /// Suppresses missing-texture noise only for RimRound custom body/apparel paths,
+        /// forwarding all unrelated Graphic_Multi errors to Log.Error.
+        /// </summary>
+        static internal void Dugma(string message)
+        {
+            if (message != null)
+            {
+                for (int i = 0; i < SuppressedPathTokens.Length; i++)
+                {
+                    if (message.IndexOf(SuppressedPathTokens[i], StringComparison.OrdinalIgnoreCase) >= 0)
+                        return;
+                }
+            }
+            Log.Error(message);
         }
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) 

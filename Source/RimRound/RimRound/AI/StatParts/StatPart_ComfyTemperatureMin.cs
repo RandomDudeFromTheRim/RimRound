@@ -1,4 +1,4 @@
-﻿using RimRound.Comps;
+using RimRound.Comps;
 using RimRound.Utilities;
 using RimWorld;
 using System;
@@ -23,7 +23,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return "";
 
-                    int bulletProofBlobLevel = comp.perkLevels.PerkToLevels?["RR_WellInsulated_Title"] ?? 0;
+                    int bulletProofBlobLevel = comp.GetPerkLevel("RR_WellInsulated_Title");
 
                     val -= bulletProofBlobLevel * 5f;
 
@@ -43,7 +43,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return;
 
-                    int wellInsulatedLevel = comp.perkLevels.PerkToLevels?["RR_WellInsulated_Title"] ?? 0;
+                    int wellInsulatedLevel = comp.GetPerkLevel("RR_WellInsulated_Title");
 
                     val -= wellInsulatedLevel * 5f;
                 }

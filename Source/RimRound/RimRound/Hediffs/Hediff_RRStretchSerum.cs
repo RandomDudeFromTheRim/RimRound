@@ -100,19 +100,30 @@ namespace RimRound.Hediffs
         const float CapacityPerDose = 0.6f;
         const float DigestionPenaltyPerDose = 0.15f;
 
-        public int Doses => (int)Severity;
+        int doses;
+
+        public int Doses => doses;
 
         public void AddDose()
         {
-            Severity++;
+            doses++;
+            Severity = doses;
             ChangeBonuses(1);
-            GetComp<HediffComp_Disappears>().SetDuration(Doses == 1 ? GenDate.TicksPerDay : 6 * GenDate.TicksPerHour);
+            GetComp<HediffComp_Disappears>().SetDuration(doses == 1 ? GenDate.TicksPerDay : 6 * GenDate.TicksPerHour);
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref doses, "doses", 0);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && doses == 0 && Severity >= 0.5f)
+                doses = UnityEngine.Mathf.RoundToInt(Severity);
         }
 
         public override void PostRemoved()
         {
             base.PostRemoved();
-            ChangeBonuses(-Doses);
+            ChangeBonuses(-doses);
             if (!pawn.Dead && pawn.TryGetComp<FullnessAndDietStats_ThingComp>() is FullnessAndDietStats_ThingComp stomach
                 && !stomach.Disabled && stomach.CurrentFullness > stomach.HardLimit)
             {

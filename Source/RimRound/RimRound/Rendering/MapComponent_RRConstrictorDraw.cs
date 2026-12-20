@@ -29,14 +29,20 @@ namespace RimRound.Rendering
             // body outlines for tails on RimRound bodies (main-thread readback)
             if (map == Find.CurrentMap)
                 BodySilhouettes.Pump();
-            if (map != Find.CurrentMap || Hediff_RRConstricted.Victims.Count == 0)
+            if (map != Find.CurrentMap || Hediff_RRConstricted.Victims.IsEmpty)
                 return;
 
             // a burst kills without removing the hediff, and old games leave pawns behind
             if (Time.frameCount % 300 == 0)
-                Hediff_RRConstricted.Victims.RemoveWhere(p => p == null || p.Dead || p.Destroyed || p.Discarded);
+            {
+                foreach (Pawn p in Hediff_RRConstricted.Victims.Keys)
+                {
+                    if (p == null || p.Dead || p.Destroyed || p.Discarded)
+                        Hediff_RRConstricted.Victims.TryRemove(p, out _);
+                }
+            }
 
-            foreach (Pawn pawn in Hediff_RRConstricted.Victims)
+            foreach (Pawn pawn in Hediff_RRConstricted.Victims.Keys)
             {
                 if (pawn == null || pawn.Dead || !pawn.Spawned || pawn.Map != map)
                     continue;

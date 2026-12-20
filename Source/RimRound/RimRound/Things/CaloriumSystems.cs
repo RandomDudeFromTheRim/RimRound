@@ -48,8 +48,34 @@ namespace RimRound.Things
         public const float FoodNetDensityRatio = 0.25f; // 4x compact nutrition density
 
         /// <summary>
-        /// Extracts up to <paramref name="maxKilos"/> of excess weight above <paramref name="minFloorKg"/>
-        /// from <paramref name="pawn"/>, applying stacking RR_CaloricallyDrained. Returns exact kg extracted.
+        /// Returns temporary IV saline / nutri-gel fluid mass (in weight-hediff severity)
+        /// that must not be extracted into RR_LiquidCalorium.
+        /// </summary>
+        public static float GetNonExtractableFluidSeverity(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null)
+                return 0f;
+            HediffDef salineDef = DefDatabase<HediffDef>.GetNamedSilentFail("RR_SalineDistension");
+            if (salineDef == null)
+                return 0f;
+            if (pawn.health.hediffSet.GetFirstHediffOfDef(salineDef) is HediffWithComps h
+                && h.TryGetComp<FatteningRig.HediffComp_SalineDistension>() is FatteningRig.HediffComp_SalineDistension sal)
+            {
+                return Mathf.Max(0f, sal.injectedWeightSeverity);
+            }
+            return 0f;
+        }
+
+        public static float GetNonExtractableFluidKg(Pawn pawn)
+        {
+            float fluidSev = GetNonExtractableFluidSeverity(pawn);
+            return fluidSev > 0.0001f ? HediffUtility.SeverityToKilosWithoutBaseWeight(fluidSev) : 0f;
+        }
+
+        /// <summary>
+        /// Extracts up to <paramref name="maxKilos"/> of excess real fat above <paramref name="minFloorKg"/>
+        /// from <paramref name="pawn"/> (excluding temporary IV saline/gel fluid mass), applying stacking
+        /// RR_CaloricallyDrained. Returns exact kg extracted.
         /// </summary>
         public static float ExtractWeightFromPawn(Pawn pawn, float maxKilos, float minFloorKg)
         {
@@ -61,8 +87,9 @@ namespace RimRound.Things
                 return 0f;
 
             float currentKg = HediffUtility.SeverityToKilosWithBaseWeight(weight.Severity);
+            float nonExtractableKg = GetNonExtractableFluidKg(pawn);
             float floorKg = Mathf.Max(minFloorKg, GlobalSettings.minWeight.threshold + 10f);
-            float availableKg = currentKg - floorKg;
+            float availableKg = (currentKg - nonExtractableKg) - floorKg;
             if (availableKg <= 0.1f)
                 return 0f;
 
@@ -769,12 +796,22 @@ namespace RimRound.Things
             SoundDefOf.Tick_Low.PlayOneShotOnCamera(null);
         }
 
+        public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+        {
+            if (Map != null)
+            {
+                if (immersedRods != null && immersedRods.Count > 0)
+                    immersedRods.TryDropAll(Position, Map, ThingPlaceMode.Near);
+                if (mode == DestroyMode.KillFinalize && RefuelComp != null && RefuelComp.Fuel >= 2f)
+                    SpillCaloriumPuddles(Mathf.Clamp(Mathf.RoundToInt(RefuelComp.Fuel * 0.4f), 2, 9));
+            }
+            base.DeSpawn(mode);
+        }
+
         public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
         {
-            if (immersedRods != null && immersedRods.Count > 0 && Map != null)
-                immersedRods.TryDropAll(Position, Map, ThingPlaceMode.Near);
-            if (mode == DestroyMode.KillFinalize && RefuelComp != null && RefuelComp.Fuel >= 2f && Map != null)
-                SpillCaloriumPuddles(Mathf.Clamp(Mathf.RoundToInt(RefuelComp.Fuel * 0.4f), 2, 9));
+            if (immersedRods != null && immersedRods.Count > 0 && MapHeld != null)
+                immersedRods.TryDropAll(PositionHeld, MapHeld, ThingPlaceMode.Near);
             base.Destroy(mode);
         }
 

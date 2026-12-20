@@ -24,9 +24,9 @@ namespace RimRound.Patch
             // Pawn is sleeping on blob bed of partner
             if (p?.CurrentBed()?.IsBlobBed() ?? false)
             {
-                Pawn originatingPawn = (p.ownership.OwnedBed as Building_BlobBed).originatingPawn;
+                Pawn originatingPawn = (p.CurrentBed() as Building_BlobBed)?.originatingPawn;
 
-                if (LovePartnerRelationUtility.LovePartnerRelationExists(p, originatingPawn))
+                if (originatingPawn != null && LovePartnerRelationUtility.LovePartnerRelationExists(p, originatingPawn))
                 {
                     __result = false;
                     return;
@@ -34,7 +34,8 @@ namespace RimRound.Patch
             }
             // Pawn is blob bed and partner is assigned
             else {
-                if (p.TryGetComp<MakeBlobIntoBed_ThingComp>() is var comp && 
+                if (p.TryGetComp<MakeBlobIntoBed_ThingComp>() is MakeBlobIntoBed_ThingComp comp && 
+                    comp != null &&
                     comp.IsBed && 
                     comp.blobBed != null &&
                     ((Building_BlobBed)comp.blobBed).GetAssignedPawn() is Pawn p1 &&

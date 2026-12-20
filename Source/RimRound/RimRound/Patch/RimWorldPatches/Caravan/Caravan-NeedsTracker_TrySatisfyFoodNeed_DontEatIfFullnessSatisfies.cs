@@ -67,7 +67,8 @@ namespace RimRound.Patch
             if (comp is null)
                 return (int)curHunger;
 
-            float currentNutritionWithFullnessPercentage = (need.CurLevel + (comp.CurrentFullness * comp.CurrentFullnessToNutritionRatio)) / need.MaxLevel;
+            float ratio = comp.CurrentFullnessToNutritionRatio > 0.0001f ? comp.CurrentFullnessToNutritionRatio : FullnessAndDietStats_ThingComp.defaultFullnessToNutritionRatio;
+            float currentNutritionWithFullnessPercentage = (need.CurLevel + (comp.CurrentFullness / ratio)) / need.MaxLevel;
 
 
             if (currentNutritionWithFullnessPercentage <= 0f)

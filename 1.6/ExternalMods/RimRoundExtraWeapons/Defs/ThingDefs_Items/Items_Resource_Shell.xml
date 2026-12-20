@@ -20,12 +20,9 @@
 			</costList>
 		</costListForDifficulty>
 		<recipeMaker>
-			<researchPrerequisite>Machining</researchPrerequisite>
+			<researchPrerequisite>RREW_Research_ExperimentalShells</researchPrerequisite>
 			<displayPriority>120</displayPriority>
 		</recipeMaker>
-		<researchPrerequisites>
-			<li>RREW_Research_ExperimentalShells</li>
-		</researchPrerequisites>
 		<comps>
 			<li Class="CompProperties_Explosive">
 				<explosiveDamageType>RR_FatGas</explosiveDamageType>

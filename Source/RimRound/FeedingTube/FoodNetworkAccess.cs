@@ -46,6 +46,8 @@ namespace RimRound.FeedingTube
     {
         public static IFoodNetworkAccess Current = new LegacyFoodNetAccess();
 
+        public static bool UsingV2Network => Current != null && !(Current is LegacyFoodNetAccess);
+
         public static bool SharesNetwork(Building a, Building b)
         {
             if (a == null || b == null || Current == null)

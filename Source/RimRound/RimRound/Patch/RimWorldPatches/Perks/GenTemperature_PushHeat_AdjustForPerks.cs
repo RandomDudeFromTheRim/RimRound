@@ -22,10 +22,11 @@ namespace RimRound.Patch
                 if (comp is null)
                     return true;
 
-                int fatFurnaceLevels = comp.perkLevels.PerkToLevels?["RR_Fat_Furnace_Title"] ?? 0;
+                int fatFurnaceLevels = comp.GetPerkLevel("RR_Fat_Furnace_Title");
                 
                 float gel1Severity = 1.410f * RacialBodyTypeInfoUtility.GetBodyTypeWeightRequirementMultiplier(p.AsPawn());
-                if (p.AsPawn().WeightHediff().Severity < gel1Severity)
+                Hediff weight = p.AsPawn().WeightHediff();
+                if (weight == null || weight.Severity < gel1Severity)
                 {
                     return true;
                 }

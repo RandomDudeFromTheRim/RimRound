@@ -52,7 +52,7 @@ namespace RimRound.Comps
             Scribe_References.Look(ref mazeMap, "mazeMap");
             Scribe_References.Look(ref linkedPortal, "linkedPortal");
             Scribe_Collections.Look(ref pawnsInMaze, "pawnsInMaze", LookMode.Reference);
-            Scribe_Values.Look(ref mazeStartTick, "mazeStartTick");
+            Scribe_Values.Look(ref mazeStartTick, "mazeStartTick", -1);
             Scribe_Values.Look(ref nextSpawnTick, "nextSpawnTick");
             Scribe_Collections.Look(ref gulping, "gulping", LookMode.Reference);
             Scribe_Values.Look(ref gulpEndTick, "gulpEndTick", -1);
@@ -149,9 +149,16 @@ namespace RimRound.Comps
 
             // down they go
             List<Pawn> swallowed = gulping.Where(p => p != null && !p.Dead && p.Spawned && p.Map == parent.Map).ToList();
-            gulping.Clear();
             if (swallowed.Count == 0)
+            {
+                gulping.Clear();
                 return;
+            }
+
+            if (mazeMap == null && generating)
+                return;
+
+            gulping.Clear();
 
             SoundDef.Named("RR_StomachBurp_Heavy").PlayOneShot(new TargetInfo(parent.Position, parent.Map));
             GulpHeave(parent.Map, 1.4f);
@@ -162,8 +169,6 @@ namespace RimRound.Comps
                     EnterMaze(p);
                 return;
             }
-            if (generating)
-                return;
 
             // Generate off the main thread like vanilla's labyrinth, but only move
             // the pawns and camera in the callback, which runs back on the main thread.
@@ -201,7 +206,7 @@ namespace RimRound.Comps
             Building exitPortal = mazeMap.listerThings
                 .ThingsOfDef(Defs.ThingDefOf.RR_VoidPortalReturn)
                 .FirstOrDefault() as Building;
-            exitPortal?.GetComp<Comp_VoidPortal>().SetLinkedPortal((Building)parent);
+            exitPortal?.GetComp<Comp_VoidPortal>()?.SetLinkedPortal((Building)parent);
         }
 
         void EnterMaze(Pawn pawn)
@@ -351,8 +356,9 @@ namespace RimRound.Comps
             if (mazeMap == null)
                 return;
 
-            // swallowed pawns can't be skipped home from inside a maw
+            // swallowed pawns can't be skipped home from inside a maw or echo
             RimRound.Buildings.Building_RRGorgeMaw.SpitOutAll(mazeMap);
+            Hediffs.Hediff_VoidEchoVigor.ReleaseAllOnMap(mazeMap);
 
             var carriers = mazeMap.mapPawns.AllPawnsSpawned
                 .Where(p => p.carryTracker?.CarriedThing is Pawn carried && ShouldEvacuate(carried))
@@ -377,7 +383,8 @@ namespace RimRound.Comps
 
             // never strand anyone inside
             if (mazeMap.mapPawns.AllPawns.Any(ShouldEvacuate)
-                || RimRound.Buildings.Building_RRGorgeMaw.AnyHolding(mazeMap))
+                || RimRound.Buildings.Building_RRGorgeMaw.AnyHolding(mazeMap)
+                || Hediffs.Hediff_VoidEchoVigor.AnyHoldingOnMap(mazeMap))
                 return;
 
             PocketMapUtility.DestroyPocketMap(mazeMap);

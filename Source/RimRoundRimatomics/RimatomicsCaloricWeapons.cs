@@ -423,6 +423,8 @@ namespace RimRoundRimatomics
         {
             if (__instance == null)
                 return;
+            if (!CaloricWeaponModeTracker.HasCaloricUpgrade(__instance))
+                return;
             bool mode = CaloricWeaponModeTracker.IsCaloricModeActive(__instance);
             Scribe_Values.Look(ref mode, "RR_caloricModeActive", true);
             if (Scribe.mode == LoadSaveMode.LoadingVars)

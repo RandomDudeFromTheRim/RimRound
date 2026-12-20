@@ -1,4 +1,4 @@
-﻿using RimRound.Comps;
+using RimRound.Comps;
 using RimRound.Utilities;
 using RimWorld;
 using System;
@@ -22,9 +22,9 @@ namespace RimRound.AI
                     if (comp is null)
                         return "";
 
-                    int titanicTankLevel = comp.perkLevels.PerkToLevels?["RR_TitanicTank_Title"] ?? 0;
+                    int titanicTankLevel = comp.GetPerkLevel("RR_TitanicTank_Title");
 
-                    int thatLevel = comp.perkLevels.PerkToLevels?["RR_That_Title"] ?? 0;
+                    int thatLevel = comp.GetPerkLevel("RR_That_Title");
 
                     if (!BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_500_Gelatinous))
                         thatLevel = 0;
@@ -46,9 +46,9 @@ namespace RimRound.AI
                     if (comp is null)
                         return;
 
-                    int titanicTankLevel = comp.perkLevels.PerkToLevels?["RR_TitanicTank_Title"] ?? 0;
+                    int titanicTankLevel = comp.GetPerkLevel("RR_TitanicTank_Title");
 
-                    int thatLevel = comp.perkLevels.PerkToLevels?["RR_That_Title"] ?? 0;
+                    int thatLevel = comp.GetPerkLevel("RR_That_Title");
 
                     if (!BodyTypeUtility.PawnIsOverWeightThreshold(pawn, Defs.BodyTypeDefOf.F_500_Gelatinous))
                         thatLevel = 0;

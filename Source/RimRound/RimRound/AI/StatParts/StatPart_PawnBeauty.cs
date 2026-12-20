@@ -1,4 +1,4 @@
-﻿using RimRound.Comps;
+using RimRound.Comps;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return "";
 
-                    int beautifulBulk = comp.perkLevels.PerkToLevels?["RR_Beautiful_Bulk_Title"] ?? 0;
+                    int beautifulBulk = comp.GetPerkLevel("RR_Beautiful_Bulk_Title");
 
                     return "Bonus from Beautiful Bulk: " + beautifulBulk * 1f;
                 }
@@ -40,7 +40,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return;
 
-                    int beautifulBulk = comp.perkLevels.PerkToLevels?["RR_Beautiful_Bulk_Title"] ?? 0;
+                    int beautifulBulk = comp.GetPerkLevel("RR_Beautiful_Bulk_Title");
 
                     val += beautifulBulk * 1f;
                 }

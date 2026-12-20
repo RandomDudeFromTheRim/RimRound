@@ -16,9 +16,9 @@ namespace RimRound.Patch
 	[HarmonyPatch("ProcessPostTickVisuals")]
 	public class PawnDownedWiggler_WigglerTick_DisableOrSlowForHighWeights
     {
-		public static bool Prefix(PawnDownedWiggler __instance, Pawn ___pawn) 
+		public static bool Prefix(PawnDownedWiggler __instance, Pawn ___pawn, int ticksPassed, int ___wiggleOffset) 
         {
-			if (!(___pawn?.RaceProps?.Humanlike ?? true) || !___pawn.Downed || !___pawn.Spawned || ___pawn.InBed())
+			if (___pawn?.RaceProps?.Humanlike != true || !___pawn.Downed || !___pawn.Spawned || ___pawn.InBed())
 				return true;
 
 			BodyTypeInfo? bodyTypeInfo = RacialBodyTypeInfoUtility.GetRacialBodyTypeInfo(___pawn);
@@ -27,27 +27,31 @@ namespace RimRound.Patch
 
 			float wiggleSpeedFactor = bodyTypeInfo.AsNonNullable().wiggleSpeed;
 
-			__instance.ticksToIncapIcon--;
+			__instance.ticksToIncapIcon -= ticksPassed;
 			if (__instance.ticksToIncapIcon <= 0)
 			{
-				FleckMaker.ThrowMetaIcon(___pawn.Position, ___pawn.Map, FleckDefOf.IncapIcon, 0.42f);
-				__instance.ticksToIncapIcon = 200;
+				__instance.ticksToIncapIcon = 200 + __instance.ticksToIncapIcon;
+				if (__instance.ticksToIncapIcon <= 0)
+					__instance.ticksToIncapIcon = 200;
+				if (HealthAIUtility.WantsToBeRescued(___pawn))
+					FleckMaker.ThrowMetaIcon(___pawn.Position, ___pawn.Map, FleckDefOf.IncapIcon);
 			}
 
-			if (___pawn.Awake())
+			if (ticksPassed > 0 && wiggleSpeedFactor > 0f && ___pawn.Awake() && (!ModsConfig.BiotechActive || ___pawn.CurJob?.def != JobDefOf.Breastfeed))
 			{
-				int num = Find.TickManager.TicksGame % 300 * 2;
-				if (num < 90)
-				{
-					__instance.downedAngle += 0.35f* wiggleSpeedFactor;
-				}
-				if (num < 390 && num >= 300)
-				{
-					__instance.downedAngle -= 0.35f * wiggleSpeedFactor;
-				}
+				int wiggleTick = (Find.TickManager.TicksGame + ___wiggleOffset) % 600;
+				ApplyWigglePeriod(__instance, wiggleTick, ticksPassed, positiveAngleWiggle: true, wiggleSpeedFactor);
+				ApplyWigglePeriod(__instance, (wiggleTick + 300) % 600, ticksPassed, positiveAngleWiggle: false, wiggleSpeedFactor);
 			}
 
 			return false;
         }
+
+		private static void ApplyWigglePeriod(PawnDownedWiggler instance, int wigglePeriodTick, int ticksPassed, bool positiveAngleWiggle, float speedFactor)
+		{
+			int overlap = UnityEngine.Mathf.Min(90, wigglePeriodTick) - UnityEngine.Mathf.Max(0, wigglePeriodTick - ticksPassed);
+			if (overlap > 0)
+				instance.downedAngle += 0.35f * overlap * speedFactor * (positiveAngleWiggle ? 1f : -1f);
+		}
     }
 }

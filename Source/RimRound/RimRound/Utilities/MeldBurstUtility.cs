@@ -233,7 +233,8 @@ namespace RimRound.Utilities
                 if (spawned >= blobWallCount)
                     break;
 
-                if (!cell.InBounds(map) || !cell.Walkable(map))
+                if (!cell.InBounds(map) || !cell.Walkable(map)
+                    || cell.GetEdifice(map) != null || cell.GetFirstItem(map) != null)
                     continue;
 
                 if (!Rand.Chance(0.65f))

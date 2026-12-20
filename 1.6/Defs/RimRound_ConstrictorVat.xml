@@ -88,7 +88,7 @@
       </li>
       <li Class="CompProperties_Flickable"/>
       <!-- draws nutrient paste from a VNPE paste pipe -->
-      <li Class="PipeSystem.CompProperties_Resource">
+      <li Class="PipeSystem.CompProperties_Resource" MayRequire="VanillaExpanded.VNutrientE">
         <pipeNet>VNPE_NutrientPasteNet</pipeNet>
       </li>
       <!-- and liquid food from a RimRound feed line -->

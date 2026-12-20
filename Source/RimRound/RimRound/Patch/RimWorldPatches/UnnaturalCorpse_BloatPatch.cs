@@ -140,7 +140,9 @@ namespace RimRound.Patch
             // Spawn blob wall cluster (roughly 4x4 lump)
             foreach (IntVec3 cell in GenRadial.RadialCellsAround(pos, 2.5f, useCenter: true))
             {
-                if (cell.InBounds(map) && cell.Walkable(map) && Rand.Chance(0.7f))
+                if (cell.InBounds(map) && cell.Walkable(map)
+                    && cell.GetEdifice(map) == null && cell.GetFirstItem(map) == null
+                    && Rand.Chance(0.7f))
                 {
                     var wall = ThingMaker.MakeThing(ThingDef.Named("RR_BlobWall"));
                     GenSpawn.Spawn(wall, cell, map, Rot4.North, WipeMode.Vanish);

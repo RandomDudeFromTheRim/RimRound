@@ -20,7 +20,10 @@ namespace RimRound.Patch
             if (__0 is null)
             {
                 Log.Error("Pawn was null in FoodUtility_FoodOptimality_AdjustOptimality");
-            }    
+                return;
+            }
+            if (__1 is null)
+                return;    
 
             FullnessAndDietStats_ThingComp comp1 = __0.TryGetComp<FullnessAndDietStats_ThingComp>();
 

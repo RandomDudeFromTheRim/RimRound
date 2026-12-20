@@ -1,4 +1,4 @@
-﻿using RimRound.Comps;
+using RimRound.Comps;
 using RimRound.Utilities;
 using RimWorld;
 using System;
@@ -16,7 +16,7 @@ namespace RimRound.AI
         {
             FullnessAndDietStats_ThingComp comp = req.Thing?.AsPawn()?.TryGetComp<FullnessAndDietStats_ThingComp>();
 
-            int culinaryConniseurLevel = comp?.perkLevels?.PerkToLevels?["RR_Culinary_Connisseur_Title"] ?? 0;
+            int culinaryConniseurLevel = (comp?.GetPerkLevel("RR_Culinary_Connisseur_Title") ?? 0);
             
             return $"Culinary Connoisseur: +{culinaryConniseurLevel * 1}";
         }
@@ -31,7 +31,7 @@ namespace RimRound.AI
                     if (comp is null)
                         return;
 
-                    int culinaryConniseurLevel = comp.perkLevels.PerkToLevels?["RR_Culinary_Connisseur_Title"] ?? 0;
+                    int culinaryConniseurLevel = comp.GetPerkLevel("RR_Culinary_Connisseur_Title");
 
                     val += culinaryConniseurLevel * 1;
                 }

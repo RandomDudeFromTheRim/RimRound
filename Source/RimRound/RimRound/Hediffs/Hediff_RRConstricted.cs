@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using RimRound.Comps;
@@ -60,8 +61,8 @@ namespace RimRound.Hediffs
         int pumps;
         bool bursting;
 
-        /// <summary>Victims on any map, for the proboscis drawn in world space (MapComponent_RRConstrictorDraw).</summary>
-        public static readonly HashSet<Pawn> Victims = new HashSet<Pawn>();
+        /// <summary>Victims on any map, for the proboscis drawn in world space (MapComponent_RRConstrictorDraw). Thread-safe for parallel pre-render.</summary>
+        public static readonly ConcurrentDictionary<Pawn, byte> Victims = new ConcurrentDictionary<Pawn, byte>();
 
         /// <summary>Kilos of slurry still in it.</summary>
         public float Load => load;
@@ -126,14 +127,15 @@ namespace RimRound.Hediffs
                 if (startLoad <= 0f)
                     load = startLoad = Comp_RRConstrictorHunt.FullLoad;
                 if (pawn != null)
-                    Victims.Add(pawn);
+                    Victims.TryAdd(pawn, 0);
             }
         }
 
         public override void PostAdd(DamageInfo? dinfo)
         {
             base.PostAdd(dinfo);
-            Victims.Add(pawn);
+            if (pawn != null)
+                Victims.TryAdd(pawn, 0);
         }
 
         // ------------------------------------------------------------ the burst point
@@ -627,7 +629,8 @@ namespace RimRound.Hediffs
         public override void PostRemoved()
         {
             base.PostRemoved();
-            Victims.Remove(pawn);
+            if (pawn != null)
+                Victims.TryRemove(pawn, out _);
             // removed some other way (surgery, dev tools): don't lose the beast
             if (constrictor != null || leashed)
                 Release(null);

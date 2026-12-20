@@ -322,7 +322,9 @@ namespace RimRound.Utilities
                 {
                     p.perkLevels.availablePoints -= perk.cost;
 
-                    p.parent.AsPawn().WeightHediff().Severity = 0;
+                    Hediff wh = p.parent.AsPawn()?.WeightHediff();
+                    if (wh != null)
+                        wh.Severity = 0;
                 }
             },
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
@@ -611,7 +613,7 @@ namespace RimRound.Utilities
 
 
                 float lardyIISeverity = 0.350f * RacialBodyTypeInfoUtility.GetBodyTypeWeightRequirementMultiplier(p.parent.AsPawn());
-                if (p.parent.AsPawn().WeightHediff().Severity < lardyIISeverity)
+                if ((p.parent.AsPawn()?.WeightHediff()?.Severity ?? 0f) < lardyIISeverity)
                     return new SuccessReport("Must be at least Lardy II to purchase", false);
 
 
@@ -656,7 +658,7 @@ namespace RimRound.Utilities
             (FullnessAndDietStats_ThingComp p, Perks.Perk perk) =>
             {
                 float lardyIISeverity = 0.350f * RacialBodyTypeInfoUtility.GetBodyTypeWeightRequirementMultiplier(p.parent.AsPawn());
-                if (p.parent.AsPawn().WeightHediff().Severity < lardyIISeverity)
+                if ((p.parent.AsPawn()?.WeightHediff()?.Severity ?? 0f) < lardyIISeverity)
                     return new SuccessReport("Must be at least Lardy II to purchase", false);
 
                 if (p.perkLevels.PerkToLevels[perk.perkName] >= perk.numberOfLevels)

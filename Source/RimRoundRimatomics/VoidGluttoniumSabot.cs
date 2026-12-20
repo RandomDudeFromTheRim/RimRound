@@ -73,6 +73,13 @@ namespace RimRoundRimatomics
 
         private static void PruneOld(int now)
         {
+            if (now < lastPruneTick)
+            {
+                // Loaded an earlier save or started a new game: discard stale chain records.
+                chains.Clear();
+                lastPruneTick = now;
+                return;
+            }
             if (now - lastPruneTick < 120)
                 return;
             lastPruneTick = now;
@@ -394,6 +401,7 @@ namespace RimRoundRimatomics
             Scribe_Values.Look(ref chainId, "chainId", 0);
             Scribe_Values.Look(ref generation, "generation", 0);
             Scribe_Values.Look(ref ticksRemaining, "ticksRemaining", 210);
+            Scribe_References.Look(ref launcher, "launcher");
         }
     }
 }

@@ -457,11 +457,14 @@ namespace RimRound.ComplexLogistics
                 TickHazard(250);
         }
 
+        private float lastKnownStored;
+
         private void TickHazard(int delta)
         {
             if (!parent.Spawned || parent.Map == null)
                 return;
             PipeSystem.PipeNet net = pipeComp?.PipeNet;
+            lastKnownStored = net?.Stored ?? 0f;
             if (net == null || net.Stored <= 0.5f)
                 return;
 
@@ -482,11 +485,11 @@ namespace RimRound.ComplexLogistics
                     FleckMaker.ThrowSmoke(parent.DrawPos, parent.Map, 0.65f);
             }
 
-            // 3. Spec §4: Void Flux cross-contamination corrosion on Lead-Lined conduits!
-            if (!Props.isVoidPipe && ModsConfig.AnomalyActive)
+            // 3. Spec §4: Void Flux cross-contamination corrosion on standalone Lead-Lined conduits!
+            // Skip shared multi-net hub buildings (IFP, Siphon, Exhaust Stack) that intentionally carry both nets.
+            if (!Props.isVoidPipe && ModsConfig.AnomalyActive && !CellHasMultiNetHub(parent.Map, parent.Position))
             {
-                PipeSystem.PipeNet nearVoid = FluxLogisticsUtility.FindPipeNetNear(parent.Map, parent.Position, 1.1f, FluxLogisticsUtility.VoidFluxNetDefName);
-                if (nearVoid != null && nearVoid.Stored > 1f)
+                if (HasAdjacentVoidConduit(parent.Map, parent.Position, out PipeSystem.PipeNet nearVoid) && nearVoid.Stored > 1f)
                 {
                     parent.TakeDamage(new DamageInfo(DamageDefOf.AcidBurn, 14f));
                     FleckMaker.ThrowMicroSparks(parent.DrawPos, parent.Map);
@@ -494,12 +497,79 @@ namespace RimRound.ComplexLogistics
             }
         }
 
+        private static bool CellHasMultiNetHub(Map map, IntVec3 cell)
+        {
+            if (!cell.InBounds(map))
+                return false;
+            List<Thing> things = cell.GetThingList(map);
+            for (int i = 0; i < things.Count; i++)
+            {
+                ThingDef def = things[i]?.def;
+                if (def?.comps == null)
+                    continue;
+                bool hasStd = false;
+                bool hasVoid = false;
+                for (int c = 0; c < def.comps.Count; c++)
+                {
+                    if (def.comps[c] is PipeSystem.CompProperties_Resource res && res.pipeNet != null)
+                    {
+                        if (res.pipeNet.defName == FluxLogisticsUtility.FluxNetDefName)
+                            hasStd = true;
+                        else if (res.pipeNet.defName == FluxLogisticsUtility.VoidFluxNetDefName)
+                            hasVoid = true;
+                    }
+                }
+                if (hasStd && hasVoid)
+                    return true;
+            }
+            return false;
+        }
+
+        private static bool HasAdjacentVoidConduit(Map map, IntVec3 center, out PipeSystem.PipeNet voidNet)
+        {
+            voidNet = null;
+            for (int i = 0; i < GenAdj.CardinalDirectionsAndInside.Length; i++)
+            {
+                IntVec3 c = center + GenAdj.CardinalDirectionsAndInside[i];
+                if (!c.InBounds(map) || CellHasMultiNetHub(map, c))
+                    continue;
+                List<Thing> things = c.GetThingList(map);
+                for (int j = 0; j < things.Count; j++)
+                {
+                    ThingWithComps twc = things[j] as ThingWithComps;
+                    if (twc?.def?.comps == null)
+                        continue;
+                    var resList = twc.AllComps;
+                    for (int k = 0; k < resList.Count; k++)
+                    {
+                        if (resList[k] is PipeSystem.CompResource cr &&
+                            cr.Props?.pipeNet?.defName == FluxLogisticsUtility.VoidFluxNetDefName &&
+                            cr.PipeNet != null && cr.PipeNet.Stored > 1f)
+                        {
+                            voidNet = cr.PipeNet;
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        public override void PostDeSpawn(Map map, DestroyMode mode)
+        {
+            if (pipeComp?.PipeNet != null)
+                lastKnownStored = pipeComp.PipeNet.Stored;
+            base.PostDeSpawn(map, mode);
+        }
+
         public override void PostDestroy(DestroyMode mode, Map previousMap)
         {
             base.PostDestroy(mode, previousMap);
             if (mode == DestroyMode.KillFinalize && previousMap != null)
             {
-                float stored = pipeComp?.PipeNet?.Stored ?? 12f;
+                float stored = pipeComp?.PipeNet?.Stored ?? lastKnownStored;
+                if (stored <= 0.5f)
+                    return;
                 float segmentDump = Mathf.Clamp(stored * 0.25f, 8f, 65f);
                 pipeComp?.PipeNet?.DrawAmongStorage(segmentDump, out _, null, drawFromOverflow: true);
                 FluxLogisticsUtility.TriggerFluxRupture(previousMap, parent.Position, segmentDump, Props.isVoidPipe);
